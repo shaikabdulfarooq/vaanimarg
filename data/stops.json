@@ -1,0 +1,145 @@
+[
+  {
+    "stop_id": "kakinada-rtc-complex",
+    "name": "Kakinada RTC Complex",
+    "aliases": [
+      "Kakinada Bus Stand",
+      "Kakinada RTC",
+      "Kakinada Bus Station",
+      "కాకినాడ ఆర్టీసీ కాంప్లెక్స్",
+      "కాకినాడ బస్ స్టాండ్"
+    ],
+    "lat": 16.9891,
+    "lon": 82.2475,
+    "type": "bus_station",
+    "district": "Kakinada",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "samalkot-railway-station",
+    "name": "Samalkot Junction",
+    "aliases": [
+      "Samalkot Railway Station",
+      "Samarlakota",
+      "Samalkot Station",
+      "సామర్లకోట రైల్వే స్టేషన్",
+      "సామర్లకోట"
+    ],
+    "lat": 17.0535,
+    "lon": 82.1695,
+    "type": "railway_station",
+    "district": "Kakinada",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "peddapuram-main-junction",
+    "name": "Peddapuram Main Junction",
+    "aliases": [
+      "Peddapuram Bus Stand",
+      "Peddapuram",
+      "పెద్దాపురం మెయిన్ జంక్షన్",
+      "పెద్దాపురం బస్ స్టాండ్"
+    ],
+    "lat": 17.0758,
+    "lon": 82.1382,
+    "type": "bus_stop",
+    "district": "Kakinada",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "rangampeta-junction",
+    "name": "Rangampeta Junction",
+    "aliases": [
+      "Rangampeta",
+      "Rangampeta Bus Stop",
+      "రంగంపేట జంక్షన్",
+      "రంగంపేట"
+    ],
+    "lat": 17.0852,
+    "lon": 82.0465,
+    "type": "bus_stop",
+    "district": "East Godavari",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "surampalem-aditya-gate",
+    "name": "Surampalem / Aditya University Gate",
+    "aliases": [
+      "Surampalem",
+      "Aditya University Gate",
+      "Aditya College",
+      "Aditya Engineering College",
+      "Aditya University",
+      "AEC",
+      "సురంపాలెం",
+      "ఆదిత్య యూనివర్సిటీ గేట్",
+      "ఆదిత్య కాలేజ్"
+    ],
+    "lat": 17.0894,
+    "lon": 82.0668,
+    "type": "college",
+    "district": "Kakinada",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "rajahmundry-rtc-complex",
+    "name": "Rajahmundry RTC Complex",
+    "aliases": [
+      "Rajahmundry Bus Stand",
+      "Rajamahendravaram RTC Complex",
+      "RJY RTC",
+      "రాజమండ్రి ఆర్టీసీ కాంప్లెక్స్",
+      "రాజమహేంద్రవరం బస్ స్టాండ్"
+    ],
+    "lat": 17.0052,
+    "lon": 81.7833,
+    "type": "bus_station",
+    "district": "East Godavari",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "polavaram-bus-stand",
+    "name": "Polavaram Bus Stand",
+    "aliases": [
+      "Polavaram",
+      "Polavaram RTC",
+      "పోలవరం బస్ స్టాండ్",
+      "పోలవరం"
+    ],
+    "lat": 17.2478,
+    "lon": 81.6432,
+    "type": "bus_stop",
+    "district": "Eluru",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "pattiseema-ferry",
+    "name": "Pattiseema Ferry",
+    "aliases": [
+      "Pattiseema",
+      "Pattisam",
+      "Pattiseema Ghat",
+      "పట్టిసీమ ఫెర్రీ",
+      "పట్టిసీమ"
+    ],
+    "lat": 17.232,
+    "lon": 81.646,
+    "type": "ferry_point",
+    "district": "Eluru",
+    "state": "Andhra Pradesh"
+  },
+  {
+    "stop_id": "community-gokavaram-bus-stop",
+    "name": "Gokavaram Bus Stop",
+    "aliases": [
+      "Gokavaram"
+    ],
+    "lat": 17.264,
+    "lon": 81.852,
+    "type": "bus_stop",
+    "district": "East Godavari",
+    "state": "Andhra Pradesh",
+    "verified": false,
+    "source": "community_crowdsource"
+  }
+]

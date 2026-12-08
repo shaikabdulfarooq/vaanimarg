@@ -1,0 +1,26 @@
+# secrets
+backend/.env
+.env
+.env.*
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# data (large / raw / generated DBs)
+data/raw_downloads/
+data/india_master/*.db
+data/india_master/*.db-wal
+data/india_master/*.db-shm
+
+# OS/editor
+.DS_Store
+*.swp
+*.swo
