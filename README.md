@@ -1,135 +1,130 @@
-# VaaniMarg
+# VaaniMarg — `data/india_master/` Dataset Report
 
-VaaniMarg is a voice-oriented public transit and place lookup API for India, with an emphasis on smaller towns and rural areas. It resolves place names (including Telugu queries), combines curated local transit routes with India-wide place and RTC data when available, and returns route guidance and spoken instruction text.
+Generated: `2026-12-06 11:50 UTC`
 
-The current repository provides a **FastAPI backend**. It does not include a web or mobile interface, speech recognition, or a Bhashini integration. Gemini-assisted parsing is optional; place resolution and route planning can run without a Gemini key.
+## Output Files
 
-## Features
+| File | Size | Description |
+| --- | --- | --- |
+| `india_places.db` | 156.04 MB | SQLite + FTS5 (`places_fts`) + spatial index (`idx_lat_lon`) with **688,974** places |
+| `railways_india.json` | 1.62 MB | Cleaned Indian Railways stations & codes (DataMeet) |
+| `apsrtc_corridor.json` | 412.75 KB | East & West Godavari APSRTC stops & routes slice (GTFS) |
+| `pincodes_india.csv` | 7.93 MB | Normalized All-India PIN codes with lat/lon |
 
-- Search curated stops and place records from a local SQLite database.
-- Resolve single-place lookups and origin-to-destination queries.
-- Plan routes using the curated stop and route files, RTC records and feeder links in the database, or an estimated road route when no match is found.
-- Return Telugu and English instruction text.
-- Expose health, stop search, navigation, call-guide, and community-submitted stop endpoints.
-- Optionally request road geometry and estimates from the public OSRM routing service; the API uses a straight-line fallback if the service is unavailable.
+## Row Counts by Category
 
-Route, fare, and feeder values may be estimates. Community-submitted data is unverified; check the response notes and verification fields before relying on it for travel.
+| Category | Row Count |
+| --- | ---: |
+| `village` | 180,627 |
+| `locality` | 159,270 |
+| `hamlet` | 97,170 |
+| `hospital` | 76,473 |
+| `temple` | 54,082 |
+| `bus_stop` | 37,344 |
+| `atm` | 34,109 |
+| `railway_station` | 17,615 |
+| `college` | 9,954 |
+| `suburb` | 7,198 |
+| `marketplace` | 5,265 |
+| `bus_station` | 4,921 |
+| `town` | 4,372 |
+| `city` | 574 |
 
-## Requirements
+## Row Counts by Source
 
-- Python 3.12 or newer
-- pip
-- Optional: Docker and Docker Compose
-- Optional: a Gemini API key for Gemini-assisted query parsing
+| Source | Row Count |
+| --- | ---: |
+| `osm_geofabrik` | 515,747 |
+| `geonames_pincode` | 153,505 |
+| `apsrtc_gtfs` | 11,052 |
+| `datameet_railways` | 8,670 |
 
-## Quick start (Python)
+## Sample Query Benchmarks
 
-Run commands from the repository root (`vaanimarg/`):
+| Query | Scope | Latency (ms) | Top Match |
+| --- | --- | ---: | --- |
+| `Surampalem` | Rural / Local (AP) | 1.50 ms | Surampalem (village, 17.022877, 80.802005, osm_geofabrik) |
+| `Polavaram` | Rural / Local (AP) | 0.15 ms | Polavaram (village, 16.450271, 81.757932, osm_geofabrik) |
+| `Samalkot` | Rural / Local (AP) | 0.07 ms | Samalkot Junction (railway_station, 17.045316, 82.168989, osm_geofabrik) |
+| `Peddapuram` | Rural / Local (AP) | 0.08 ms | Peddapuram (village, 17.098851, 81.571505, osm_geofabrik) |
+| `Secunderabad` | Pan-India | 0.11 ms | Secunderabad centre Mall (marketplace, 17.481036, 78.535228, osm_geofabrik) |
+| `Varanasi` | Pan-India | 0.49 ms | Varanasi (suburb, 18.855059, 83.869953, osm_geofabrik) |
+| `Coimbatore` | Pan-India | 0.82 ms | Coimbatore North (railway_station, 11.020223, 76.954615, osm_geofabrik) |
 
-```bash
-python -m venv .venv
-```
+- Spatial bounding-box query (`idx_lat_lon`, ~5.5 km around Surampalem): **0.15 ms** (61 nearby places).
 
-Activate the environment:
+<!-- RTC_SECTION_START -->
 
-```bash
-# macOS / Linux
-source .venv/bin/activate
+## All-India RTC Bus Networks (India_GTFS)
 
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-```
+- **Agencies ingested:** 101
+- **Total RTC routes:** 68,081
+- **Total GTFS bus stops:** 176,154
 
-Install dependencies and create the backend environment file:
+### Cross-State Query Benchmarks (FTS5)
 
-```bash
-python -m pip install -r backend/requirements.txt
-cp backend/.env.example backend/.env
-```
+| Query | Stop hits | Stop latency | Route hits | Route latency |
+| --- | ---: | ---: | ---: | ---: |
+| `Polavaram` | 43 | 0.27 ms | 5 | 0.14 ms |
+| `Vijayawada` | 43 | 0.21 ms | 406 | 0.11 ms |
+| `Bengaluru` | 1,506 | 0.21 ms | 458 | 0.10 ms |
+| `Pune` | 1,923 | 0.28 ms | 789 | 0.12 ms |
+| `Delhi` | 8,278 | 0.70 ms | 2,798 | 0.24 ms |
 
-On Windows PowerShell, use `Copy-Item backend/.env.example backend/.env` for the last command. Set a private API key in `backend/.env` before starting the service:
+### Top RTC Agencies by Routes
 
-```dotenv
-VAANIMARG_API_KEY=replace-with-a-long-random-secret
-GEMINI_API_KEY=
-```
+| Agency | State | Routes |
+| --- | --- | ---: |
+| `KSRTC` | Kerala | 15,845 |
+| `TGSRTC` | Telangana | 8,912 |
+| `UPSRTC` | Uttar Pradesh | 7,232 |
+| `APSRTC` | Andhra Pradesh | 5,426 |
+| `BMTC` | Karnataka | 5,359 |
+| `MSRTC` | Maharashtra | 2,800 |
+| `GSRTC` | Gujarat | 2,258 |
+| `RSRTC` | Rajasthan | 1,964 |
+| `DTC` | Delhi | 1,619 |
+| `MTC` | Tamil Nadu | 1,135 |
+| `KMRL` | Kerala | 999 |
+| `BES` | Maharashtra | 937 |
+| `D` | Delhi | 935 |
+| `NMPL` | Maharashtra | 900 |
+| `RBK` | West Bengal | 885 |
+| `WBTC` | West Bengal | 805 |
+| `AM` | Gujarat | 804 |
+| `PMPML` | Maharashtra | 689 |
+| `ASTC` | Assam | 648 |
+| `HDRTSC` | Karnataka | 632 |
 
-`VAANIMARG_API_KEY` is required for the protected endpoints. `GEMINI_API_KEY` is optional. Do not commit real secrets or share them in issue reports.
+Agency summary JSON: `india_rtc_agencies.json`.
 
-Start the API from the repository root:
+<!-- RTC_SECTION_END -->
 
-```bash
-uvicorn app.main:app --app-dir backend --reload
-```
+<!-- FEEDER_SECTION_START -->
 
-The API is available at `http://127.0.0.1:8000`. Interactive API documentation is at `http://127.0.0.1:8000/docs` and OpenAPI JSON at `http://127.0.0.1:8000/openapi.json`.
+## Auto Stands & Last-Mile Feeder Links
 
-## Run with Docker Compose
+- **Auto/taxi stands (`auto_stand`):** 2,217 (2,217 from OSM PBF)
+- **Feeder links:** 191,803
+- **Places total:** 867,345
+- **Feeder distance:** 7.2 km avg (range 2.0–15.0 km)
+- **Assumptions:** shared auto @ 25 km/h, default cutoff 19:30, `verified=0`, `is_estimated=1`
 
-Create `backend/.env` as described above, then run from the repository root:
+### Fare Distribution
 
-```bash
-docker compose up --build
-```
+| Fare | Links |
+| ---: | ---: |
+| ₹10 | 47,503 |
+| ₹15 | 70,173 |
+| ₹20 | 47,126 |
+| ₹30 | 27,001 |
 
-Compose publishes the API on port `8000`, loads configuration from `backend/.env`, and mounts the repository's `data/` directory into the container. Stop it with `Ctrl+C`; to run in the background, add `-d` and stop it later with `docker compose down`.
+### Links by Target Type
 
-## Data
+| Target | Links |
+| --- | ---: |
+| `railway_station` | 104,752 |
+| `bus_station` | 75,180 |
+| `auto_stand` | 11,871 |
 
-- `data/stops.json` and `data/routes.json` contain curated local stops and route examples used by the route planner.
-- `data/india_master/india_places.db` is the SQLite place and transit database. It provides wider place search, RTC route matches, and feeder links. The database is excluded from Git because of its size; a fresh clone may not include it. Without it, the API can still serve curated stops and routes, but India-wide database lookup and RTC/feeder features are unavailable.
-- Other files under `data/india_master/` contain supporting railway, PIN code, RTC agency, and APSRTC corridor data.
-
-See [`data/india_master/README_DATA.md`](data/india_master/README_DATA.md) for the dataset report and details about its contents. The Docker image copies the local `data/` directory at build time; Compose also mounts it at runtime.
-
-## API overview
-
-| Method | Path | Authentication | Description |
-| --- | --- | --- | --- |
-| `GET` | `/health` | None | Service status, loaded curated records, and database availability. |
-| `GET` | `/api/stops` | None | List curated stops; optionally search with `?q=Samalkot`. |
-| `POST` | `/api/navigate` | `X-API-Key` | Resolve a place or plan a route from a natural-language query. |
-| `POST` | `/api/call-guide` | `X-API-Key` | Create call-oriented destination guidance from caller input. |
-| `POST` | `/api/crowdsource` | `X-API-Key` | Submit a community stop and optional connection for review. |
-
-Example health check:
-
-```bash
-curl http://127.0.0.1:8000/health
-```
-
-Example stop search:
-
-```bash
-curl "http://127.0.0.1:8000/api/stops?q=Samalkot"
-```
-
-Example navigation request (replace the key with the value in `backend/.env`):
-
-```bash
-curl -X POST "http://127.0.0.1:8000/api/navigate" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: replace-with-a-long-random-secret" \
-  -d '{"utterance":"Samalkot nundi Aditya college ki ela vellali?","language":"te"}'
-```
-
-`language` defaults to `te`. The response includes resolved places, route legs, fare and duration totals, geometry, and Telugu and English instruction text when available. See `/docs` for request schemas and response details.
-
-## Project layout
-
-```text
-backend/
-  app/                 FastAPI application, place resolver, and route planner
-  requirements.txt     Python dependencies
-  .env.example         Environment variable template
-data/
-  stops.json           Curated local stops
-  routes.json          Curated local routes
-  india_master/        Supporting datasets and optional SQLite database
-Dockerfile
-docker-compose.yml
-```
-
-## License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+<!-- FEEDER_SECTION_END -->
