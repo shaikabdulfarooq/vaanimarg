@@ -1,0 +1,44 @@
+# secrets
+backend/.env
+.env
+.env.*
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# data (large / raw / generated DBs)
+data/raw_downloads/
+data/india_master/*.db
+data/india_master/*.db-wal
+data/india_master/*.db-shm
+
+# OS/editor
+.DS_Store
+*.swp
+*.swo
+# Secrets & Virtual Environments
+.env
+backend/.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Large Data Files (>100 MB blocked by GitHub)
+data/raw_downloads/
+data/india_master/*.db
+*.osm.pbf
+data/raw_downloads/
+data/india_master/*.db
+data/india_master/*.db-shm
+data/india_master/*.db-wal
+backend/.env
+__pycache__/

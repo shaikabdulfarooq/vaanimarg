@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="VaaniMarg - voice-first rural transit for the Kakinada to Rajahmundry corridor" />
+  <title>VaaniMarg · Voice-first Rural Transit</title>
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+  <style>
+    :root {
+      --ink: #10261f;
+      --muted: #5b6f66;
+      --paper: #f6f4ec;
+      --card: rgba(255, 255, 255, 0.94);
+      --green: #0e7a4a;
+      --green-soft: #d8f2e3;
+      --blue: #1d4ed8;
+      --blue-soft: #e8efff;
+      --amber: #b45309;
+      --amber-soft: #fff1dd;
+      --red: #b91c1c;
+      --line: #d9d4c5;
+      --shadow: 0 10px 30px rgba(16, 38, 31, 0.14);
+      --wa: #25d366;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Telugu", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 18px;
+      background: linear-gradient(135deg, #0d3b2e, #146b4a);
+      color: #fff;
+      box-shadow: var(--shadow);
+      z-index: 1200;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand .logo {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 22px;
+      flex: none;
+    }
+    .brand h1 { margin: 0; font-size: 19px; letter-spacing: 0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      gap: 3px;
+    }
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .mode-btn:hover { color: #fff; }
+    .mode-btn.active { background: #fff; color: #0d3b2e; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+    .lang-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      gap: 2px;
+    }
+    .lang-btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+    .lang-btn.active { background: rgba(255, 255, 255, 0.95); color: #0d3b2e; }
+    .pill {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      white-space: nowrap;
+    }
+    .pill.cdn { background: rgba(180, 83, 9, 0.35); border-color: rgba(253, 186, 116, 0.6); }
+
+    main { position: relative; flex: 1; min-height: 0; }
+    #map { position: absolute; inset: 0; background: #e8e4d8; }
+
+    .panel {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: min(380px, calc(100vw - 32px));
+      max-height: calc(100% - 56px);
+      overflow: auto;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      z-index: 1000;
+    }
+    .commuter-panel { padding: 18px 18px 16px; }
+    .hud { padding: 16px 16px 14px; }
+
+    .hero { text-align: center; padding: 4px 0 10px; }
+    .hero-kicker {
+      margin: 0 0 4px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 700;
+    }
+    .hero-title { margin: 0; font-size: 21px; line-height: 1.25; }
+    .hero-sub { margin: 6px 0 14px; font-size: 12.5px; color: var(--muted); }
+    .voice-mic {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #16a34a, #0e7a4a);
+      box-shadow: 0 10px 24px rgba(14, 122, 74, 0.35);
+      display: inline-grid;
+      place-items: center;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .voice-mic:hover { transform: translateY(-1px) scale(1.02); }
+    .voice-mic:active { transform: scale(0.98); }
+    .voice-mic .mic-icon { font-size: 34px; line-height: 1; }
+    .voice-mic.listening { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 10px 24px rgba(185, 28, 28, 0.4); }
+    .mic-rings {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .voice-mic.listening .mic-rings {
+      border: 2px solid rgba(239, 68, 68, 0.55);
+      animation: mic-pulse 1.4s ease-out infinite;
+    }
+    @keyframes mic-pulse {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .voice-status { margin: 12px 0 8px; font-size: 12px; color: var(--muted); min-height: 16px; }
+
+    .route-form { display: grid; gap: 10px; margin-bottom: 6px; }
+    .field { position: relative; display: grid; gap: 4px; }
+    .field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .field-row { display: flex; gap: 6px; }
+    .field input {
+      width: 100%;
+      min-width: 0;
+      font: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+    .field input:focus { outline: 2px solid rgba(14, 122, 74, 0.3); border-color: var(--green); }
+    .gps-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      border-radius: 11px;
+      font-size: 16px;
+      padding: 0 11px;
+      flex: none;
+    }
+    .gps-btn:hover { border-color: var(--green); background: var(--green-soft); }
+    .suggest {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 30;
+      max-height: 210px;
+      overflow: auto;
+    }
+    .suggestion {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 8px;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .suggestion:hover { background: var(--green-soft); }
+    .suggestion .s-emoji { grid-row: 1 / span 2; align-self: center; font-size: 16px; }
+    .suggestion .s-name { font-size: 12.5px; font-weight: 600; }
+    .suggestion .s-meta { font-size: 10.5px; color: var(--muted); }
+    .travel-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .travel-mode {
+      appearance: none;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .travel-mode.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .go-btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #16a34a, #0e7a4a);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(14, 122, 74, 0.28);
+    }
+    .go-btn:hover { filter: brightness(1.05); }
+
+    .nav-summary {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .nav-summary .big { font-size: 16px; font-weight: 800; }
+    .nav-summary .muted, .muted { color: var(--muted); }
+    .steps-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      max-height: 210px;
+      overflow: auto;
+      display: grid;
+      gap: 5px;
+    }
+    .steps-list li {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: start;
+      background: #f7f5ec;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .steps-list .step-icon { font-size: 14px; line-height: 1.2; }
+    .steps-list .step-meta { color: var(--muted); font-size: 10.5px; white-space: nowrap; padding-top: 2px; }
+    .step-pin {
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+    .poi-marker { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+    .poi-popup { min-width: 170px; font-size: 12px; line-height: 1.4; }
+    .popup-nav {
+      margin-top: 7px;
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--blue);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .popup-nav:hover { filter: brightness(1.08); }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
+    .section-head h3 { margin: 0; font-size: 14px; }
+    .route-count { font-size: 11px; color: var(--muted); }
+
+    .route-cards { display: grid; gap: 8px; }
+    .route-card {
+      appearance: none;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 10px;
+      row-gap: 2px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+    }
+    .route-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16, 38, 31, 0.12); }
+    .route-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px rgba(14, 122, 74, 0.18); }
+    .route-card .badge {
+      grid-row: 1 / span 2;
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .route-card.rtc { border-left: 4px solid var(--blue); }
+    .route-card.rtc .badge { background: var(--blue-soft); color: var(--blue); }
+    .route-card.auto { border-left: 4px solid var(--amber); }
+    .route-card.auto .badge { background: var(--amber-soft); color: var(--amber); }
+    .route-card .name { font-size: 13px; font-weight: 700; }
+    .route-card .meta { font-size: 11.5px; color: var(--muted); }
+
+    .route-detail {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+    .route-detail h4 { margin: 0 0 4px; font-size: 14px; }
+    .route-detail .op { font-size: 11.5px; color: var(--muted); margin: 0 0 8px; }
+    .route-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0 0 8px; font-size: 12px; }
+    .route-detail dt { color: var(--muted); }
+    .route-detail dd { margin: 0; font-weight: 600; }
+    .route-detail .notes { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .detail-actions { display: flex; gap: 8px; }
+    .whatsapp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #053b1c;
+      background: var(--wa);
+      padding: 9px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+    }
+    .whatsapp-btn:hover { filter: brightness(1.05); }
+
+    .hud h2 { margin: 0 0 2px; font-size: 15px; }
+    .hud .sub { margin: 0 0 12px; font-size: 11.5px; color: var(--muted); }
+    .ambulance-btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      width: 100%;
+      color: #3b0a0a;
+      background: linear-gradient(135deg, #ffe9e9, #ffb4b4);
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    .ambulance-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+    .ambulance-btn[disabled] { cursor: progress; opacity: 0.65; transform: none; }
+    .tta { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+    .tta #tta-value { font-size: 40px; font-weight: 800; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+    .tta .unit { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .progress { height: 8px; border-radius: 999px; background: #e9e4d4; overflow: hidden; margin-bottom: 12px; }
+    #progress-bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 200ms linear; }
+    #signal-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+    #signal-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #f3f0e5;
+      border: 1px solid transparent;
+      transition: background 200ms ease, border-color 200ms ease;
+    }
+    #signal-list li .dot { width: 9px; height: 9px; border-radius: 50%; background: #b91c1c; flex: none; transition: background 200ms ease, box-shadow 200ms ease; }
+    #signal-list li .meta { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    #signal-list li.green { background: var(--green-soft); border-color: #9fd9b9; }
+    #signal-list li.green .dot { background: #16a34a; box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2); }
+    #signal-list li.passed { opacity: 0.62; }
+    #hud-message { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+
+    .legend {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 1000;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 10px 14px;
+      font-size: 12px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 32px);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+
+    .transit-marker {
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+      transition: transform 150ms ease;
+    }
+    .transit-marker:hover { transform: scale(1.18); }
+    .signal-marker { font-size: 22px; }
+    .signal-marker.preempted { animation: pulse-green 1s ease-in-out infinite; }
+    .hospital-marker { font-size: 24px; }
+    .ambulance-marker { font-size: 26px; animation: ambulance-bounce 0.8s ease-in-out infinite; }
+    @keyframes pulse-green {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(22, 163, 74, 0)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 10px rgba(22, 163, 74, 0.95)); transform: scale(1.18); }
+    }
+    @keyframes ambulance-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .leaflet-container { font: inherit; }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 760px) {
+      .brand p { display: none; }
+      .topbar { padding: 9px 12px; }
+      .mode-btn { padding: 6px 10px; font-size: 11.5px; }
+      .panel { top: auto; bottom: 12px; right: 12px; width: calc(100vw - 24px); max-height: 56%; }
+      .commuter-panel { padding: 14px 14px 12px; }
+      .hero-title { font-size: 18px; }
+      .voice-mic { width: 70px; height: 70px; }
+      .voice-mic .mic-icon { font-size: 28px; }
+      .legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🚌</span>
+      <div>
+        <h1>VaaniMarg</h1>
+        <p data-i18n="brandTagline">Voice-first rural transit · Kakinada – Rajahmundry</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="mode-switch" role="tablist" aria-label="Mode switcher">
+        <button id="mode-commuter" class="mode-btn active" type="button" role="tab" aria-selected="true" data-mode="commuter">
+          🧑‍🤝‍🧑 <span data-i18n="commuterMode">Commuter Mode</span>
+        </button>
+        <button id="mode-ambulance" class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="ambulance">
+          🚑 <span data-i18n="ambulanceMode">Ambulance Green-Wave</span>
+        </button>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language toggle">
+        <button id="lang-te" class="lang-btn active" type="button" data-lang="te-IN">తెలుగు</button>
+        <button id="lang-en" class="lang-btn" type="button" data-lang="en-IN">English</button>
+      </div>
+      <span id="net-status" class="pill">offline tiles</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="map" role="application" aria-label="VaaniMarg pilot corridor map"></div>
+
+    <section id="commuter-panel" class="panel commuter-panel" aria-label="Commuter mode">
+      <div class="hero">
+        <p class="hero-kicker" data-i18n="heroKicker">Voice-first rural transit</p>
+        <h2 class="hero-title" data-i18n="heroTitle">Where do you want to go?</h2>
+        <p class="hero-sub" data-i18n="heroSub">Tap the mic and speak in Telugu or English.</p>
+        <button id="voice-mic" class="voice-mic" type="button" aria-label="Speak your destination">
+          <span class="mic-rings" aria-hidden="true"></span>
+          <span class="mic-icon" aria-hidden="true">🎙️</span>
+        </button>
+        <p id="voice-status" class="voice-status" data-i18n="voiceIdle">Listening is off · tap the mic to start</p>
+      </div>
+
+      <form id="route-form" class="route-form" autocomplete="off">
+        <div class="field">
+          <label for="origin-input" data-i18n="originLabel">Start</label>
+          <div class="field-row">
+            <input id="origin-input" type="text" data-i18n-placeholder="originPlaceholder" placeholder="Your location / start" />
+            <button id="gps-btn" class="gps-btn" type="button" data-i18n-title="useGps" title="Use my GPS" aria-label="Use my GPS">📍</button>
+          </div>
+          <div id="origin-suggest" class="suggest" hidden></div>
+        </div>
+        <div class="field">
+          <label for="dest-input" data-i18n="destLabel">Destination</label>
+          <input id="dest-input" type="text" data-i18n-placeholder="destPlaceholder" placeholder="Where to?" />
+          <div id="dest-suggest" class="suggest" hidden></div>
+        </div>
+        <div class="travel-modes" role="tablist" aria-label="Navigation mode">
+          <button id="travel-transit" class="travel-mode active" type="button" data-travel="transit">🚌 <span data-i18n="transitMode">Bus + Shared Auto</span></button>
+          <button id="travel-driving" class="travel-mode" type="button" data-travel="driving">🧭 <span data-i18n="drivingMode">Exact Road Navigation</span></button>
+        </div>
+        <button id="route-go" class="go-btn" type="submit" data-i18n="findRoute">Find route</button>
+      </form>
+
+      <div id="nav-summary" class="nav-summary" hidden></div>
+      <ol id="steps-list" class="steps-list" hidden></ol>
+
+      <div class="section-head">
+        <h3 data-i18n="popularRoutes">Popular routes</h3>
+        <span id="route-count" class="route-count"></span>
+      </div>
+      <div id="route-cards" class="route-cards" role="list"></div>
+
+      <div id="route-detail" class="route-detail" hidden>
+        <h4 id="detail-title"></h4>
+        <p id="detail-op" class="op"></p>
+        <dl>
+          <dt data-i18n="fare">Fare</dt><dd id="detail-fare"></dd>
+          <dt data-i18n="duration">Duration</dt><dd id="detail-duration"></dd>
+          <dt data-i18n="frequency">Frequency</dt><dd id="detail-frequency"></dd>
+          <dt data-i18n="lastService">Last service</dt><dd id="detail-cutoff"></dd>
+        </dl>
+        <p id="detail-notes" class="notes"></p>
+        <div class="detail-actions">
+          <a id="whatsapp-share" class="whatsapp-btn" href="#" target="_blank" rel="noopener">
+            <span aria-hidden="true">💬</span> <span data-i18n="shareWhatsApp">Share on WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <aside id="ambulance-panel" class="panel hud" aria-live="polite" hidden>
+      <h2 data-i18n="ambulanceTitle">Emergency green wave</h2>
+      <p class="sub" data-i18n="ambulanceSub">Samalkot → GGH Kakinada · dispatch token EMRG_AP108_…</p>
+      <button id="green-wave-btn" class="ambulance-btn" type="button" data-i18n="startGreenWave">🚑 Start Green-Wave</button>
+      <div class="tta"><span id="tta-value">35</span><span class="unit" data-i18n="ttaUnit">s TTA</span></div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <ul id="signal-list"></ul>
+      <p id="hud-message" data-i18n="ambulanceHint">Press the button to run the 35-second green-wave simulation.</p>
+    </aside>
+
+    <div class="legend" aria-label="Map legend">
+      <span>🚌 RTC Bus Stop</span>
+      <span>🛺 Shared-Auto Stand</span>
+      <span>🚦 Traffic Signal</span>
+      <span>🏥 Hospital</span>
+      <span>🚑 Ambulance</span>
+    </div>
+  </main>
+
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script>
+    if (!window.L) {
+      document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    }
+  </script>
+  <script src="./app.js"></script>
+</body>
+</html>

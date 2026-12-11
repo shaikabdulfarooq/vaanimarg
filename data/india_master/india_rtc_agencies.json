@@ -1,0 +1,1039 @@
+{
+  "source": "reclaimchennai/India_GTFS (Open Data)",
+  "generated": "2026-12-06T15:28:26Z",
+  "agency_count": 101,
+  "total_routes": 68081,
+  "total_gtfs_bus_stops": 176154,
+  "agencies": [
+    {
+      "agency": "APSRTC",
+      "agency_name": "Andhra Pradesh State Road Transport Corporation",
+      "state": "Andhra Pradesh",
+      "feeds": [
+        "vijayawada",
+        "apsrtc"
+      ],
+      "total_routes": 5426,
+      "total_stops": 1327
+    },
+    {
+      "agency": "APSTS",
+      "agency_name": "Arunachal Pradesh State Transport Services",
+      "state": "Arunachal Pradesh",
+      "feeds": [
+        "apsts"
+      ],
+      "total_routes": 63,
+      "total_stops": 173
+    },
+    {
+      "agency": "ASTC",
+      "agency_name": "ASTC",
+      "state": "Assam",
+      "feeds": [
+        "guwahati",
+        "astc"
+      ],
+      "total_routes": 648,
+      "total_stops": 2126
+    },
+    {
+      "agency": "POB",
+      "agency_name": "POB",
+      "state": "Assam",
+      "feeds": [
+        "guwahati"
+      ],
+      "total_routes": 9,
+      "total_stops": 2126
+    },
+    {
+      "agency": "BSRTC",
+      "agency_name": "Bihar State Road Transport Corporation",
+      "state": "Bihar",
+      "feeds": [
+        "patna",
+        "bsrtc"
+      ],
+      "total_routes": 139,
+      "total_stops": 381
+    },
+    {
+      "agency": "CU",
+      "agency_name": "Chandigarh Transport Undertaking",
+      "state": "Chandigarh",
+      "feeds": [
+        "tricity"
+      ],
+      "total_routes": 69,
+      "total_stops": 558
+    },
+    {
+      "agency": "D",
+      "agency_name": "Department of Transport",
+      "state": "Delhi",
+      "feeds": [
+        "delhi"
+      ],
+      "total_routes": 935,
+      "total_stops": 6702
+    },
+    {
+      "agency": "DTC",
+      "agency_name": "Delhi Transport Corporation",
+      "state": "Delhi",
+      "feeds": [
+        "delhi"
+      ],
+      "total_routes": 1619,
+      "total_stops": 6702
+    },
+    {
+      "agency": "KADAMBA",
+      "agency_name": "Kadamba",
+      "state": "Goa",
+      "feeds": [
+        "goa"
+      ],
+      "total_routes": 476,
+      "total_stops": 3245
+    },
+    {
+      "agency": "AJ",
+      "agency_name": "Ahmedabad Janmarg Limited",
+      "state": "Gujarat",
+      "feeds": [
+        "ahmedabad"
+      ],
+      "total_routes": 155,
+      "total_stops": 6423
+    },
+    {
+      "agency": "AM",
+      "agency_name": "Ahmedabad Municipal Transport Services",
+      "state": "Gujarat",
+      "feeds": [
+        "ahmedabad"
+      ],
+      "total_routes": 804,
+      "total_stops": 6423
+    },
+    {
+      "agency": "G",
+      "agency_name": "Gandhinagar Transport Services Limited",
+      "state": "Gujarat",
+      "feeds": [
+        "ahmedabad"
+      ],
+      "total_routes": 16,
+      "total_stops": 6423
+    },
+    {
+      "agency": "GSRTC",
+      "agency_name": "Gujarat State Road Transport Corporation",
+      "state": "Gujarat",
+      "feeds": [
+        "gsrtc"
+      ],
+      "total_routes": 2258,
+      "total_stops": 218
+    },
+    {
+      "agency": "RR",
+      "agency_name": "Rajkot Rajpath Limited",
+      "state": "Gujarat",
+      "feeds": [
+        "rajkot"
+      ],
+      "total_routes": 271,
+      "total_stops": 760
+    },
+    {
+      "agency": "V",
+      "agency_name": "Vapi City Bus Service",
+      "state": "Gujarat",
+      "feeds": [
+        "vapi"
+      ],
+      "total_routes": 22,
+      "total_stops": 91
+    },
+    {
+      "agency": "GM",
+      "agency_name": "Gurugram Metropolitan City Bus Ltd",
+      "state": "Haryana",
+      "feeds": [
+        "gurugram"
+      ],
+      "total_routes": 148,
+      "total_stops": 1088
+    },
+    {
+      "agency": "HR",
+      "agency_name": "Haryana Roadways",
+      "state": "Haryana",
+      "feeds": [
+        "hr"
+      ],
+      "total_routes": 420,
+      "total_stops": 238
+    },
+    {
+      "agency": "HRTC",
+      "agency_name": "Himachal Road Transport Corporation",
+      "state": "Himachal Pradesh",
+      "feeds": [
+        "hrtc"
+      ],
+      "total_routes": 313,
+      "total_stops": 8281
+    },
+    {
+      "agency": "CITY",
+      "agency_name": "CITY BUS JAMMU",
+      "state": "Jammu and Kashmir",
+      "feeds": [
+        "jammu",
+        "srinagar"
+      ],
+      "total_routes": 416,
+      "total_stops": 1814
+    },
+    {
+      "agency": "JKSRTC",
+      "agency_name": "Jammu & Kashmir Road Transport Corporation",
+      "state": "Jammu and Kashmir",
+      "feeds": [
+        "jksrtc"
+      ],
+      "total_routes": 112,
+      "total_stops": 108
+    },
+    {
+      "agency": "BMTC",
+      "agency_name": "BMTC",
+      "state": "Karnataka",
+      "feeds": [
+        "bengaluru"
+      ],
+      "total_routes": 5359,
+      "total_stops": 9259
+    },
+    {
+      "agency": "CCM",
+      "agency_name": "CCM",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 4,
+      "total_stops": 1190
+    },
+    {
+      "agency": "CITYBUS",
+      "agency_name": "CITYBUS",
+      "state": "Karnataka",
+      "feeds": [
+        "udupi"
+      ],
+      "total_routes": 26,
+      "total_stops": 1110
+    },
+    {
+      "agency": "COASTAL",
+      "agency_name": "COASTAL ZONE",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 4,
+      "total_stops": 1190
+    },
+    {
+      "agency": "DIGITAL",
+      "agency_name": "DIGITAL BUS",
+      "state": "Karnataka",
+      "feeds": [
+        "udupi"
+      ],
+      "total_routes": 5,
+      "total_stops": 1110
+    },
+    {
+      "agency": "DKBOA",
+      "agency_name": "DKBOA",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 81,
+      "total_stops": 1190
+    },
+    {
+      "agency": "HDRTSC",
+      "agency_name": "Hubli-Dharwad Bus Rapid Transit System Company Limited",
+      "state": "Karnataka",
+      "feeds": [
+        "hubballi"
+      ],
+      "total_routes": 632,
+      "total_stops": 2330
+    },
+    {
+      "agency": "KCT",
+      "agency_name": "KCT",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 22,
+      "total_stops": 1190
+    },
+    {
+      "agency": "KKRTC",
+      "agency_name": "Kalyana Karnataka Road Transport Corporation",
+      "state": "Karnataka",
+      "feeds": [
+        "ksrtc"
+      ],
+      "total_routes": 190,
+      "total_stops": 521
+    },
+    {
+      "agency": "KSRTC",
+      "agency_name": "Karnataka State Road Transport Corporation",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru",
+        "davangere",
+        "ksrtc"
+      ],
+      "total_routes": 455,
+      "total_stops": 53539
+    },
+    {
+      "agency": "MLORE",
+      "agency_name": "MLORE SERVICE BUSES",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 48,
+      "total_stops": 1190
+    },
+    {
+      "agency": "NWKRTC",
+      "agency_name": "North Western Karnataka Road Transport Corporation",
+      "state": "Karnataka",
+      "feeds": [
+        "belgaum",
+        "ksrtc"
+      ],
+      "total_routes": 233,
+      "total_stops": 744
+    },
+    {
+      "agency": "ROUTE",
+      "agency_name": "ROUTE 42-44",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 7,
+      "total_stops": 1190
+    },
+    {
+      "agency": "SAACHI",
+      "agency_name": "SAACHI TRAVELS",
+      "state": "Karnataka",
+      "feeds": [
+        "udupi"
+      ],
+      "total_routes": 6,
+      "total_stops": 1110
+    },
+    {
+      "agency": "SBCR",
+      "agency_name": "SBCR",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 14,
+      "total_stops": 1190
+    },
+    {
+      "agency": "SERVICE",
+      "agency_name": "SERVICE POLALI",
+      "state": "Karnataka",
+      "feeds": [
+        "mangaluru"
+      ],
+      "total_routes": 24,
+      "total_stops": 1190
+    },
+    {
+      "agency": "SRI",
+      "agency_name": "SRI LAKSHMI EXPRESS",
+      "state": "Karnataka",
+      "feeds": [
+        "udupi"
+      ],
+      "total_routes": 12,
+      "total_stops": 1110
+    },
+    {
+      "agency": "USB",
+      "agency_name": "USB",
+      "state": "Karnataka",
+      "feeds": [
+        "udupi"
+      ],
+      "total_routes": 142,
+      "total_stops": 1110
+    },
+    {
+      "agency": "DIGITAL",
+      "agency_name": "DIGITAL BUS",
+      "state": "Kerala",
+      "feeds": [
+        "kochi"
+      ],
+      "total_routes": 3,
+      "total_stops": 1136
+    },
+    {
+      "agency": "KANJOOR",
+      "agency_name": "KANJOOR CENTER",
+      "state": "Kerala",
+      "feeds": [
+        "kochi"
+      ],
+      "total_routes": 2,
+      "total_stops": 1136
+    },
+    {
+      "agency": "KANNUR",
+      "agency_name": "KANNUR PVT BUS",
+      "state": "Kerala",
+      "feeds": [
+        "kannur"
+      ],
+      "total_routes": 2,
+      "total_stops": 1676
+    },
+    {
+      "agency": "KBA",
+      "agency_name": "KBA",
+      "state": "Kerala",
+      "feeds": [
+        "kottayam"
+      ],
+      "total_routes": 5,
+      "total_stops": 1630
+    },
+    {
+      "agency": "KMRL",
+      "agency_name": "KMRL",
+      "state": "Kerala",
+      "feeds": [
+        "kochi"
+      ],
+      "total_routes": 999,
+      "total_stops": 1136
+    },
+    {
+      "agency": "KOZHIKODE",
+      "agency_name": "KOZHIKODE PVT BUS",
+      "state": "Kerala",
+      "feeds": [
+        "kozhikode",
+        "wayanad"
+      ],
+      "total_routes": 3,
+      "total_stops": 3075
+    },
+    {
+      "agency": "KSRTC",
+      "agency_name": "Kerala State Road Transport Corporation",
+      "state": "Kerala",
+      "feeds": [
+        "kannur",
+        "kasaragod",
+        "kochi",
+        "kottayam",
+        "kozhikode",
+        "thiruvananthapuram",
+        "thrissur",
+        "wayanad",
+        "kerala-ksrtc"
+      ],
+      "total_routes": 15845,
+      "total_stops": 59345
+    },
+    {
+      "agency": "MALAPPURAM",
+      "agency_name": "MALAPPURAM PVT BUS",
+      "state": "Kerala",
+      "feeds": [
+        "thrissur"
+      ],
+      "total_routes": 4,
+      "total_stops": 51828
+    },
+    {
+      "agency": "PVT",
+      "agency_name": "PVT BUS KASARAGOD",
+      "state": "Kerala",
+      "feeds": [
+        "kasaragod"
+      ],
+      "total_routes": 8,
+      "total_stops": 51828
+    },
+    {
+      "agency": "AICTSL",
+      "agency_name": "Aictsl",
+      "state": "Madhya Pradesh",
+      "feeds": [
+        "indore"
+      ],
+      "total_routes": 45,
+      "total_stops": 897
+    },
+    {
+      "agency": "BCLL",
+      "agency_name": "BCLL",
+      "state": "Madhya Pradesh",
+      "feeds": [
+        "bhopal"
+      ],
+      "total_routes": 20,
+      "total_stops": 488
+    },
+    {
+      "agency": "DIGITAL",
+      "agency_name": "DIGITAL BUS",
+      "state": "Madhya Pradesh",
+      "feeds": [
+        "bhopal"
+      ],
+      "total_routes": 12,
+      "total_stops": 488
+    },
+    {
+      "agency": "JCTSL",
+      "agency_name": "JCTSL",
+      "state": "Madhya Pradesh",
+      "feeds": [
+        "jabalpur"
+      ],
+      "total_routes": 41,
+      "total_stops": 1344
+    },
+    {
+      "agency": "PVT",
+      "agency_name": "PVT MARKET JABALPUR",
+      "state": "Madhya Pradesh",
+      "feeds": [
+        "jabalpur"
+      ],
+      "total_routes": 2,
+      "total_stops": 1344
+    },
+    {
+      "agency": "UCTSL",
+      "agency_name": "UCTSL",
+      "state": "Madhya Pradesh",
+      "feeds": [
+        "ujjain"
+      ],
+      "total_routes": 3,
+      "total_stops": 263
+    },
+    {
+      "agency": "BES",
+      "agency_name": "Brihanmumbai Electric Supply and Transport",
+      "state": "Maharashtra",
+      "feeds": [
+        "mumbai"
+      ],
+      "total_routes": 937,
+      "total_stops": 8491
+    },
+    {
+      "agency": "KDM",
+      "agency_name": "Kalyan Dombivali Municipal Transport",
+      "state": "Maharashtra",
+      "feeds": [
+        "mumbai"
+      ],
+      "total_routes": 181,
+      "total_stops": 8491
+    },
+    {
+      "agency": "MSRTC",
+      "agency_name": "Maharashtra State Road Transport Corporation",
+      "state": "Maharashtra",
+      "feeds": [
+        "msrtc"
+      ],
+      "total_routes": 2800,
+      "total_stops": 1047
+    },
+    {
+      "agency": "NMPL",
+      "agency_name": "NMPL",
+      "state": "Maharashtra",
+      "feeds": [
+        "nagpur"
+      ],
+      "total_routes": 900,
+      "total_stops": 3502
+    },
+    {
+      "agency": "PMPML",
+      "agency_name": "Pune Mahanagar Parivahan Mahamandal Limited",
+      "state": "Maharashtra",
+      "feeds": [
+        "pune"
+      ],
+      "total_routes": 689,
+      "total_stops": 6961
+    },
+    {
+      "agency": "TMT",
+      "agency_name": "Thane Municipal Transport",
+      "state": "Maharashtra",
+      "feeds": [
+        "mumbai"
+      ],
+      "total_routes": 436,
+      "total_stops": 8491
+    },
+    {
+      "agency": "VVM",
+      "agency_name": "Vasai-Virar Municipal Transport",
+      "state": "Maharashtra",
+      "feeds": [
+        "mumbai"
+      ],
+      "total_routes": 55,
+      "total_stops": 8491
+    },
+    {
+      "agency": "MST",
+      "agency_name": "Manipur State Transport",
+      "state": "Manipur",
+      "feeds": [
+        "manipur-mst"
+      ],
+      "total_routes": 2,
+      "total_stops": 17
+    },
+    {
+      "agency": "MZST",
+      "agency_name": "Mizoram State Transport",
+      "state": "Mizoram",
+      "feeds": [
+        "mizoram-mst"
+      ],
+      "total_routes": 7,
+      "total_stops": 18
+    },
+    {
+      "agency": "CRUT",
+      "agency_name": "CRUT",
+      "state": "Odisha",
+      "feeds": [
+        "rourkela"
+      ],
+      "total_routes": 160,
+      "total_stops": 968
+    },
+    {
+      "agency": "PEPSU",
+      "agency_name": "PEPSU Road Transport Corporation",
+      "state": "Punjab",
+      "feeds": [
+        "pepsu"
+      ],
+      "total_routes": 8,
+      "total_stops": 11
+    },
+    {
+      "agency": "PUNBUS",
+      "agency_name": "PUNBUS / Punjab Roadways",
+      "state": "Punjab",
+      "feeds": [
+        "punbus"
+      ],
+      "total_routes": 19,
+      "total_stops": 20
+    },
+    {
+      "agency": "JCTSL",
+      "agency_name": "Jctsl",
+      "state": "Rajasthan",
+      "feeds": [
+        "jaipur"
+      ],
+      "total_routes": 60,
+      "total_stops": 1344
+    },
+    {
+      "agency": "RSRTC",
+      "agency_name": "Rajasthan State Road Transport Corporation",
+      "state": "Rajasthan",
+      "feeds": [
+        "rjrtc"
+      ],
+      "total_routes": 1964,
+      "total_stops": 2000
+    },
+    {
+      "agency": "UCTSL",
+      "agency_name": "UCTSL",
+      "state": "Rajasthan",
+      "feeds": [
+        "udaipur"
+      ],
+      "total_routes": 28,
+      "total_stops": 263
+    },
+    {
+      "agency": "SNT",
+      "agency_name": "Sikkim Nationalised Transport (Transport Department, Government of Sikkim)",
+      "state": "Sikkim",
+      "feeds": [
+        "snt"
+      ],
+      "total_routes": 10,
+      "total_stops": 9
+    },
+    {
+      "agency": "ETN",
+      "agency_name": "State Express Transport Corporation Tamil Nadu Ltd",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "tnstc"
+      ],
+      "total_routes": 375,
+      "total_stops": 157
+    },
+    {
+      "agency": "MTC",
+      "agency_name": "Metropolitan Transport Corporation (Chennai)",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "mtc"
+      ],
+      "total_routes": 1135,
+      "total_stops": 3829
+    },
+    {
+      "agency": "TNC",
+      "agency_name": "Tamil Nadu State Transport Corporation (Coimbatore) Ltd",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "tnstc"
+      ],
+      "total_routes": 91,
+      "total_stops": 157
+    },
+    {
+      "agency": "TNK",
+      "agency_name": "Tamil Nadu State Transport Corporation (Kumbakonam) Ltd",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "tnstc"
+      ],
+      "total_routes": 187,
+      "total_stops": 157
+    },
+    {
+      "agency": "TNM",
+      "agency_name": "Tamil Nadu State Transport Corporation (Madurai) Ltd",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "tnstc"
+      ],
+      "total_routes": 75,
+      "total_stops": 157
+    },
+    {
+      "agency": "TNS",
+      "agency_name": "Tamil Nadu State Transport Corporation (Salem) Ltd",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "tnstc"
+      ],
+      "total_routes": 60,
+      "total_stops": 157
+    },
+    {
+      "agency": "TNT",
+      "agency_name": "Tamil Nadu State Transport Corporation (Tirunelveli) Ltd",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "tnstc"
+      ],
+      "total_routes": 54,
+      "total_stops": 157
+    },
+    {
+      "agency": "TNV",
+      "agency_name": "Tamil Nadu State Transport Corporation (Villupuram) Ltd",
+      "state": "Tamil Nadu",
+      "feeds": [
+        "tnstc"
+      ],
+      "total_routes": 98,
+      "total_stops": 157
+    },
+    {
+      "agency": "TGSRTC",
+      "agency_name": "Telangana State Road Transport Corporation",
+      "state": "Telangana",
+      "feeds": [
+        "hyderabad",
+        "tgsrtc"
+      ],
+      "total_routes": 8912,
+      "total_stops": 19108
+    },
+    {
+      "agency": "ACTSL",
+      "agency_name": "ACTSL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "prayagraj"
+      ],
+      "total_routes": 15,
+      "total_stops": 236
+    },
+    {
+      "agency": "AMCTSL",
+      "agency_name": "AMCTSL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "agra",
+        "mathura"
+      ],
+      "total_routes": 68,
+      "total_stops": 574
+    },
+    {
+      "agency": "BCTSL",
+      "agency_name": "BCTSL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "bareilly"
+      ],
+      "total_routes": 6,
+      "total_stops": 121
+    },
+    {
+      "agency": "CITY",
+      "agency_name": "CITY BUS AYODHYA",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "ayodhya"
+      ],
+      "total_routes": 10,
+      "total_stops": 1814
+    },
+    {
+      "agency": "DIGITAL",
+      "agency_name": "DIGITAL BUS",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "lucknow"
+      ],
+      "total_routes": 2,
+      "total_stops": 1136
+    },
+    {
+      "agency": "G",
+      "agency_name": "Ghaziabad City Transport Services Ltd",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "ghaziabad"
+      ],
+      "total_routes": 32,
+      "total_stops": 224
+    },
+    {
+      "agency": "GCTSL",
+      "agency_name": "GCTSL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "gorakhpur"
+      ],
+      "total_routes": 8,
+      "total_stops": 150
+    },
+    {
+      "agency": "JCTSL",
+      "agency_name": "JCTSL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "jhansi"
+      ],
+      "total_routes": 21,
+      "total_stops": 1344
+    },
+    {
+      "agency": "KCTSL",
+      "agency_name": "KCTSL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "kanpur"
+      ],
+      "total_routes": 30,
+      "total_stops": 690
+    },
+    {
+      "agency": "LCTSL",
+      "agency_name": "LCTSL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "lucknow"
+      ],
+      "total_routes": 30,
+      "total_stops": 1136
+    },
+    {
+      "agency": "M",
+      "agency_name": "Meerut City Transport Services Ltd",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "meerut"
+      ],
+      "total_routes": 28,
+      "total_stops": 237
+    },
+    {
+      "agency": "NMRC",
+      "agency_name": "NMRC feeder bus",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "noida"
+      ],
+      "total_routes": 22,
+      "total_stops": 7706
+    },
+    {
+      "agency": "UPSRTC",
+      "agency_name": "Uttar Pradesh State Road Transport Corporation",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "noida",
+        "upsrtc"
+      ],
+      "total_routes": 7232,
+      "total_stops": 7706
+    },
+    {
+      "agency": "VCTL",
+      "agency_name": "VCTL",
+      "state": "Uttar Pradesh",
+      "feeds": [
+        "varanasi"
+      ],
+      "total_routes": 123,
+      "total_stops": 340
+    },
+    {
+      "agency": "UTC",
+      "agency_name": "Uttarakhand Transport Corporation",
+      "state": "Uttarakhand",
+      "feeds": [
+        "utc"
+      ],
+      "total_routes": 135,
+      "total_stops": 856
+    },
+    {
+      "agency": "HRF",
+      "agency_name": "Hooghly river ferries",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata"
+      ],
+      "total_routes": 20,
+      "total_stops": 8345
+    },
+    {
+      "agency": "IRSESER",
+      "agency_name": "Indian Railways suburban services (Eastern and South Eastern Railway)",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata"
+      ],
+      "total_routes": 25,
+      "total_stops": 8345
+    },
+    {
+      "agency": "MK",
+      "agency_name": "Private minibuses (Kolkata)",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata"
+      ],
+      "total_routes": 250,
+      "total_stops": 8345
+    },
+    {
+      "agency": "MRK",
+      "agency_name": "Metro Railway, Kolkata",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata"
+      ],
+      "total_routes": 5,
+      "total_stops": 8345
+    },
+    {
+      "agency": "OOANICA",
+      "agency_name": "Other bus operators (as named in the Chalo app)",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata"
+      ],
+      "total_routes": 9,
+      "total_stops": 8345
+    },
+    {
+      "agency": "RBK",
+      "agency_name": "Private route buses (Kolkata)",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata"
+      ],
+      "total_routes": 885,
+      "total_stops": 8345
+    },
+    {
+      "agency": "RWSNCL",
+      "agency_name": "State transport routes (WBTC / SBSTC / NBSTC, community list)",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata"
+      ],
+      "total_routes": 500,
+      "total_stops": 8345
+    },
+    {
+      "agency": "WBTC",
+      "agency_name": "West Bengal Transport Corporation",
+      "state": "West Bengal",
+      "feeds": [
+        "kolkata",
+        "wbtc"
+      ],
+      "total_routes": 805,
+      "total_stops": 8345
+    }
+  ]
+}
