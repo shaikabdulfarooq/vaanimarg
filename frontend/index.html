@@ -3,621 +3,589 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="VaaniMarg - voice-first rural transit for the Kakinada to Rajahmundry corridor" />
-  <title>VaaniMarg · Voice-first Rural Transit</title>
+  <meta name="description" content="VaaniMarg - voice-first rural and pan-India transit & geospatial map" />
+  <title>VaaniMarg · Maps &amp; Voice-First Transit</title>
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --ink: #10261f;
-      --muted: #5b6f66;
-      --paper: #f6f4ec;
-      --card: rgba(255, 255, 255, 0.94);
-      --green: #0e7a4a;
-      --green-soft: #d8f2e3;
-      --blue: #1d4ed8;
-      --blue-soft: #e8efff;
-      --amber: #b45309;
-      --amber-soft: #fff1dd;
-      --red: #b91c1c;
-      --line: #d9d4c5;
-      --shadow: 0 10px 30px rgba(16, 38, 31, 0.14);
-      --wa: #25d366;
+      --ink: #18181B;
+      --muted: #52525B;
+      --line: #E4E4E7;
+      --bg: #FFFFFF;
+      --bg-soft: #F8FAFC;
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 25px -5px rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.08);
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-telugu: "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
+    html, body { height: 100%; margin: 0; }
     body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Telugu", sans-serif;
+      font-family: var(--font-sans);
       color: var(--ink);
-      background: var(--paper);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    [lang="te-IN"] body { font-family: var(--font-telugu), var(--font-sans); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #map {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #F1F5F9;
+    }
+    .leaflet-container { font-family: var(--font-sans); }
+
+    /* Search autocomplete dropdown */
+    .suggest-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      max-height: 320px;
+      overflow-y: auto;
+      z-index: 50;
+      padding: 6px;
+    }
+    .suggest-dropdown[hidden] { display: none !important; }
+    .suggestion {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--ink);
+    }
+    .suggestion:hover, .suggestion.highlighted { background: #F4F4F5; }
+    .s-emoji { font-size: 16px; flex: none; width: 22px; text-align: center; }
+    .s-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .s-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .suggest-loading { padding: 10px 12px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+
+    /* Voice mic pulse */
+    .mic-listening { color: #B91C1C !important; animation: mic-pulse 1.3s ease-out infinite; border-radius: 999px; }
+    @keyframes mic-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(185, 28, 28, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0); }
+    }
+
+    /* GPS accuracy pulse */
+    @keyframes gps-pulse {
+      0% { stroke-opacity: 0.9; fill-opacity: 0.22; }
+      50% { stroke-opacity: 0.35; fill-opacity: 0.08; }
+      100% { stroke-opacity: 0.9; fill-opacity: 0.22; }
+    }
+    .gps-pulse-ring { animation: gps-pulse 2s ease-in-out infinite; }
+
+    /* Left Navigation Drawer */
+    #leftDrawer {
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform: translateX(-105%);
+    }
+    #leftDrawer.open { transform: translateX(0); }
+    #drawerBackdrop[hidden] { display: none !important; }
+
+    /* Directions Drawer */
+    #directionsPanel {
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform: translateX(-110%);
+    }
+    #directionsPanel.open { transform: translateX(0); }
+
+    /* Map Details Card */
+    #mapDetailsCard[hidden] { display: none !important; }
+    .layer-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1px solid #E4E4E7;
+      background: #FFFFFF; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600;
+      color: var(--ink); transition: all 120ms ease; text-align: center;
+    }
+    .layer-tile:hover { background: #F8FAFC; border-color: #A1A1AA; }
+    .layer-tile.active { border-color: #18181B; background: #18181B; color: #FFFFFF; }
+    .layer-tile .lt-icon { font-size: 18px; line-height: 1; }
+
+    /* Floating contextual place card */
+    #floatingPlaceCard {
+      position: fixed;
+      z-index: 35;
+      width: 320px;
+      max-width: calc(100vw - 24px);
+      max-height: min(76vh, 520px);
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 18px;
+      box-shadow: 0 20px 45px rgba(24, 24, 27, 0.16);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 10px 18px;
-      background: linear-gradient(135deg, #0d3b2e, #146b4a);
-      color: #fff;
-      box-shadow: var(--shadow);
-      z-index: 1200;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand .logo {
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.14);
-      font-size: 22px;
-      flex: none;
-    }
-    .brand h1 { margin: 0; font-size: 19px; letter-spacing: 0.02em; }
-    .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-
-    .mode-switch {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      gap: 3px;
-    }
-    .mode-btn {
-      appearance: none;
-      border: 0;
-      cursor: pointer;
-      font: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.78);
-      background: transparent;
-      padding: 7px 14px;
-      border-radius: 999px;
-      white-space: nowrap;
-      transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
-    }
-    .mode-btn:hover { color: #fff; }
-    .mode-btn.active { background: #fff; color: #0d3b2e; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
-    .lang-toggle {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      gap: 2px;
-    }
-    .lang-btn {
-      appearance: none;
-      border: 0;
-      cursor: pointer;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.8);
-      background: transparent;
-      padding: 6px 11px;
-      border-radius: 999px;
-    }
-    .lang-btn.active { background: rgba(255, 255, 255, 0.95); color: #0d3b2e; }
-    .pill {
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      white-space: nowrap;
-    }
-    .pill.cdn { background: rgba(180, 83, 9, 0.35); border-color: rgba(253, 186, 116, 0.6); }
-
-    main { position: relative; flex: 1; min-height: 0; }
-    #map { position: absolute; inset: 0; background: #e8e4d8; }
-
-    .panel {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: min(380px, calc(100vw - 32px));
-      max-height: calc(100% - 56px);
-      overflow: auto;
-      background: var(--card);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-      z-index: 1000;
-    }
-    .commuter-panel { padding: 18px 18px 16px; }
-    .hud { padding: 16px 16px 14px; }
-
-    .hero { text-align: center; padding: 4px 0 10px; }
-    .hero-kicker {
-      margin: 0 0 4px;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--green);
-      font-weight: 700;
-    }
-    .hero-title { margin: 0; font-size: 21px; line-height: 1.25; }
-    .hero-sub { margin: 6px 0 14px; font-size: 12.5px; color: var(--muted); }
-    .voice-mic {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      border: 0;
-      cursor: pointer;
-      color: #fff;
-      background: linear-gradient(135deg, #16a34a, #0e7a4a);
-      box-shadow: 0 10px 24px rgba(14, 122, 74, 0.35);
-      display: inline-grid;
-      place-items: center;
-      transition: transform 140ms ease, box-shadow 140ms ease;
-    }
-    .voice-mic:hover { transform: translateY(-1px) scale(1.02); }
-    .voice-mic:active { transform: scale(0.98); }
-    .voice-mic .mic-icon { font-size: 34px; line-height: 1; }
-    .voice-mic.listening { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 10px 24px rgba(185, 28, 28, 0.4); }
-    .mic-rings {
-      position: absolute;
-      inset: -8px;
-      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0.96) translateY(4px);
       pointer-events: none;
+      transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .voice-mic.listening .mic-rings {
-      border: 2px solid rgba(239, 68, 68, 0.55);
-      animation: mic-pulse 1.4s ease-out infinite;
+    #floatingPlaceCard.open {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
     }
-    @keyframes mic-pulse {
-      0% { transform: scale(0.92); opacity: 0.9; }
-      100% { transform: scale(1.35); opacity: 0; }
-    }
-    .voice-status { margin: 12px 0 8px; font-size: 12px; color: var(--muted); min-height: 16px; }
 
-    .route-form { display: grid; gap: 10px; margin-bottom: 6px; }
-    .field { position: relative; display: grid; gap: 4px; }
-    .field label {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .field-row { display: flex; gap: 6px; }
-    .field input {
-      width: 100%;
-      min-width: 0;
-      font: inherit;
-      font-size: 13px;
-      padding: 9px 11px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-    }
-    .field input:focus { outline: 2px solid rgba(14, 122, 74, 0.3); border-color: var(--green); }
-    .gps-btn {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: #fff;
-      cursor: pointer;
-      border-radius: 11px;
-      font-size: 16px;
-      padding: 0 11px;
-      flex: none;
-    }
-    .gps-btn:hover { border-color: var(--green); background: var(--green-soft); }
-    .suggest {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      margin-top: 4px;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      z-index: 30;
-      max-height: 210px;
-      overflow: auto;
-    }
-    .suggestion {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      grid-template-rows: auto auto;
-      column-gap: 8px;
-      width: 100%;
-      text-align: left;
-      border: 0;
-      background: transparent;
-      font: inherit;
-      padding: 8px 10px;
-      cursor: pointer;
-    }
-    .suggestion:hover { background: var(--green-soft); }
-    .suggestion .s-emoji { grid-row: 1 / span 2; align-self: center; font-size: 16px; }
-    .suggestion .s-name { font-size: 12.5px; font-weight: 600; }
-    .suggestion .s-meta { font-size: 10.5px; color: var(--muted); }
-    .travel-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .travel-mode {
-      appearance: none;
-      cursor: pointer;
-      font: inherit;
+    /* Monochrome MarkerCluster badges */
+    .vm-cluster {
+      background: #18181b;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 9999px;
       font-size: 11px;
-      font-weight: 600;
-      padding: 8px 6px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--muted);
-      line-height: 1.25;
-    }
-    .travel-mode.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
-    .go-btn {
-      appearance: none;
-      border: 0;
-      cursor: pointer;
-      font: inherit;
       font-weight: 700;
-      font-size: 13px;
-      padding: 10px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #16a34a, #0e7a4a);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(14, 122, 74, 0.28);
-    }
-    .go-btn:hover { filter: brightness(1.05); }
-
-    .nav-summary {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: #fff;
-      font-size: 12.5px;
-      line-height: 1.5;
-    }
-    .nav-summary .big { font-size: 16px; font-weight: 800; }
-    .nav-summary .muted, .muted { color: var(--muted); }
-    .steps-list {
-      margin: 10px 0 0;
-      padding: 0;
-      list-style: none;
-      max-height: 210px;
-      overflow: auto;
-      display: grid;
-      gap: 5px;
-    }
-    .steps-list li {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 8px;
-      align-items: start;
-      background: #f7f5ec;
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 12px;
-      line-height: 1.35;
-    }
-    .steps-list .step-icon { font-size: 14px; line-height: 1.2; }
-    .steps-list .step-meta { color: var(--muted); font-size: 10.5px; white-space: nowrap; padding-top: 2px; }
-    .step-pin {
       display: grid;
       place-items: center;
-      background: #fff;
-      border-radius: 50%;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 4px 12px rgba(24, 24, 27, 0.25);
     }
-    .poi-marker { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
-    .poi-popup { min-width: 170px; font-size: 12px; line-height: 1.4; }
-    .popup-nav {
-      margin-top: 7px;
-      appearance: none;
-      border: 0;
-      cursor: pointer;
-      font: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #fff;
-      background: var(--blue);
-      padding: 6px 10px;
-      border-radius: 8px;
+    .vm-marker-active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 6px rgba(24, 24, 27, 0.18), 0 6px 14px rgba(0, 0, 0, 0.28) !important;
     }
-    .popup-nav:hover { filter: brightness(1.08); }
 
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
-    .section-head h3 { margin: 0; font-size: 14px; }
-    .route-count { font-size: 11px; color: var(--muted); }
+    /* Context menu */
+    .map-ctx-menu {
+      position: fixed; z-index: 60; background: #FFFFFF; border: 1px solid #E4E4E7;
+      border-radius: 12px; box-shadow: var(--shadow-lg);
+      padding: 4px; min-width: 210px; display: grid; gap: 2px;
+    }
+    .map-ctx-menu[hidden] { display: none !important; }
+    .map-ctx-item {
+      appearance: none; border: 0; background: transparent; text-align: left;
+      font: inherit; font-size: 12.5px; font-weight: 500; color: var(--ink);
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .map-ctx-item:hover { background: #F4F4F5; }
 
-    .route-cards { display: grid; gap: 8px; }
-    .route-card {
-      appearance: none;
-      cursor: pointer;
-      text-align: left;
-      font: inherit;
-      display: grid;
-      grid-template-columns: auto 1fr;
-      grid-template-rows: auto auto;
-      column-gap: 10px;
-      row-gap: 2px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: #fff;
-      transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+    /* Print styling */
+    @media print {
+      .no-print { display: none !important; }
+      #map { position: relative !important; height: 80vh !important; }
     }
-    .route-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16, 38, 31, 0.12); }
-    .route-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px rgba(14, 122, 74, 0.18); }
-    .route-card .badge {
-      grid-row: 1 / span 2;
-      align-self: center;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 5px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .route-card.rtc { border-left: 4px solid var(--blue); }
-    .route-card.rtc .badge { background: var(--blue-soft); color: var(--blue); }
-    .route-card.auto { border-left: 4px solid var(--amber); }
-    .route-card.auto .badge { background: var(--amber-soft); color: var(--amber); }
-    .route-card .name { font-size: 13px; font-weight: 700; }
-    .route-card .meta { font-size: 11.5px; color: var(--muted); }
-
-    .route-detail {
-      margin-top: 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px;
-      background: #fff;
-    }
-    .route-detail h4 { margin: 0 0 4px; font-size: 14px; }
-    .route-detail .op { font-size: 11.5px; color: var(--muted); margin: 0 0 8px; }
-    .route-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0 0 8px; font-size: 12px; }
-    .route-detail dt { color: var(--muted); }
-    .route-detail dd { margin: 0; font-weight: 600; }
-    .route-detail .notes { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
-    .detail-actions { display: flex; gap: 8px; }
-    .whatsapp-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #053b1c;
-      background: var(--wa);
-      padding: 9px 14px;
-      border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
-    }
-    .whatsapp-btn:hover { filter: brightness(1.05); }
-
-    .hud h2 { margin: 0 0 2px; font-size: 15px; }
-    .hud .sub { margin: 0 0 12px; font-size: 11.5px; color: var(--muted); }
-    .ambulance-btn {
-      appearance: none;
-      border: 0;
-      cursor: pointer;
-      font: inherit;
-      font-weight: 700;
-      width: 100%;
-      color: #3b0a0a;
-      background: linear-gradient(135deg, #ffe9e9, #ffb4b4);
-      padding: 10px 16px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-      transition: transform 120ms ease, box-shadow 120ms ease;
-    }
-    .ambulance-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
-    .ambulance-btn[disabled] { cursor: progress; opacity: 0.65; transform: none; }
-    .tta { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
-    .tta #tta-value { font-size: 40px; font-weight: 800; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
-    .tta .unit { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .progress { height: 8px; border-radius: 999px; background: #e9e4d4; overflow: hidden; margin-bottom: 12px; }
-    #progress-bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 200ms linear; }
-    #signal-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
-    #signal-list li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      padding: 6px 8px;
-      border-radius: 10px;
-      background: #f3f0e5;
-      border: 1px solid transparent;
-      transition: background 200ms ease, border-color 200ms ease;
-    }
-    #signal-list li .dot { width: 9px; height: 9px; border-radius: 50%; background: #b91c1c; flex: none; transition: background 200ms ease, box-shadow 200ms ease; }
-    #signal-list li .meta { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    #signal-list li.green { background: var(--green-soft); border-color: #9fd9b9; }
-    #signal-list li.green .dot { background: #16a34a; box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2); }
-    #signal-list li.passed { opacity: 0.62; }
-    #hud-message { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
-
-    .legend {
-      position: absolute;
-      left: 16px;
-      bottom: 16px;
-      z-index: 1000;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
-      padding: 10px 14px;
-      font-size: 12px;
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      max-width: calc(100vw - 32px);
-    }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-
-    .transit-marker {
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      line-height: 1;
-      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
-      transition: transform 150ms ease;
-    }
-    .transit-marker:hover { transform: scale(1.18); }
-    .signal-marker { font-size: 22px; }
-    .signal-marker.preempted { animation: pulse-green 1s ease-in-out infinite; }
-    .hospital-marker { font-size: 24px; }
-    .ambulance-marker { font-size: 26px; animation: ambulance-bounce 0.8s ease-in-out infinite; }
-    @keyframes pulse-green {
-      0%, 100% { filter: drop-shadow(0 0 0 rgba(22, 163, 74, 0)); transform: scale(1); }
-      50% { filter: drop-shadow(0 0 10px rgba(22, 163, 74, 0.95)); transform: scale(1.18); }
-    }
-    @keyframes ambulance-bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    .leaflet-container { font: inherit; }
 
     [hidden] { display: none !important; }
-
-    @media (max-width: 760px) {
-      .brand p { display: none; }
-      .topbar { padding: 9px 12px; }
-      .mode-btn { padding: 6px 10px; font-size: 11.5px; }
-      .panel { top: auto; bottom: 12px; right: 12px; width: calc(100vw - 24px); max-height: 56%; }
-      .commuter-panel { padding: 14px 14px 12px; }
-      .hero-title { font-size: 18px; }
-      .voice-mic { width: 70px; height: 70px; }
-      .voice-mic .mic-icon { font-size: 28px; }
-      .legend { display: none; }
-    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">🚌</span>
-      <div>
-        <h1>VaaniMarg</h1>
-        <p data-i18n="brandTagline">Voice-first rural transit · Kakinada – Rajahmundry</p>
+  <!-- Full-bleed Map -->
+  <div id="map" role="application" aria-label="VaaniMarg transit map"></div>
+
+  <!-- 1. Top-Left Unified Search Pill -->
+  <div class="fixed top-3 left-3 z-30 w-[376px] max-w-[calc(100vw-24px)] no-print">
+    <div class="relative h-12 bg-white rounded-full border border-zinc-200 shadow-md flex items-center px-2.5 gap-1.5">
+      <button id="drawerOpenBtn" type="button" class="w-9 h-9 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 text-lg shrink-0" aria-label="Menu" title="Menu">☰</button>
+      <input id="mainSearchInput" type="text" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search VaaniMarg..." class="flex-1 min-w-0 bg-transparent text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none" />
+      <button id="mainSearchClear" type="button" hidden class="w-7 h-7 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-500 text-xs shrink-0" aria-label="Clear">✕</button>
+      <button id="mainVoiceBtn" type="button" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 text-base shrink-0" aria-label="Voice search" title="Voice search">🎤</button>
+      <button id="mainSearchBtn" type="button" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 text-sm shrink-0" aria-label="Search" title="Search">🔍</button>
+      <div class="w-px h-5 bg-zinc-200 mx-0.5 shrink-0"></div>
+      <button id="directionsOpenBtn" type="button" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-sm" aria-label="Directions" title="Directions">
+        <span style="transform: rotate(45deg); display: inline-block; border: 1.5px solid #fff; width: 14px; height: 14px; border-radius: 3px; position: relative;">
+          <span style="position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-45deg);font-size:10px;line-height:1;">↗</span>
+        </span>
+      </button>
+      <div id="mainSearchSuggest" class="suggest-dropdown" hidden></div>
+    </div>
+  </div>
+
+  <!-- Horizontal Category Filter Chips (12 Google Maps-Grade Categories, Multi-Select) -->
+  <div id="categoryChipsRow" class="fixed top-3 left-[400px] right-48 z-20 hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 no-print">
+    <button id="chipAskAi" type="button" class="shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
+      <span>✨</span><span data-i18n="askVaaniMarg">Ask VaaniMarg</span>
+    </button>
+    <button type="button" data-chip-cat="all" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🗺️</span><span>All Places</span>
+    </button>
+    <button type="button" data-chip-cat="tourist_attractions" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🏛️</span><span>Tourist Attractions</span>
+    </button>
+    <button type="button" data-chip-cat="restaurants" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🍽️</span><span data-i18n="catRestaurants">Restaurants</span>
+    </button>
+    <button type="button" data-chip-cat="hotels" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🏨</span><span>Hotels</span>
+    </button>
+    <button type="button" data-chip-cat="cafes" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>☕</span><span>Cafes</span>
+    </button>
+    <button type="button" data-chip-cat="shopping_malls" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🛍️</span><span>Shopping Malls</span>
+    </button>
+    <button type="button" data-chip-cat="hospitals" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🏥</span><span data-i18n="catHospitals">Hospitals</span>
+    </button>
+    <button type="button" data-chip-cat="temples" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🛕</span><span data-i18n="catTemples">Temples</span>
+    </button>
+    <button type="button" data-chip-cat="parks" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🌳</span><span>Parks</span>
+    </button>
+    <button type="button" data-chip-cat="transportation" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🚌</span><span>Transportation</span>
+    </button>
+    <button type="button" data-chip-cat="entertainment" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🎭</span><span>Entertainment</span>
+    </button>
+    <button type="button" data-chip-cat="educational" class="cat-chip shrink-0 h-9 px-3 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-semibold text-zinc-800 flex items-center gap-1">
+      <span>🎓</span><span>Educational</span>
+    </button>
+    <button id="chipsScrollRight" type="button" class="shrink-0 w-8 h-8 rounded-full bg-white border border-zinc-200 shadow-sm hover:bg-zinc-50 text-xs font-bold text-zinc-700 flex items-center justify-center" aria-label="Scroll right">&gt;</button>
+  </div>
+
+  <!-- Top-Right Account & Language Pill -->
+  <div class="fixed top-3 right-3 z-30 flex items-center gap-2 no-print">
+    <div class="h-10 bg-white rounded-full border border-zinc-200 shadow-md p-1 flex items-center gap-0.5">
+      <button id="langEn" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-white transition" data-lang="en">EN</button>
+      <button id="langTe" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition" data-lang="te">తెలుగు</button>
+    </div>
+    <div id="googleArea" class="relative flex items-center">
+      <div id="googleSignInBtn" class="bg-white rounded-full shadow-md overflow-hidden"></div>
+      <div id="googleProfile" hidden role="button" tabindex="0" class="h-10 bg-white rounded-full border border-zinc-200 shadow-md px-2.5 flex items-center gap-2 cursor-pointer hover:bg-zinc-50">
+        <img id="googlePhoto" class="w-7 h-7 rounded-full border border-zinc-200 bg-zinc-100 object-cover" alt="" src="" />
+        <span id="googleName" class="text-xs font-semibold text-zinc-900 truncate max-w-[100px] hidden sm:inline"></span>
+        <span class="text-[10px] text-zinc-500">▼</span>
+      </div>
+      <div id="googleMenu" hidden class="absolute right-0 top-12 w-56 bg-white border border-zinc-200 rounded-2xl shadow-xl overflow-hidden z-50">
+        <div id="googleMenuEmail" class="px-3.5 py-2 text-xs text-zinc-500 truncate border-b border-zinc-100"></div>
+        <button id="menuSavedRoutes" type="button" class="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 flex items-center gap-2.5">
+          <span>🔖</span><span data-i18n="saved">Saved</span>
+        </button>
+        <button id="menuTimeline" type="button" class="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 flex items-center gap-2.5">
+          <span>📈</span><span data-i18n="yourTimeline">Your timeline</span>
+        </button>
+        <button id="googleSignOut" type="button" class="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-50 flex items-center gap-2.5 border-t border-zinc-100">
+          <span>⏹</span><span data-i18n="signOut">Sign out</span>
+        </button>
       </div>
     </div>
-    <div class="topbar-controls">
-      <div class="mode-switch" role="tablist" aria-label="Mode switcher">
-        <button id="mode-commuter" class="mode-btn active" type="button" role="tab" aria-selected="true" data-mode="commuter">
-          🧑‍🤝‍🧑 <span data-i18n="commuterMode">Commuter Mode</span>
-        </button>
-        <button id="mode-ambulance" class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="ambulance">
-          🚑 <span data-i18n="ambulanceMode">Ambulance Green-Wave</span>
-        </button>
+  </div>
+
+  <!-- Live Weather / AQI Floating Badge (when AQI or Alerts overlay is active) -->
+  <div id="liveMetricBadge" hidden class="fixed top-16 right-3 z-20 bg-white border border-zinc-200 rounded-2xl shadow-lg px-3.5 py-2.5 text-xs max-w-[260px] no-print"></div>
+
+  <!-- 2. Full Left Navigation Drawer -->
+  <div id="drawerBackdrop" hidden class="fixed inset-0 bg-zinc-900/25 backdrop-blur-[2px] z-40 no-print"></div>
+  <aside id="leftDrawer" class="fixed inset-y-0 left-0 w-[340px] max-w-[88vw] bg-white z-50 shadow-2xl border-r border-zinc-200 flex flex-col overflow-y-auto no-print" aria-label="Navigation menu">
+    <div class="flex items-center justify-between px-4 py-3.5 border-b border-zinc-100 sticky top-0 bg-white z-10">
+      <div class="flex items-center gap-2.5 font-bold text-base text-zinc-900">
+        <span class="w-8 h-8 rounded-xl bg-zinc-900 text-white grid place-items-center text-sm">🚌</span>
+        <span>VaaniMarg</span>
       </div>
-      <div class="lang-toggle" role="group" aria-label="Language toggle">
-        <button id="lang-te" class="lang-btn active" type="button" data-lang="te-IN">తెలుగు</button>
-        <button id="lang-en" class="lang-btn" type="button" data-lang="en-IN">English</button>
-      </div>
-      <span id="net-status" class="pill">offline tiles</span>
+      <button id="drawerCloseBtn" type="button" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-600" aria-label="Close">✕</button>
     </div>
-  </header>
+    <div class="p-3 border-b border-zinc-100">
+      <button id="drawerAskAi" type="button" class="w-full py-2.5 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm">
+        <span>✨</span><span data-i18n="askVaaniMarg">Ask VaaniMarg</span>
+      </button>
+    </div>
+    <nav class="p-2 grid gap-0.5 text-[13px] font-medium text-zinc-800">
+      <button type="button" data-menu="saved" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>🔖</span><span data-i18n="saved">Saved</span></button>
+      <button type="button" data-menu="recents" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>🕒</span><span data-i18n="recents">Recents</span></button>
+      <button type="button" data-menu="contributions" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>📝</span><span data-i18n="yourContributions">Your contributions</span></button>
+      <button type="button" data-menu="location_sharing" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>📍</span><span data-i18n="locationSharing">Location Sharing</span></button>
+      <button type="button" data-menu="timeline" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>📈</span><span data-i18n="yourTimeline">Your timeline</span></button>
+      <button type="button" data-menu="your_data" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>🛡️</span><span data-i18n="yourData">Your data in VaaniMarg</span></button>
+      <div class="my-1.5 border-t border-zinc-100"></div>
+      <button type="button" data-menu="personalization" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>✨</span><span data-i18n="personalization">Personalization</span></button>
+      <button type="button" data-menu="share_embed" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>🔗</span><span data-i18n="shareEmbed">Share or embed map</span></button>
+      <button type="button" data-menu="print" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>🖨️</span><span data-i18n="printMap">Print</span></button>
+      <div class="my-1.5 border-t border-zinc-100"></div>
+      <button type="button" data-menu="add_place" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>➕</span><span data-i18n="addMissingPlace">Add a missing place</span></button>
+      <button type="button" data-menu="add_business" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>🏪</span><span data-i18n="addBusiness">Add your business / Auto Stand</span></button>
+      <button type="button" data-menu="edit_map" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>✏️</span><span data-i18n="editMap">Edit the map</span></button>
+      <div class="my-1.5 border-t border-zinc-100"></div>
+      <button type="button" data-menu="tips" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>💡</span><span data-i18n="tipsTricks">Tips and tricks</span></button>
+      <button type="button" data-menu="help" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>❓</span><span data-i18n="getHelp">Get help</span></button>
+      <button type="button" data-menu="consumer_info" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>ℹ️</span><span data-i18n="consumerInfo">Consumer information</span></button>
+      <div class="my-1.5 border-t border-zinc-100"></div>
+      <button type="button" data-menu="language" class="drawer-item flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left">
+        <span class="flex items-center gap-3"><span>🌐</span><span data-i18n="languageLabel">Language</span></span>
+        <span id="drawerLangBadge" class="text-xs text-zinc-500 font-semibold">EN</span>
+      </button>
+      <button type="button" data-menu="search_settings" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>⚙️</span><span data-i18n="searchSettings">Search settings</span></button>
+      <button type="button" data-menu="maps_history" class="drawer-item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 text-left"><span>📜</span><span data-i18n="mapsHistory">Maps history</span></button>
+    </nav>
+    <div id="accountStatus" class="mt-auto px-4 py-3 text-xs text-zinc-500 border-t border-zinc-100">Guest mode</div>
+  </aside>
 
-  <main>
-    <div id="map" role="application" aria-label="VaaniMarg pilot corridor map"></div>
-
-    <section id="commuter-panel" class="panel commuter-panel" aria-label="Commuter mode">
-      <div class="hero">
-        <p class="hero-kicker" data-i18n="heroKicker">Voice-first rural transit</p>
-        <h2 class="hero-title" data-i18n="heroTitle">Where do you want to go?</h2>
-        <p class="hero-sub" data-i18n="heroSub">Tap the mic and speak in Telugu or English.</p>
-        <button id="voice-mic" class="voice-mic" type="button" aria-label="Speak your destination">
-          <span class="mic-rings" aria-hidden="true"></span>
-          <span class="mic-icon" aria-hidden="true">🎙️</span>
-        </button>
-        <p id="voice-status" class="voice-status" data-i18n="voiceIdle">Listening is off · tap the mic to start</p>
+  <!-- 4. Directions Drawer -->
+  <aside id="directionsPanel" class="fixed top-16 left-3 bottom-16 w-[376px] max-w-[calc(100vw-24px)] bg-white z-30 rounded-2xl border border-zinc-200 shadow-2xl flex flex-col overflow-hidden no-print">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-100 bg-slate-50">
+      <div class="flex items-center gap-1 bg-white border border-zinc-200 rounded-full p-0.5">
+        <button type="button" data-travel-mode="transit" class="dir-mode-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-white">🚌 <span data-i18n="busAuto">Bus + Auto</span></button>
+        <button type="button" data-travel-mode="driving" class="dir-mode-btn px-2.5 py-1 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900">🚗 <span data-i18n="driving">Driving</span></button>
+        <button type="button" data-travel-mode="walking" class="dir-mode-btn px-2.5 py-1 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900">🚶 <span data-i18n="walking">Walking</span></button>
       </div>
+      <button id="directionsCloseBtn" type="button" class="w-7 h-7 rounded-full hover:bg-zinc-200 flex items-center justify-center text-zinc-600 text-sm">✕</button>
+    </div>
 
-      <form id="route-form" class="route-form" autocomplete="off">
-        <div class="field">
-          <label for="origin-input" data-i18n="originLabel">Start</label>
-          <div class="field-row">
-            <input id="origin-input" type="text" data-i18n-placeholder="originPlaceholder" placeholder="Your location / start" />
-            <button id="gps-btn" class="gps-btn" type="button" data-i18n-title="useGps" title="Use my GPS" aria-label="Use my GPS">📍</button>
+    <div class="p-3.5 overflow-y-auto flex-1 space-y-3">
+      <form id="routeForm" class="space-y-2" autocomplete="off">
+        <div class="relative flex items-center gap-1.5">
+          <div class="relative flex-1 min-w-0">
+            <input id="originInput" type="text" data-i18n-placeholder="originPlaceholder" placeholder="Choose starting point…" class="w-full text-xs sm:text-sm px-3 py-2.5 pr-8 rounded-xl border border-zinc-200 focus:outline-none focus:border-zinc-900" />
+            <button type="button" id="originClear" hidden class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full hover:bg-zinc-100 text-zinc-500 text-xs flex items-center justify-center">✕</button>
           </div>
-          <div id="origin-suggest" class="suggest" hidden></div>
+          <button id="gpsBtn" type="button" class="w-9 h-9 rounded-xl border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center shrink-0" title="Use my GPS">📍</button>
+          <button id="swapBtn" type="button" class="w-9 h-9 rounded-xl border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center shrink-0 font-bold" title="Swap">⇅</button>
+          <div id="originSuggest" class="suggest-dropdown" hidden></div>
         </div>
-        <div class="field">
-          <label for="dest-input" data-i18n="destLabel">Destination</label>
-          <input id="dest-input" type="text" data-i18n-placeholder="destPlaceholder" placeholder="Where to?" />
-          <div id="dest-suggest" class="suggest" hidden></div>
+        <div class="relative">
+          <input id="destInput" type="text" data-i18n-placeholder="destPlaceholder" placeholder="Choose destination…" class="w-full text-xs sm:text-sm px-3 py-2.5 pr-8 rounded-xl border border-zinc-200 focus:outline-none focus:border-zinc-900" />
+          <button type="button" id="destClear" hidden class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full hover:bg-zinc-100 text-zinc-500 text-xs flex items-center justify-center">✕</button>
+          <div id="destSuggest" class="suggest-dropdown" hidden></div>
         </div>
-        <div class="travel-modes" role="tablist" aria-label="Navigation mode">
-          <button id="travel-transit" class="travel-mode active" type="button" data-travel="transit">🚌 <span data-i18n="transitMode">Bus + Shared Auto</span></button>
-          <button id="travel-driving" class="travel-mode" type="button" data-travel="driving">🧭 <span data-i18n="drivingMode">Exact Road Navigation</span></button>
+        <div class="flex gap-2 pt-1">
+          <button id="getDirectionsBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm" data-i18n="findRoute">Get Directions</button>
+          <button id="clearRouteBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold text-zinc-700" data-i18n="clear">Clear</button>
         </div>
-        <button id="route-go" class="go-btn" type="submit" data-i18n="findRoute">Find route</button>
       </form>
 
-      <div id="nav-summary" class="nav-summary" hidden></div>
-      <ol id="steps-list" class="steps-list" hidden></ol>
-
-      <div class="section-head">
-        <h3 data-i18n="popularRoutes">Popular routes</h3>
-        <span id="route-count" class="route-count"></span>
-      </div>
-      <div id="route-cards" class="route-cards" role="list"></div>
-
-      <div id="route-detail" class="route-detail" hidden>
-        <h4 id="detail-title"></h4>
-        <p id="detail-op" class="op"></p>
-        <dl>
-          <dt data-i18n="fare">Fare</dt><dd id="detail-fare"></dd>
-          <dt data-i18n="duration">Duration</dt><dd id="detail-duration"></dd>
-          <dt data-i18n="frequency">Frequency</dt><dd id="detail-frequency"></dd>
-          <dt data-i18n="lastService">Last service</dt><dd id="detail-cutoff"></dd>
-        </dl>
-        <p id="detail-notes" class="notes"></p>
-        <div class="detail-actions">
-          <a id="whatsapp-share" class="whatsapp-btn" href="#" target="_blank" rel="noopener">
-            <span aria-hidden="true">💬</span> <span data-i18n="shareWhatsApp">Share on WhatsApp</span>
-          </a>
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5" data-i18n="corridorPresets">Quick corridors</div>
+        <div class="grid gap-1.5">
+          <button class="preset-btn text-left text-xs font-medium px-3 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-50" type="button" data-from="samalkot-railway-station" data-to="surampalem-aditya-gate">Samalkot → Aditya College</button>
+          <button class="preset-btn text-left text-xs font-medium px-3 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-50" type="button" data-from="kakinada-rtc-complex" data-to="peddapuram-main-junction">Kakinada → Peddapuram</button>
+          <button class="preset-btn text-left text-xs font-medium px-3 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-50" type="button" data-from="rajahmundry-rtc-complex" data-to="samalkot-railway-station">Rajahmundry → Samalkot</button>
         </div>
       </div>
-    </section>
 
-    <aside id="ambulance-panel" class="panel hud" aria-live="polite" hidden>
-      <h2 data-i18n="ambulanceTitle">Emergency green wave</h2>
-      <p class="sub" data-i18n="ambulanceSub">Samalkot → GGH Kakinada · dispatch token EMRG_AP108_…</p>
-      <button id="green-wave-btn" class="ambulance-btn" type="button" data-i18n="startGreenWave">🚑 Start Green-Wave</button>
-      <div class="tta"><span id="tta-value">35</span><span class="unit" data-i18n="ttaUnit">s TTA</span></div>
-      <div class="progress"><div id="progress-bar"></div></div>
-      <ul id="signal-list"></ul>
-      <p id="hud-message" data-i18n="ambulanceHint">Press the button to run the 35-second green-wave simulation.</p>
-    </aside>
-
-    <div class="legend" aria-label="Map legend">
-      <span>🚌 RTC Bus Stop</span>
-      <span>🛺 Shared-Auto Stand</span>
-      <span>🚦 Traffic Signal</span>
-      <span>🏥 Hospital</span>
-      <span>🚑 Ambulance</span>
+      <div id="resultsSection" class="space-y-2.5">
+        <div id="routeAltPills" class="grid grid-cols-3 gap-1.5" hidden></div>
+        <div id="nav-summary" class="text-xs leading-relaxed bg-slate-50 border border-zinc-200 rounded-xl p-3" hidden></div>
+        <div id="routeStopsCard" class="border border-zinc-200 rounded-xl bg-white p-3 text-xs space-y-2" hidden></div>
+        <details id="fareBreakdownCard" class="border border-zinc-200 rounded-xl overflow-hidden bg-white" hidden>
+          <summary class="px-3 py-2 bg-slate-50 text-xs font-semibold cursor-pointer flex items-center justify-between">
+            <span>💰 <span id="fareCardTitle">Fare Breakdown</span></span>
+            <span id="fareTypeBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Estimated</span>
+          </summary>
+          <div id="fareBreakdownBody" class="p-3 text-xs space-y-2"></div>
+        </details>
+        <button id="replayAudio" type="button" class="w-full py-2 px-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold text-zinc-800" hidden>🔊 <span data-i18n="replayAudio">Listen in Telugu / English</span></button>
+        <div id="navActionsRow" class="flex gap-2" hidden>
+          <button id="navSaveBtn" type="button" class="flex-1 py-2 px-2.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold text-zinc-800" data-i18n="saveRoute">⭐ Save Route</button>
+          <a id="navWhatsappBtn" href="#" target="_blank" rel="noopener" class="flex-1 py-2 px-2.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold text-zinc-800 text-center" data-i18n="shareWhatsapp">Share on WhatsApp</a>
+        </div>
+        <details id="stepsDetails" class="border border-zinc-200 rounded-xl overflow-hidden" hidden open>
+          <summary class="px-3 py-2 bg-slate-50 text-xs font-semibold cursor-pointer flex items-center justify-between">
+            <span data-i18n="stepsTitle">Turn-by-turn steps</span>
+            <span id="stepsCount" class="text-zinc-500"></span>
+          </summary>
+          <ol id="steps-list" class="divide-y divide-zinc-100 text-xs p-2 space-y-1.5" hidden></ol>
+        </details>
+      </div>
     </div>
-  </main>
+  </aside>
+
+  <!-- 3. Bottom-Left "Layers / Map details" Button & Floating Card -->
+  <div class="fixed bottom-4 left-3 z-30 no-print">
+    <div id="mapDetailsCard" hidden class="mb-2.5 bg-white rounded-2xl shadow-xl border border-zinc-200 p-4 w-[300px] max-w-[calc(100vw-24px)] space-y-3.5 max-h-[75vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-zinc-500" data-i18n="mapDetails">Map details</span>
+        <button id="mapDetailsClose" type="button" class="w-6 h-6 rounded-full hover:bg-zinc-100 text-xs text-zinc-500">✕</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" class="layer-tile" data-overlay="transit"><span class="lt-icon">🚌</span><span data-i18n="modeTransit">Transit</span></button>
+        <button type="button" class="layer-tile" data-overlay="traffic"><span class="lt-icon">🚦</span><span data-i18n="traffic">Traffic</span></button>
+        <button type="button" class="layer-tile" data-overlay="biking"><span class="lt-icon">🚲</span><span data-i18n="biking">Biking</span></button>
+        <button type="button" class="layer-tile" data-overlay="terrain"><span class="lt-icon">⛰️</span><span data-i18n="terrain">Terrain</span></button>
+        <button type="button" class="layer-tile" data-overlay="streetview"><span class="lt-icon">🚶</span><span data-i18n="streetView">Street View</span></button>
+        <button type="button" class="layer-tile" data-overlay="alerts"><span class="lt-icon">🔥</span><span data-i18n="alerts">Alerts</span></button>
+        <button type="button" class="layer-tile" data-overlay="aqi"><span class="lt-icon">🍃</span><span data-i18n="airQuality">Air Quality</span></button>
+      </div>
+
+      <div id="greenWaveQuickRow" hidden class="bg-red-50 border border-red-200 rounded-xl p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-bold text-red-800">
+          <span>🚑 <span data-i18n="greenwaveConsole">Emergency Green Wave</span></span>
+          <span id="ttaBadge" class="text-[11px] bg-white px-2 py-0.5 rounded-full border border-red-200">35s</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button id="greenWaveBtn" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-[11px] font-semibold">Start 108 Corridor</button>
+          <button id="resetGreenWave" type="button" hidden class="py-1.5 px-2.5 rounded-lg bg-white border border-red-200 text-red-700 text-[11px] font-semibold">Reset</button>
+        </div>
+        <div id="hudMessage" class="text-[11px] text-red-700"></div>
+      </div>
+
+      <div class="border-t border-zinc-100 pt-2.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2" data-i18n="mapTools">Map tools</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" class="layer-tile" data-tool="travel_time"><span class="lt-icon">⏱️</span><span data-i18n="travelTime">Travel time</span></button>
+          <button type="button" class="layer-tile" data-tool="measure"><span class="lt-icon">📏</span><span data-i18n="measure">Measure</span></button>
+        </div>
+        <div id="toolStatusRow" hidden class="mt-2 bg-slate-50 border border-zinc-200 rounded-xl p-2 text-[11px] text-zinc-700 flex items-center justify-between gap-2">
+          <span id="toolStatusText"></span>
+          <button id="toolClearBtn" type="button" class="px-2 py-0.5 rounded-md bg-white border border-zinc-200 font-semibold text-zinc-900">Clear</button>
+        </div>
+      </div>
+
+      <div class="border-t border-zinc-100 pt-2.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2" data-i18n="mapType">Map type</div>
+        <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+          <button type="button" class="layer-tile active" data-maptype="default"><span class="lt-icon">🗺️</span><span data-i18n="defaultMap">Default</span></button>
+          <button type="button" class="layer-tile" data-maptype="satellite"><span class="lt-icon">🛰️</span><span data-i18n="satellite">Satellite</span></button>
+        </div>
+        <div class="flex items-center justify-between text-xs text-zinc-700">
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="toggleGlobeView" type="checkbox" class="rounded border-zinc-300" /> <span data-i18n="globeView">Globe view</span></label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="toggleLabels" type="checkbox" checked class="rounded border-zinc-300" /> <span data-i18n="labels">Labels</span></label>
+        </div>
+      </div>
+    </div>
+
+    <button id="mapDetailsToggle" type="button" class="h-14 px-3.5 rounded-2xl bg-white border border-zinc-200 shadow-lg hover:bg-zinc-50 flex items-center gap-2.5">
+      <span class="w-9 h-9 rounded-xl bg-zinc-900 text-white grid place-items-center text-base">🗺️</span>
+      <span class="text-left">
+        <span class="block text-xs font-bold text-zinc-900" data-i18n="layers">Layers</span>
+        <span id="activeLayersSubtitle" class="block text-[10px] text-zinc-500" data-i18n="mapDetails">Map details</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Bottom-Center Active Layer Status Pill -->
+  <div id="activeLayerBar" hidden class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 bg-white border border-zinc-200 shadow-lg rounded-full px-4 py-2 flex items-center gap-3 text-xs max-w-[calc(100vw-220px)] no-print">
+    <span id="activeLayerText" class="font-medium text-zinc-800 truncate"></span>
+    <button id="activeLayerToggle" type="button" class="px-2.5 py-0.5 rounded-full bg-zinc-900 text-white font-semibold text-[11px]">ON</button>
+    <button id="activeLayerClose" type="button" class="text-zinc-500 hover:text-zinc-900 font-bold">✕</button>
+  </div>
+
+  <!-- Bottom-Right Control Cluster -->
+  <div class="fixed bottom-7 right-3 z-30 flex flex-col items-end gap-2 no-print">
+    <div id="streetStrip" class="bg-white border border-zinc-200 rounded-2xl shadow-lg p-1.5 flex items-center gap-1.5">
+      <button id="streetStripToggle" type="button" class="w-8 h-8 rounded-xl hover:bg-zinc-100 flex items-center justify-center text-sm" title="Street-level photos">🧍</button>
+      <div id="streetStripThumbs" hidden class="flex items-center gap-1.5 pr-1 max-w-[240px] overflow-x-auto no-scrollbar"></div>
+    </div>
+    <button id="currentLocation" type="button" class="w-10 h-10 rounded-xl bg-white border border-zinc-200 shadow-md hover:bg-zinc-50 flex items-center justify-center text-lg text-zinc-900" title="My location">⌖</button>
+    <div class="bg-white border border-zinc-200 rounded-xl shadow-md flex flex-col overflow-hidden">
+      <button id="zoomIn" type="button" class="w-10 h-9 hover:bg-zinc-50 flex items-center justify-center text-lg text-zinc-900 border-b border-zinc-100" title="Zoom in">+</button>
+      <button id="zoomOut" type="button" class="w-10 h-9 hover:bg-zinc-50 flex items-center justify-center text-lg text-zinc-900" title="Zoom out">−</button>
+    </div>
+  </div>
+
+  <!-- Right-click / long-press map context menu -->
+  <div id="mapCtxMenu" class="map-ctx-menu" hidden>
+    <button type="button" class="map-ctx-item" id="ctxSetStart">📍 <span data-i18n="ctxSetStart">Set as Start</span></button>
+    <button type="button" class="map-ctx-item" id="ctxSetDest">🏁 <span data-i18n="ctxSetDest">Set as Destination</span></button>
+    <button type="button" class="map-ctx-item" id="ctxMeasure">📏 <span data-i18n="measureFromHere">Measure distance</span></button>
+    <button type="button" class="map-ctx-item" id="ctxAddStand">🛺 <span data-i18n="ctxAddStand">Add Missing Auto Stand Here</span></button>
+  </div>
+
+  <!-- Floating Contextual Place / Infrastructure Card -->
+  <div id="floatingPlaceCard" role="dialog" aria-modal="false" class="no-print">
+    <div id="fpPhotoWrap" hidden class="relative h-28 bg-zinc-100 overflow-hidden shrink-0">
+      <img id="fpPhotoImg" src="" alt="" class="w-full h-full object-cover" />
+      <span id="fpPhotoAttr" class="absolute bottom-1.5 right-2 text-[9px] bg-zinc-900/75 text-white px-1.5 py-0.5 rounded"></span>
+    </div>
+    <div class="flex items-start justify-between px-3.5 py-2.5 border-b border-zinc-100 bg-slate-50 gap-2">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h3 id="sheetTitle" class="m-0 text-xs font-bold text-zinc-900 truncate"></h3>
+          <span id="sheetCategory" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-semibold"></span>
+          <span id="sheetSource" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold"></span>
+        </div>
+        <p id="sheetAddress" class="text-[11px] text-zinc-600 mt-0.5 line-clamp-2"></p>
+      </div>
+      <button id="sheetClose" type="button" class="w-6 h-6 rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] shrink-0">✕</button>
+    </div>
+    <div class="p-3 overflow-y-auto flex-1 text-xs space-y-2">
+      <div class="flex items-center justify-between text-[11px] bg-slate-50 border border-zinc-200 rounded-xl px-2.5 py-1.5">
+        <span id="sheetDistance" class="font-semibold text-zinc-900"></span>
+        <span id="sheetCoords" class="text-zinc-500 font-mono text-[10px]"></span>
+      </div>
+      <div id="fpOsmTags" hidden class="text-[11px] text-zinc-700 bg-white border border-zinc-200 rounded-xl px-2.5 py-1.5 space-y-0.5"></div>
+      <p id="sheetNotice" class="text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5" hidden></p>
+      <div id="fpTabStrip" class="flex items-center gap-1 bg-zinc-100 p-0.5 rounded-xl">
+        <button type="button" data-fp-tab="overview" class="fp-tab-btn flex-1 py-1 rounded-lg text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Overview</button>
+        <button type="button" data-fp-tab="nearby" class="fp-tab-btn flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 hover:text-zinc-900">Nearby</button>
+        <button type="button" data-fp-tab="transit" class="fp-tab-btn flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 hover:text-zinc-900">Transit</button>
+      </div>
+      <div id="fpNearbySubtabs" hidden class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button type="button" data-sheet-tab="tourist_attractions" class="sheet-tab-btn px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-900 text-white shrink-0">🏛️ Attractions</button>
+        <button type="button" data-sheet-tab="hospitals_and_medical" class="sheet-tab-btn px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 text-zinc-700 shrink-0">🏥 Hospitals</button>
+        <button type="button" data-sheet-tab="hotels_and_stays" class="sheet-tab-btn px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 text-zinc-700 shrink-0">🏨 Hotels</button>
+        <button type="button" data-sheet-tab="restaurants_and_food" class="sheet-tab-btn px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 text-zinc-700 shrink-0">🍽️ Food</button>
+      </div>
+      <div id="sheetNearbyList" class="space-y-1.5 max-h-[160px] overflow-y-auto pr-0.5"></div>
+    </div>
+    <div class="flex gap-1.5 p-2.5 border-t border-zinc-100 bg-slate-50">
+      <button id="sheetDirections" type="button" class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-bold" data-i18n="sheetDirections">Directions Here</button>
+      <button id="sheetSetStart" type="button" class="py-1.5 px-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold text-zinc-800">Set as Start</button>
+    </div>
+  </div>
+
+  <!-- Interactive Pan-India Street View Overlay -->
+  <div id="streetViewModal" hidden class="fixed inset-0 z-50 bg-zinc-950/90 backdrop-blur-sm flex flex-col no-print" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-between px-4 py-3 bg-zinc-900 text-white border-b border-zinc-800">
+      <div class="min-w-0">
+        <div id="svStreetTitle" class="text-sm font-bold truncate">Street View</div>
+        <div id="svStreetSub" class="text-[11px] text-zinc-400 truncate"></div>
+      </div>
+      <button id="svExitBtn" type="button" class="px-3 py-1.5 rounded-full bg-white text-zinc-900 text-xs font-bold hover:bg-zinc-200 shrink-0">✕ Exit Street View</button>
+    </div>
+    <div class="flex-1 relative flex items-center justify-center p-4 overflow-hidden">
+      <div id="svEmptyState" hidden class="max-w-md bg-white rounded-2xl p-5 text-center space-y-2 shadow-2xl">
+        <div class="text-2xl">🛣️</div>
+        <div id="svEmptyMsg" class="text-xs font-semibold text-zinc-800"></div>
+      </div>
+      <img id="svMainImg" src="" alt="" class="max-h-full max-w-full rounded-2xl object-contain shadow-2xl" />
+      <div id="svAttrBadge" class="absolute bottom-6 left-6 bg-zinc-900/80 text-white text-[11px] px-3 py-1.5 rounded-full"></div>
+      <div class="absolute bottom-6 right-6 flex items-center gap-1.5">
+        <button id="svPrevImg" type="button" class="w-9 h-9 rounded-full bg-white/90 hover:bg-white text-zinc-900 font-bold shadow-lg">◀</button>
+        <button id="svStepBack" type="button" class="px-3 h-9 rounded-full bg-white/90 hover:bg-white text-zinc-900 text-xs font-bold shadow-lg">⬇ Move Back</button>
+        <button id="svStepFwd" type="button" class="px-3 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold border border-white/20 shadow-lg">⬆ Move Forward</button>
+        <button id="svNextImg" type="button" class="w-9 h-9 rounded-full bg-white/90 hover:bg-white text-zinc-900 font-bold shadow-lg">▶</button>
+      </div>
+    </div>
+    <div id="svThumbsRow" class="px-4 py-2.5 bg-zinc-900 border-t border-zinc-800 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+  </div>
+
+  <!-- Generic Feature Modal (Drawer items, Ask VaaniMarg, Saved, Timeline, Settings, Share, Crowdsource) -->
+  <div id="featureModal" hidden class="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-[3px] flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+    <div class="bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-100 bg-slate-50">
+        <h3 id="featureModalTitle" class="text-sm font-bold text-zinc-900 m-0"></h3>
+        <button id="featureModalClose" type="button" class="w-7 h-7 rounded-full hover:bg-zinc-200 text-xs text-zinc-600">✕</button>
+      </div>
+      <div id="featureModalBody" class="p-4 overflow-y-auto flex-1 text-xs text-zinc-800 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" hidden class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script src="./vendor/leaflet/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script>
     if (!window.L) {
       document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');
     }
   </script>
+  <script src="https://accounts.google.com/gsi/client"></script>
   <script src="./app.js"></script>
 </body>
 </html>

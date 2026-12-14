@@ -12,6 +12,8 @@ from zoneinfo import ZoneInfo
 import httpx
 import networkx as nx
 
+from .fare_engine import build_fare_breakdown, estimate_road_distance_km
+
 def _resolve_data_dir() -> Path:
     env = os.getenv("VAANIMARG_DATA_DIR", "").strip()
     candidates = ([Path(env)] if env else []) + [
@@ -232,7 +234,7 @@ def _feeder_for_place(place: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def _osrm_route(points: list[tuple[float, float]]) -> dict[str, Any]:
-    # points as (lat, lon)
+    # points as (lat, lon). Returns combined geometry (no steps) in OSRM [lon, lat] order.
     if len(points) < 2:
         return {"geometry": {"type": "LineString", "coordinates": []}, "source": "none"}
     coords = ";".join(f"{lon},{lat}" for lat, lon in points)
@@ -256,8 +258,228 @@ def _osrm_route(points: list[tuple[float, float]]) -> dict[str, Any]:
                 "type": "LineString",
                 "coordinates": [[lon, lat] for lat, lon in points],
             },
+            "distance_km": 0.0,
+            "duration_mins": 0.0,
             "source": "straight_line_fallback",
         }
+
+
+def _osrm_leg_route(
+    from_lat: float, from_lon: float, to_lat: float, to_lon: float
+) -> dict[str, Any]:
+    """Fetch road-snapped geometry + turn-by-turn steps for a single leg (from->to).
+
+    Returns dict with keys: geometry (GeoJSON LineString, [lon,lat] order),
+    distance_km, duration_mins, steps (list of step dicts), source.
+    """
+    coords = f"{from_lon},{from_lat};{to_lon},{to_lat}"
+    url = f"http://router.project-osrm.org/route/v1/driving/{coords}"
+    params = {"overview": "full", "geometries": "geojson", "steps": "true"}
+    try:
+        with httpx.Client(timeout=8.0) as client:
+            resp = client.get(url, params=params)
+            resp.raise_for_status()
+            data = resp.json()
+        if data.get("code") != "Ok" or not data.get("routes"):
+            raise ValueError("OSRM returned no route")
+        route = data["routes"][0]
+        raw_coords = (route.get("geometry") or {}).get("coordinates") or []
+        geometry = {
+            "type": "LineString",
+            "coordinates": [[round(lon, 6), round(lat, 6)] for lon, lat in raw_coords],
+        }
+        steps: list[dict[str, Any]] = []
+        for leg in route.get("legs", []):
+            for step in leg.get("steps", []):
+                maneuver = step.get("maneuver") or {}
+                mtype = maneuver.get("type", "")
+                modifier = maneuver.get("modifier", "") or ""
+                name = step.get("name") or ""
+                instruction = _osrm_instruction(step)
+                steps.append(
+                    {
+                        "instruction": instruction,
+                        "distance_m": round(float(step.get("distance", 0.0)), 1),
+                        "duration_s": round(float(step.get("duration", 0.0)), 1),
+                        "maneuver_type": mtype,
+                        "modifier": modifier,
+                        "road_name": name,
+                    }
+                )
+        return {
+            "geometry": geometry,
+            "distance_km": round(route.get("distance", 0.0) / 1000.0, 2),
+            "duration_mins": round(route.get("duration", 0.0) / 60.0, 1),
+            "steps": steps,
+            "source": "osrm",
+        }
+    except Exception:
+        # Straight-line * tortuosity fallback.
+        dist_km = estimate_road_distance_km(from_lat, from_lon, to_lat, to_lon)
+        return {
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                    [round(from_lon, 6), round(from_lat, 6)],
+                    [round(to_lon, 6), round(to_lat, 6)],
+                ],
+            },
+            "distance_km": dist_km,
+            "duration_mins": round(dist_km / 32.0 * 60.0, 1),
+            "steps": [],
+            "source": "haversine_tortuosity_fallback",
+        }
+
+
+def find_intermediate_stops(
+    geometry_coords: list[list[float]],
+    origin: dict[str, Any],
+    destination: dict[str, Any],
+    max_corridor_km: float = 0.35,
+    max_stops: int = 15,
+) -> list[dict[str, Any]]:
+    """Query india_places.db for real bus/rail stops within 350m of the OSRM route geometry."""
+    if not DB_PATH.exists() or not geometry_coords or len(geometry_coords) < 2:
+        return []
+
+    # geometry_coords are [lon, lat]
+    # Sample polyline points roughly every 0.35 km and compute cumulative distance along route.
+    sampled: list[tuple[float, float, float]] = []  # (lat, lon, cum_km)
+    cum_km = 0.0
+    last_lat, last_lon = float(geometry_coords[0][1]), float(geometry_coords[0][0])
+    sampled.append((last_lat, last_lon, 0.0))
+    since_sample = 0.0
+    min_lat = max_lat = last_lat
+    min_lon = max_lon = last_lon
+
+    for pt in geometry_coords[1:]:
+        lon, lat = float(pt[0]), float(pt[1])
+        step_km = _haversine_km(last_lat, last_lon, lat, lon)
+        cum_km += step_km
+        since_sample += step_km
+        if lat < min_lat:
+            min_lat = lat
+        if lat > max_lat:
+            max_lat = lat
+        if lon < min_lon:
+            min_lon = lon
+        if lon > max_lon:
+            max_lon = lon
+        if since_sample >= 0.35:
+            sampled.append((lat, lon, cum_km))
+            since_sample = 0.0
+        last_lat, last_lon = lat, lon
+
+    if sampled[-1][0] != last_lat or sampled[-1][1] != last_lon:
+        sampled.append((last_lat, last_lon, cum_km))
+
+    pad_deg = (max_corridor_km + 0.2) / 111.32
+    try:
+        with _db_connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT place_id, name, category, latitude, longitude, source
+                FROM places
+                WHERE latitude BETWEEN ? AND ?
+                  AND longitude BETWEEN ? AND ?
+                  AND category IN ('bus_station', 'railway_station', 'bus_stop')
+                LIMIT 1000
+                """,
+                (min_lat - pad_deg, max_lat + pad_deg, min_lon - pad_deg, max_lon + pad_deg),
+            ).fetchall()
+    except Exception:
+        return []
+
+    o_name = (origin.get("name") or "").strip().lower()
+    d_name = (destination.get("name") or "").strip().lower()
+    o_lat, o_lon = float(origin["lat"]), float(origin["lon"])
+    d_lat, d_lon = float(destination["lat"]), float(destination["lon"])
+
+    candidates: list[dict[str, Any]] = []
+    for r in rows:
+        slat, slon = float(r["latitude"]), float(r["longitude"])
+        sname = (r["name"] or "").strip()
+        if not sname or sname.lower() in (o_name, d_name):
+            continue
+        if _haversine_km(o_lat, o_lon, slat, slon) < 0.3 or _haversine_km(d_lat, d_lon, slat, slon) < 0.3:
+            continue
+
+        best_corridor_dist = float("inf")
+        best_cum_km = 0.0
+        for p_lat, p_lon, p_cum in sampled:
+            d = _haversine_km(p_lat, p_lon, slat, slon)
+            if d < best_corridor_dist:
+                best_corridor_dist = d
+                best_cum_km = p_cum
+
+        if best_corridor_dist <= max_corridor_km:
+            candidates.append({
+                "place_id": r["place_id"],
+                "stop_name": sname,
+                "category": r["category"],
+                "lat": round(slat, 6),
+                "lon": round(slon, 6),
+                "distance_from_start_km": round(best_cum_km, 2),
+                "corridor_offset_m": int(round(best_corridor_dist * 1000)),
+                "source": r["source"],
+            })
+
+    # Sort by distance along the route and deduplicate stops within 500m or same name
+    candidates.sort(key=lambda x: (x["distance_from_start_km"], 0 if x["category"] in ("bus_station", "railway_station") else 1))
+    filtered: list[dict[str, Any]] = []
+    seen_names: set[str] = set()
+    for c in candidates:
+        nl = c["stop_name"].lower()
+        if nl in seen_names:
+            continue
+        if filtered and abs(c["distance_from_start_km"] - filtered[-1]["distance_from_start_km"]) < 0.6:
+            # Keep major station if close
+            if c["category"] in ("bus_station", "railway_station") and filtered[-1]["category"] == "bus_stop":
+                filtered[-1] = c
+                seen_names.add(nl)
+            continue
+        seen_names.add(nl)
+        filtered.append(c)
+
+    if len(filtered) > max_stops:
+        # Evenly sample along the corridor to preserve start-to-end coverage
+        step = len(filtered) / float(max_stops)
+        filtered = [filtered[int(i * step)] for i in range(max_stops)]
+
+    prev_km = 0.0
+    for item in filtered:
+        item["segment_distance_km"] = round(max(0.0, item["distance_from_start_km"] - prev_km), 2)
+        prev_km = item["distance_from_start_km"]
+
+    return filtered
+
+
+def _osrm_instruction(step: dict[str, Any]) -> str:
+    maneuver = step.get("maneuver") or {}
+    mtype = (maneuver.get("type") or "continue").replace("_", " ")
+    modifier = maneuver.get("modifier") or ""
+    name = step.get("name") or ""
+    road = f" onto {name}" if name else ""
+    if mtype == "depart":
+        return f"Head {modifier}{road}".replace("  ", " ").strip()
+    if mtype == "arrive":
+        return "Arrive at your destination"
+    if mtype == "turn":
+        return f"Turn {modifier}{road}".replace("  ", " ").strip()
+    if mtype == "new name":
+        return f"Continue{road}".strip()
+    if mtype == "merge":
+        return f"Merge {modifier}{road}".replace("  ", " ").strip()
+    if mtype == "fork":
+        return f"Keep {modifier}{road}".replace("  ", " ").strip()
+    if mtype in ("roundabout", "rotary"):
+        exit_no = maneuver.get("exit")
+        return f"At the roundabout, take exit {exit_no}{road}" if exit_no else f"Enter the roundabout{road}".strip()
+    if mtype in ("on ramp", "off ramp"):
+        return f"Take the {'on-ramp' if mtype == 'on ramp' else 'exit'} {modifier}{road}".replace("  ", " ").strip()
+    if mtype == "end of road":
+        return f"Turn {modifier}{road}".replace("  ", " ").strip()
+    return f"Continue {modifier}{road}".replace("  ", " ").strip() or mtype.title()
 
 
 def _format_time_mins(mins: float) -> str:
@@ -333,12 +555,19 @@ def _route_from_curated(origin: dict[str, Any], destination: dict[str, Any]) -> 
         after = _is_after_cutoff(cutoff)
         if after:
             cutoff_warning = True
+        from_node = g.nodes[u]
+        to_node = g.nodes[v]
+        # Per-leg road-snapped geometry + turn-by-turn steps.
+        leg_geo = _osrm_leg_route(
+            float(from_node["lat"]), float(from_node["lon"]),
+            float(to_node["lat"]), float(to_node["lon"]),
+        )
         leg = {
             "mode": edge.get("mode", "bus"),
             "operator": edge.get("operator", ""),
             "route_name": edge.get("route_name", ""),
-            "from": {"name": g.nodes[u]["name"], "lat": g.nodes[u]["lat"], "lon": g.nodes[u]["lon"], "stop_id": u},
-            "to": {"name": g.nodes[v]["name"], "lat": g.nodes[v]["lat"], "lon": g.nodes[v]["lon"], "stop_id": v},
+            "from": {"name": from_node["name"], "lat": from_node["lat"], "lon": from_node["lon"], "stop_id": u},
+            "to": {"name": to_node["name"], "lat": to_node["lat"], "lon": to_node["lon"], "stop_id": v},
             "fare_inr": int(edge.get("fare_inr", 0)),
             "duration_mins": float(edge.get("duration_mins", 0)),
             "distance_km": float(edge.get("distance_km", 0)),
@@ -346,13 +575,71 @@ def _route_from_curated(origin: dict[str, Any], destination: dict[str, Any]) -> 
             "after_cutoff": after,
             "notes": edge.get("notes", ""),
             "verified": bool(edge.get("verified", True)),
+            # Per-leg road geometry (GeoJSON LineString, [lon, lat] order) for Leaflet polylines.
+            "geometry": leg_geo.get("geometry"),
+            "geometry_source": leg_geo.get("source"),
+            "steps": leg_geo.get("steps", []),
         }
         legs.append(leg)
         total_fare += int(edge.get("fare_inr", 0))
         total_mins += float(edge.get("duration_mins", 0))
 
+    def _access_leg(frm: dict[str, Any], to: dict[str, Any], dist_km: float) -> dict[str, Any]:
+        is_walk = dist_km <= 0.4
+        leg_geo = _osrm_leg_route(
+            float(frm["lat"]), float(frm["lon"]),
+            float(to["lat"]), float(to["lon"]),
+        )
+        dur = float(leg_geo.get("duration_mins") or (round(dist_km / (4.5 if is_walk else 22.0) * 60.0, 1)))
+        return {
+            "mode": "walk" if is_walk else "shared_auto",
+            "operator": "Walk" if is_walk else "Local Shared Auto",
+            "route_name": f"{frm['name']} → {to['name']}",
+            "from": {"name": frm["name"], "lat": float(frm["lat"]), "lon": float(frm["lon"])},
+            "to": {"name": to["name"], "lat": float(to["lat"]), "lon": float(to["lon"])},
+            "fare_inr": 0 if is_walk else max(10, int(round(dist_km * 8 / 5.0) * 5)),
+            "duration_mins": dur,
+            "distance_km": round(float(leg_geo.get("distance_km") or dist_km), 2),
+            "cutoff_time": None if is_walk else "19:30",
+            "after_cutoff": False,
+            "notes": "First/last mile from exact coordinate.",
+            "verified": True,
+            "geometry": leg_geo.get("geometry"),
+            "geometry_source": leg_geo.get("source"),
+            "steps": leg_geo.get("steps", []),
+        }
+
+    # Prepend exact first-mile leg if origin is > 50m from the boarding stop
+    if o_dist > 0.05:
+        first_leg = _access_leg(origin, o_stop, o_dist)
+        legs.insert(0, first_leg)
+        total_fare += int(first_leg["fare_inr"])
+        total_mins += float(first_leg["duration_mins"])
+
+    # Append exact last-mile leg if destination is > 50m from the alighting stop
+    if d_dist > 0.05:
+        last_leg = _access_leg(d_stop, destination, d_dist)
+        legs.append(last_leg)
+        total_fare += int(last_leg["fare_inr"])
+        total_mins += float(last_leg["duration_mins"])
+
     points = [(legs[0]["from"]["lat"], legs[0]["from"]["lon"])] + [(l["to"]["lat"], l["to"]["lon"]) for l in legs]
     geometry = _osrm_route(points)
+    # Ensure every leg has accurate distance_km from OSRM if missing
+    for leg in legs:
+        if not leg.get("distance_km"):
+            frm, to = leg["from"], leg["to"]
+            leg["distance_km"] = estimate_road_distance_km(float(frm["lat"]), float(frm["lon"]), float(to["lat"]), float(to["lon"]))
+    fare_breakdown = build_fare_breakdown(legs)
+    total_fare = fare_breakdown["total_estimated_fare_inr"]
+    total_dist_km = round(sum(float(l.get("distance_km") or 0.0) for l in legs), 2)
+    geo_coords = (geometry.get("geometry") or {}).get("coordinates") or []
+    intermediate_stops = find_intermediate_stops(geo_coords, origin, destination)
+
+    boarding_point = legs[0]["from"] if legs else {"name": origin["name"], "lat": origin["lat"], "lon": origin["lon"]}
+    dropping_point = legs[-1]["to"] if legs else {"name": destination["name"], "lat": destination["lat"], "lon": destination["lon"]}
+    transfer_hub = legs[0]["to"] if len(legs) > 1 else None
+
     response = {
         "status": "ok",
         "data_source": "curated_corridor+osrm",
@@ -360,9 +647,15 @@ def _route_from_curated(origin: dict[str, Any], destination: dict[str, Any]) -> 
         "destination": {"name": destination["name"], "lat": destination["lat"], "lon": destination["lon"], "resolved_from": destination.get("source")},
         "nearest_origin_stop": {"name": o_stop["name"], "distance_km": round(o_dist, 2)},
         "nearest_destination_stop": {"name": d_stop["name"], "distance_km": round(d_dist, 2)},
+        "boarding_point": boarding_point,
+        "transfer_hub": transfer_hub,
+        "dropping_point": dropping_point,
+        "intermediate_stops": intermediate_stops,
         "legs": legs,
+        "distance_km": total_dist_km,
         "total_fare_inr": total_fare,
-        "total_duration_mins": total_mins,
+        "fare_breakdown": fare_breakdown,
+        "total_duration_mins": round(total_mins, 1),
         "total_duration_text": _format_time_mins(total_mins),
         "cutoff_warning": cutoff_warning,
         "geometry": geometry.get("geometry"),
@@ -582,6 +875,39 @@ def _route_from_db(origin: dict[str, Any], destination: dict[str, Any]) -> dict[
                 total_mins += dur
                 notes.append("No direct RTC route record matched in india_places.db; used road estimate.")
 
+    # Enrich every leg with per-leg road-snapped geometry + turn-by-turn steps BEFORE fare calculation
+    # so fares always use real OSRM road distance (or Haversine * 1.28 fallback).
+    total_mins = 0.0
+    for leg in legs:
+        frm = leg.get("from", {})
+        to = leg.get("to", {})
+        leg_geo = _osrm_leg_route(
+            float(frm.get("lat", 0)), float(frm.get("lon", 0)),
+            float(to.get("lat", 0)), float(to.get("lon", 0)),
+        )
+        leg["geometry"] = leg_geo.get("geometry")
+        leg["geometry_source"] = leg_geo.get("source")
+        leg["steps"] = leg_geo.get("steps", [])
+        real_dist_km = estimate_road_distance_km(
+            float(frm.get("lat", 0)), float(frm.get("lon", 0)),
+            float(to.get("lat", 0)), float(to.get("lon", 0)),
+            osrm_distance_km=leg_geo.get("distance_km"),
+        )
+        leg["distance_km"] = real_dist_km
+        # Adjust transit duration slightly for bus/shared-auto stops if OSRM car time is faster
+        osrm_mins = float(leg_geo.get("duration_mins") or 0.0)
+        if leg.get("mode") in ("rtc_bus", "bus"):
+            leg["duration_mins"] = round(max(10.0, osrm_mins * 1.18 if osrm_mins > 0 else real_dist_km / 35.0 * 60.0), 1)
+        elif leg.get("mode") == "shared_auto":
+            leg["duration_mins"] = round(max(5.0, osrm_mins * 1.12 if osrm_mins > 0 else real_dist_km / 24.0 * 60.0), 1)
+        else:
+            leg["duration_mins"] = round(max(5.0, osrm_mins if osrm_mins > 0 else real_dist_km / 32.0 * 60.0), 1)
+        total_mins += leg["duration_mins"]
+
+    fare_breakdown = build_fare_breakdown(legs)
+    total_fare = fare_breakdown["total_estimated_fare_inr"]
+    total_dist_km = round(sum(float(l.get("distance_km") or 0.0) for l in legs), 2)
+
     points = []
     if legs:
         points.append((float(legs[0]["from"]["lat"]), float(legs[0]["from"]["lon"])))
@@ -590,6 +916,12 @@ def _route_from_db(origin: dict[str, Any], destination: dict[str, Any]) -> dict[
     else:
         points = [(float(origin["lat"]), float(origin["lon"])), (float(destination["lat"]), float(destination["lon"]))]
     geometry = _osrm_route(points)
+    geo_coords = (geometry.get("geometry") or {}).get("coordinates") or []
+    intermediate_stops = find_intermediate_stops(geo_coords, origin, destination)
+
+    boarding_point = legs[0]["from"] if legs else {"name": origin["name"], "lat": origin["lat"], "lon": origin["lon"]}
+    dropping_point = legs[-1]["to"] if legs else {"name": destination["name"], "lat": destination["lat"], "lon": destination["lon"]}
+    transfer_hub = legs[0]["to"] if len(legs) > 1 else None
 
     cutoff_warning = cutoff_warning or any(l.get("after_cutoff") for l in legs)
     return {
@@ -597,8 +929,14 @@ def _route_from_db(origin: dict[str, Any], destination: dict[str, Any]) -> dict[
         "data_source": "india_places.db+osrm",
         "origin": {"name": origin["name"], "lat": origin["lat"], "lon": origin["lon"], "resolved_from": origin.get("source"), "category": origin.get("category")},
         "destination": {"name": destination["name"], "lat": destination["lat"], "lon": destination["lon"], "resolved_from": destination.get("source"), "category": destination.get("category")},
+        "boarding_point": boarding_point,
+        "transfer_hub": transfer_hub,
+        "dropping_point": dropping_point,
+        "intermediate_stops": intermediate_stops,
         "legs": legs,
+        "distance_km": total_dist_km,
         "total_fare_inr": total_fare,
+        "fare_breakdown": fare_breakdown,
         "total_duration_mins": round(total_mins, 1),
         "total_duration_text": _format_time_mins(total_mins),
         "cutoff_warning": cutoff_warning,
@@ -649,6 +987,170 @@ def plan_route(origin: dict[str, Any], destination: dict[str, Any]) -> dict[str,
     if curated:
         return curated
     return _route_from_db(origin, destination)
+
+
+def _build_direct_road_option(
+    option_id: str,
+    label: str,
+    icon: str,
+    mode: str,
+    operator: str,
+    origin: dict[str, Any],
+    destination: dict[str, Any],
+    leg_geo: dict[str, Any],
+    intermediate_stops: list[dict[str, Any]],
+    recommended: bool = True,
+    note: str = "",
+) -> dict[str, Any]:
+    dist_km = estimate_road_distance_km(
+        float(origin["lat"]), float(origin["lon"]),
+        float(destination["lat"]), float(destination["lon"]),
+        osrm_distance_km=leg_geo.get("distance_km"),
+    )
+    osrm_mins = float(leg_geo.get("duration_mins") or 0.0)
+    if mode == "private_auto":
+        dur_mins = round(max(6.0, osrm_mins * 1.15 if osrm_mins > 0 else dist_km / 24.0 * 60.0), 1)
+    else:
+        dur_mins = round(max(5.0, osrm_mins if osrm_mins > 0 else dist_km / 42.0 * 60.0), 1)
+
+    leg = {
+        "mode": mode,
+        "operator": operator,
+        "route_name": f"{origin['name']} → {destination['name']}",
+        "from": {"name": origin["name"], "lat": origin["lat"], "lon": origin["lon"]},
+        "to": {"name": destination["name"], "lat": destination["lat"], "lon": destination["lon"]},
+        "fare_inr": 0,
+        "duration_mins": dur_mins,
+        "distance_km": dist_km,
+        "cutoff_time": None,
+        "after_cutoff": False,
+        "notes": note or f"Direct road route via OSRM ({label}).",
+        "verified": False,
+        "is_estimated": True,
+        "geometry": leg_geo.get("geometry"),
+        "geometry_source": leg_geo.get("source"),
+        "steps": leg_geo.get("steps", []),
+    }
+    legs = [leg]
+    fare_breakdown = build_fare_breakdown(legs)
+    total_fare = fare_breakdown["total_estimated_fare_inr"]
+    return {
+        "id": option_id,
+        "label": label,
+        "icon": icon,
+        "recommended": recommended,
+        "note": note,
+        "boarding_point": leg["from"],
+        "transfer_hub": None,
+        "dropping_point": leg["to"],
+        "intermediate_stops": intermediate_stops,
+        "legs": legs,
+        "distance_km": dist_km,
+        "total_fare_inr": total_fare,
+        "fare_breakdown": fare_breakdown,
+        "total_duration_mins": dur_mins,
+        "total_duration_text": _format_time_mins(dur_mins),
+        "cutoff_warning": False,
+        "geometry": leg_geo.get("geometry"),
+        "geometry_source": leg_geo.get("source"),
+        "spoken_instruction_te": (
+            f"{origin['name']} నుండి {destination['name']} కు {label} లో వెళ్ళండి. "
+            f"దూరం {dist_km} కి.మీ, అంచనా ఛార్జీ ₹{total_fare}, సమయం {dur_mins} నిమిషాలు."
+        ),
+        "spoken_instruction_en": (
+            f"Take {label} from {origin['name']} to {destination['name']} "
+            f"({dist_km} km, ~{dur_mins} mins, est. ₹{total_fare})."
+        ),
+    }
+
+
+def find_best_route(
+    origin: dict[str, Any],
+    destination: dict[str, Any],
+    route_mode: str = "transit",
+) -> dict[str, Any]:
+    """Multi-modal transit graph + multi-alternative route engine.
+
+    Always returns up to 3 realistic alternatives:
+      1. Public Transit (RTC Bus + Shared Auto)
+      2. Private Auto-Rickshaw (Direct Road)
+      3. Tourist Cab / Outstation Taxi (Fastest Highway)
+    """
+    direct_geo = _osrm_leg_route(
+        float(origin["lat"]), float(origin["lon"]),
+        float(destination["lat"]), float(destination["lon"]),
+    )
+    direct_coords = (direct_geo.get("geometry") or {}).get("coordinates") or []
+    direct_intermediate = find_intermediate_stops(direct_coords, origin, destination)
+    direct_dist_km = estimate_road_distance_km(
+        float(origin["lat"]), float(origin["lon"]),
+        float(destination["lat"]), float(destination["lon"]),
+        osrm_distance_km=direct_geo.get("distance_km"),
+    )
+
+    transit_plan = plan_route(origin, destination)
+    transit_option = {
+        "id": "public_transit",
+        "label": "Bus + Auto",
+        "icon": "🚌",
+        "recommended": True,
+        "note": "Most economical public transit option",
+        "boarding_point": transit_plan.get("boarding_point"),
+        "transfer_hub": transit_plan.get("transfer_hub"),
+        "dropping_point": transit_plan.get("dropping_point"),
+        "intermediate_stops": transit_plan.get("intermediate_stops", []),
+        "legs": transit_plan.get("legs", []),
+        "distance_km": transit_plan.get("distance_km", direct_dist_km),
+        "total_fare_inr": transit_plan.get("total_fare_inr", 0),
+        "fare_breakdown": transit_plan.get("fare_breakdown"),
+        "total_duration_mins": transit_plan.get("total_duration_mins", 0),
+        "total_duration_text": transit_plan.get("total_duration_text", ""),
+        "cutoff_warning": transit_plan.get("cutoff_warning", False),
+        "geometry": transit_plan.get("geometry"),
+        "geometry_source": transit_plan.get("geometry_source"),
+        "spoken_instruction_te": transit_plan.get("spoken_instruction_te", ""),
+        "spoken_instruction_en": transit_plan.get("spoken_instruction_en", ""),
+    }
+
+    auto_note = "Door-to-door metered auto" if direct_dist_km <= 35.0 else "Long-distance auto (cab recommended >35 km)"
+    auto_option = _build_direct_road_option(
+        option_id="private_auto",
+        label="Private Auto",
+        icon="🛺",
+        mode="private_auto",
+        operator="Private Auto-Rickshaw",
+        origin=origin,
+        destination=destination,
+        leg_geo=direct_geo,
+        intermediate_stops=direct_intermediate,
+        recommended=direct_dist_km <= 35.0,
+        note=auto_note,
+    )
+
+    cab_option = _build_direct_road_option(
+        option_id="cab_taxi",
+        label="Cab / Direct Road",
+        icon="🚕",
+        mode="cab_taxi",
+        operator="Tourist Cab / Highway Direct",
+        origin=origin,
+        destination=destination,
+        leg_geo=direct_geo,
+        intermediate_stops=direct_intermediate,
+        recommended=True,
+        note="Fastest door-to-door highway route",
+    )
+
+    alternatives = [transit_option, auto_option, cab_option]
+    primary = cab_option if route_mode == "driving" else transit_plan
+
+    result = dict(primary)
+    result["status"] = "ok"
+    result["data_source"] = transit_plan.get("data_source", "india_places.db+osrm") if route_mode != "driving" else "osrm_driving"
+    result["origin"] = {"name": origin["name"], "lat": origin["lat"], "lon": origin["lon"], "resolved_from": origin.get("source"), "category": origin.get("category")}
+    result["destination"] = {"name": destination["name"], "lat": destination["lat"], "lon": destination["lon"], "resolved_from": destination.get("source"), "category": destination.get("category")}
+    result["alternatives"] = alternatives
+    return result
 
 
 def geometry_for_places(origin: dict[str, Any], destination: dict[str, Any]) -> dict[str, Any]:

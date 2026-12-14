@@ -18,17 +18,21 @@ except Exception:  # pragma: no cover
 if load_dotenv:
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-from .router_engine import DATA_DIR
+from .router_engine import DATA_DIR, _haversine_km
 
 DB_PATH = DATA_DIR / "india_master" / "india_places.db"
 STOPS_PATH = DATA_DIR / "stops.json"
 
 NOISE_RE = re.compile(
     r"\b(ela|yela|eppadi|how|to|go|vellali|velthanu|reach|cheppu|please|nundi|undi|from|ki|ku|to|"
-    r"lo|daggara|near|station|stand|bus|railway|college|gate|route|meeku|naku|oka|the|a|an)\b",
+    r"lo|daggara|near|station|stand|bus|railway|college|gate|route|meeku|naku|oka|the|a|an|"
+    r"nenu|నేను|వెళ్ళాలి|వెళ్ళు|ఎలా|ఏలా|లే|లొ|రూట్|మార్గం)\b",
     re.IGNORECASE,
 )
-SPLIT_RE = re.compile(r"\s+(?:nundi|undi|from|to|ki|ku|->|→|=>)\s+|,|/|\|", re.IGNORECASE)
+SPLIT_RE = re.compile(
+    r"\s+(?:nundi|నundi|నుండి|ఉంది|Undi|from|to|ki|కి|ku|కు|->|→|=>)\s+|,|/|\|",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -306,19 +310,71 @@ def search_places_db(query: str, limit: int = 8) -> list[ResolvedPlace]:
     return dedup
 
 
-def resolve_place(query: str) -> ResolvedPlace | None:
+def _nearest_stop_coord(lat: float, lon: float, stops: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, float]:
+    """Find the nearest curated stop to (lat, lon) using Haversine distance."""
+    best = None
+    best_d = float("inf")
+    for s in stops:
+        d = _haversine_km(lat, lon, float(s["lat"]), float(s["lon"]))
+        if d < best_d:
+            best_d = d
+            best = s
+    return best, best_d
+
+
+def resolve_place(
+    query: str | None = None,
+    lat: float | None = None,
+    lon: float | None = None,
+) -> ResolvedPlace | None:
+    """Unified place resolution with the exact 4-stage waterfall:
+
+    1. GPS Coordinate Bypass — snap to nearest stop within 300m, else wrap as a
+       custom GPS node (STOP_GPS_...).
+    2. Utterance Splitting & Filler Cleaning — handled upstream in resolve_utterance.
+    3. Curated Alias + RapidFuzz (WRatio >= 60) + Gemini Flash — stops.json first.
+    4. All-India SQLite FTS5 Fallback — india_places.db places_fts.
+    """
+    # ------------------------------------------------------------------
+    # Stage 1: Exact Coordinate Preservation (GPS / map click / searched POI)
+    # ------------------------------------------------------------------
+    if lat is not None and lon is not None:
+        exact_lat = float(lat)
+        exact_lon = float(lon)
+        label = clean_place_text(query) if query else ""
+        return ResolvedPlace(
+            name=label or "Selected Location",
+            lat=exact_lat,
+            lon=exact_lon,
+            kind="gps",
+            source="gps",
+            place_id=f"STOP_GPS_{exact_lat:.6f}_{exact_lon:.6f}",
+            district="",
+            state="",
+            category="gps",
+            score=100.0,
+        )
+
+    if not query:
+        return None
+
     q = clean_place_text(query)
     if not q:
         return None
+
     stops = _load_stops()
-    curated = resolve_curated_stop(q, stops)
-    if curated and curated.score >= 74:
+
+    # ------------------------------------------------------------------
+    # Stage 3: Curated Alias + RapidFuzz (WRatio >= 60) + Gemini Flash
+    # ------------------------------------------------------------------
+    curated = resolve_curated_stop(q, stops, min_score=60.0)
+    if curated and curated.score >= 60.0:
         return curated
 
+    # Stage 4: All-India SQLite FTS5 Fallback
     db_hits = search_places_db(q, limit=5)
     if db_hits:
         top = db_hits[0]
-        # Keep curated hit when it's very close but DB returned a weak match.
         if curated and curated.score >= top.score - 5:
             return curated
         if top.score >= 55:
@@ -356,7 +412,13 @@ def _gemini_parse_utterance(utterance: str) -> dict[str, str] | None:
     return None
 
 
-def resolve_utterance(utterance: str) -> dict[str, Any]:
+def resolve_utterance(
+    utterance: str,
+    origin_lat: float | None = None,
+    origin_lon: float | None = None,
+    dest_lat: float | None = None,
+    dest_lon: float | None = None,
+) -> dict[str, Any]:
     stops = _load_stops()
     parsed = _gemini_parse_utterance(utterance)
     origin_text = destination_text = None
@@ -377,8 +439,21 @@ def resolve_utterance(utterance: str) -> dict[str, Any]:
         destination_text = utterance
         origin_text = origin_text or None
 
-    origin = resolve_place(origin_text) if origin_text else None
-    destination = resolve_place(destination_text) if destination_text else None
+    # Stage 1: Exact Coordinate Preservation — use lat/lon when provided (from "Use My GPS",
+    # POI pin click, or autocomplete selection).
+    if origin_lat is not None and origin_lon is not None:
+        origin = resolve_place(query=origin_text, lat=origin_lat, lon=origin_lon)
+    elif origin_text:
+        origin = resolve_place(query=origin_text)
+    else:
+        origin = None
+
+    if dest_lat is not None and dest_lon is not None:
+        destination = resolve_place(query=destination_text, lat=dest_lat, lon=dest_lon)
+    elif destination_text:
+        destination = resolve_place(query=destination_text)
+    else:
+        destination = None
 
     # If Gemini gave only one place, treat as destination lookup.
     if origin and not destination:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
@@ -16,8 +17,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
+from .fare_engine import build_fare_breakdown
+from .places_service import get_infrastructure, get_stop_details, get_street_view, query_overpass_category_pois
 from .resolver import db_place_count, resolve_utterance, search_places_db
-from .router_engine import DATA_DIR, load_routes, load_stops, plan_route
+from .router_engine import DATA_DIR, find_best_route, find_intermediate_stops, load_routes, load_stops, plan_route
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BASE_DIR / ".env")
@@ -41,13 +44,69 @@ POI_CATEGORIES = (
     "railway_station",
     "auto_stand",
 )
-PILOT_BBOX = {"min_lat": 16.93, "min_lon": 81.75, "max_lat": 17.12, "max_lon": 82.28}
+
+# Map 12 Google Maps-style categories + legacy singular keys to india_places.db categories & Overpass fallback keys
+CATEGORY_MAPPING: dict[str, tuple[tuple[str, ...], str | None]] = {
+    "all": (("bus_station", "railway_station", "hospital", "temple", "college", "marketplace", "bus_stop", "auto_stand", "atm", "shop"), None),
+    "tourist_attractions": (("temple",), "tourist_attractions"),
+    "restaurants": (("marketplace", "shop"), "restaurants"),
+    "hotels": ((), "hotels"),
+    "cafes": ((), "cafes"),
+    "shopping_malls": (("marketplace", "shop"), "shopping_malls"),
+    "hospitals": (("hospital",), "hospitals"),
+    "temples": (("temple",), "temples"),
+    "parks": ((), "parks"),
+    "transportation": (("bus_station", "railway_station", "bus_stop", "auto_stand"), "transportation"),
+    "entertainment": ((), "entertainment"),
+    "educational": (("college",), "educational"),
+    # Legacy singular aliases
+    "temple": (("temple",), "temples"),
+    "hospital": (("hospital",), "hospitals"),
+    "restaurant": (("marketplace", "shop"), "restaurants"),
+    "atm": (("atm",), None),
+    "auto_stand": (("auto_stand",), None),
+    "college": (("college",), "educational"),
+    "bus_stop": (("bus_stop", "bus_station"), "transportation"),
+    "bus_station": (("bus_station",), "transportation"),
+    "railway_station": (("railway_station",), "transportation"),
+    "marketplace": (("marketplace",), "shopping_malls"),
+    "shop": (("shop",), "shopping_malls"),
+}
+
+PROMINENCE_WEIGHTS: dict[str, int] = {
+    "railway_station": 45,
+    "bus_station": 40,
+    "college": 30,
+    "hospital": 28,
+    "temple": 24,
+    "marketplace": 20,
+    "tourist_attractions": 32,
+    "shopping_malls": 26,
+    "hotels": 22,
+    "restaurants": 18,
+    "parks": 20,
+    "entertainment": 22,
+    "educational": 25,
+    "cafes": 15,
+    "bus_stop": 10,
+    "auto_stand": 10,
+    "atm": 8,
+    "shop": 8,
+}
 
 app = FastAPI(
     title="VaaniMarg Unified Transit & Geospatial API",
     version="0.1.0",
     description="Voice-first rural and pan-India transit guidance API.",
 )
+logger = logging.getLogger("vaanimarg")
+
+
+@app.on_event("startup")
+def _log_places_db_startup() -> None:
+    total = db_place_count()
+    logger.warning("VaaniMarg india_places.db connected: path=%s exists=%s total_places=%d", PLACES_DB, PLACES_DB.exists(), total)
+    print(f"[VaaniMarg Startup] india_places.db path={PLACES_DB} exists={PLACES_DB.exists()} total_places={total}", flush=True)
 
 app.add_middleware(
     CORSMiddleware,
@@ -80,6 +139,11 @@ def verify_vaanimarg_key(api_key: str | None = Security(api_key_header)) -> str:
 class NavigateRequest(BaseModel):
     utterance: str = Field(..., min_length=2, description="User query, e.g. 'Samalkot station nundi Aditya college ki ela vellali?'")
     language: str = Field("te", description="Preferred language code (te/en).")
+    origin_lat: float | None = Field(None, ge=-90, le=90, description="Origin latitude (from GPS or map click).")
+    origin_lon: float | None = Field(None, ge=-180, le=180, description="Origin longitude (from GPS or map click).")
+    dest_lat: float | None = Field(None, ge=-90, le=90, description="Destination latitude (from GPS or map click).")
+    dest_lon: float | None = Field(None, ge=-180, le=180, description="Destination longitude (from GPS or map click).")
+    route_mode: str = Field("transit", pattern="^(transit|driving)$", description="transit or driving.")
 
 
 class CallGuideRequest(BaseModel):
@@ -111,7 +175,7 @@ class DirectionsRequest(BaseModel):
     origin_lon: float = Field(..., ge=-180, le=180)
     dest_lat: float = Field(..., ge=-90, le=90)
     dest_lon: float = Field(..., ge=-180, le=180)
-    mode: str = Field("driving", pattern="^(driving|transit)$")
+    mode: str = Field("driving", pattern="^(driving|transit|walking)$")
 
 
 class CrowdsourceRequest(BaseModel):
@@ -133,6 +197,26 @@ class CrowdsourceRequest(BaseModel):
 
 def _stops_file() -> Path:
     return DATA_DIR / "stops.json"
+
+
+def _users_file() -> Path:
+    return DATA_DIR / "users.json"
+
+
+def _load_users() -> dict[str, Any]:
+    path = _users_file()
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _save_users(data: dict[str, Any]) -> None:
+    path = _users_file()
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _routes_file() -> Path:
@@ -219,8 +303,67 @@ def health() -> dict[str, Any]:
         "curated_routes": len(routes),
         "india_places_db_places": db_place_count(),
         "india_places_db_connected": (DATA_DIR / "india_master" / "india_places.db").exists(),
-        "auth_protected_endpoints": ["/api/call-guide", "/api/crowdsource"],
+        "auth_protected_endpoints": ["/api/call-guide"],
     }
+
+
+@app.get("/api/config/public")
+def public_config() -> dict[str, Any]:
+    """Safe public capability flags (never exposes secret API keys)."""
+    return {
+        "google_street_view_enabled": bool(os.getenv("GOOGLE_MAPS_API_KEY", "").strip()),
+        "mapillary_enabled": bool(os.getenv("MAPILLARY_ACCESS_TOKEN", "").strip()),
+        "wikimedia_street_view_enabled": True,
+        "overpass_enabled": True,
+    }
+
+
+@app.get("/api/street-view")
+async def street_view(
+    lat: float = Query(..., ge=-90, le=90),
+    lon: float = Query(..., ge=-180, le=180),
+    radius: int = Query(1000, ge=100, le=5000),
+) -> dict[str, Any]:
+    return await get_street_view(lat=lat, lon=lon, radius=radius)
+
+
+@app.get("/api/infrastructure")
+async def infrastructure(
+    min_lat: float = Query(..., ge=-90, le=90),
+    max_lat: float = Query(..., ge=-90, le=90),
+    min_lon: float = Query(..., ge=-180, le=180),
+    max_lon: float = Query(..., ge=-180, le=180),
+    zoom: int = Query(14, ge=1, le=20),
+) -> dict[str, Any]:
+    if min_lat > max_lat or min_lon > max_lon:
+        raise HTTPException(status_code=422, detail="Invalid bounding box: min must be <= max.")
+    return await get_infrastructure(min_lat=min_lat, max_lat=max_lat, min_lon=min_lon, max_lon=max_lon, zoom=zoom)
+
+
+@app.get("/api/stop-details")
+async def stop_details(
+    lat: float | None = Query(default=None, ge=-90, le=90),
+    lon: float | None = Query(default=None, ge=-180, le=180),
+    name: str | None = Query(default=None),
+    place_id: str | None = Query(default=None),
+) -> dict[str, Any]:
+    if (lat is None or lon is None) and not place_id and not name:
+        raise HTTPException(
+            status_code=400,
+            detail="Provide lat & lon, place_id, or name to inspect stop details.",
+        )
+    result = await get_stop_details(lat=lat, lon=lon, name=name, place_id=place_id)
+    if result.get("status") != "ok":
+        raise HTTPException(status_code=404, detail=result.get("detail", "Stop not found."))
+    return result
+
+
+@app.get("/api/stops/{place_id}")
+async def stop_details_by_id(place_id: str) -> dict[str, Any]:
+    result = await get_stop_details(place_id=place_id)
+    if result.get("status") != "ok":
+        raise HTTPException(status_code=404, detail=result.get("detail", "Stop not found."))
+    return result
 
 
 @app.get("/api/stops")
@@ -245,8 +388,104 @@ def get_stops(q: str | None = Query(default=None, description="Optional search q
     }
 
 
+PHOTON_URL = "https://photon.komoot.io/api/"
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+ADDRESS_HINT_RE = re.compile(r"(\d|,|\b(?:door|house|plot|flat|apt|road|rd|street|st|lane|colony|nagar|hospital|clinic|shop|store|temple|school|college)\b)", re.I)
+
+try:
+    from rapidfuzz import fuzz as _rf_fuzz
+except ImportError:
+    _rf_fuzz = None
+
+
+def _photon_places_fallback(query: str, limit: int = 8) -> list[dict[str, Any]]:
+    """Query Photon (OpenStreetMap) for pan-India POIs, streets, and addresses."""
+    try:
+        with httpx.Client(timeout=4.0) as client:
+            resp = client.get(
+                PHOTON_URL,
+                params={"q": query, "limit": limit},
+                headers={"User-Agent": USER_AGENT},
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+    except (httpx.HTTPError, ValueError):
+        return []
+
+    out: list[dict[str, Any]] = []
+    for idx, feat in enumerate(payload.get("features") or []):
+        props = feat.get("properties") or {}
+        coords = (feat.get("geometry") or {}).get("coordinates") or []
+        if len(coords) < 2:
+            continue
+        lon, lat = float(coords[0]), float(coords[1])
+        housenum = props.get("housenumber") or ""
+        street = props.get("street") or ""
+        base_name = props.get("name") or (f"{housenum} {street}".strip() if (housenum or street) else query)
+        osm_val = (props.get("osm_value") or "").lower()
+        category = osm_val if osm_val in POI_CATEGORIES else "place"
+        district = props.get("district") or props.get("city") or props.get("county") or ""
+        state = props.get("state") or props.get("country") or ""
+        out.append(
+            {
+                "name": base_name,
+                "category": category,
+                "district": district,
+                "state": state,
+                "lat": lat,
+                "lon": lon,
+                "source": "photon",
+                "place_id": f"photon-{props.get('osm_id', idx)}",
+            }
+        )
+    return out
+
+
+def _nominatim_places_fallback(query: str, limit: int = 6) -> list[dict[str, Any]]:
+    """Query Nominatim OpenStreetMap for house numbers, door numbers, and exact addresses."""
+    try:
+        with httpx.Client(timeout=4.0) as client:
+            resp = client.get(
+                NOMINATIM_URL,
+                params={"format": "json", "q": query, "limit": limit, "addressdetails": 1},
+                headers={"User-Agent": USER_AGENT},
+            )
+            resp.raise_for_status()
+            rows = resp.json()
+    except (httpx.HTTPError, ValueError):
+        return []
+
+    out: list[dict[str, Any]] = []
+    for idx, row in enumerate(rows or []):
+        try:
+            lat = float(row["lat"])
+            lon = float(row["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        addr = row.get("address") or {}
+        display = row.get("display_name") or query
+        short_name = row.get("name") or display.split(",")[0].strip()
+        osm_type = (row.get("type") or "").lower()
+        category = osm_type if osm_type in POI_CATEGORIES else "place"
+        district = addr.get("state_district") or addr.get("city") or addr.get("county") or ""
+        state = addr.get("state") or addr.get("country") or ""
+        out.append(
+            {
+                "name": short_name,
+                "category": category,
+                "district": district,
+                "state": state,
+                "lat": lat,
+                "lon": lon,
+                "source": "nominatim",
+                "place_id": f"nom-{row.get('place_id', idx)}",
+            }
+        )
+    return out
+
+
 @app.get("/api/places/search")
-def places_search(q: str, limit: int = Query(10, ge=1, le=25)) -> dict[str, Any]:
+def places_search(q: str, limit: int = Query(12, ge=1, le=25)) -> dict[str, Any]:
     query = q.strip()
     if len(query) < 2:
         return {"query": q, "places": []}
@@ -254,8 +493,17 @@ def places_search(q: str, limit: int = Query(10, ge=1, le=25)) -> dict[str, Any]
     results: list[dict[str, Any]] = []
     q_norm = query.lower()
     for stop in load_stops():
-        hay = " ".join([stop.get("name", ""), *stop.get("aliases", [])]).lower()
-        if q_norm in hay:
+        fields = [
+            stop.get("name", ""),
+            *(stop.get("aliases") or []),
+            *(stop.get("local_aliases") or []),
+            *(stop.get("nearby_landmarks") or []),
+        ]
+        hay = " ".join(str(x) for x in fields if x).lower()
+        matched = q_norm in hay
+        if not matched and _rf_fuzz is not None and len(q_norm) >= 3:
+            matched = any(_rf_fuzz.WRatio(q_norm, str(f).lower()) >= 78 for f in fields if f)
+        if matched:
             results.append(
                 {
                     "name": stop.get("name", ""),
@@ -268,6 +516,37 @@ def places_search(q: str, limit: int = Query(10, ge=1, le=25)) -> dict[str, Any]
                     "place_id": stop.get("stop_id", ""),
                 }
             )
+
+    # Search verified corridor signals & emergency hospital
+    sig_doc = _signals_doc()
+    for sig in sig_doc.get("signals", []):
+        if q_norm in (sig.get("name", "")).lower():
+            results.append(
+                {
+                    "name": sig.get("name", ""),
+                    "category": "traffic_signal",
+                    "district": "Kakinada",
+                    "state": "Andhra Pradesh",
+                    "lat": float(sig["lat"]),
+                    "lon": float(sig["lon"]),
+                    "source": "signals.json",
+                    "place_id": sig.get("signal_id", ""),
+                }
+            )
+    hosp = sig_doc.get("hospital")
+    if hosp and q_norm in (hosp.get("name", "")).lower():
+        results.append(
+            {
+                "name": hosp.get("name", ""),
+                "category": "hospital",
+                "district": "Kakinada",
+                "state": "Andhra Pradesh",
+                "lat": float(hosp["lat"]),
+                "lon": float(hosp["lon"]),
+                "source": "signals.json",
+                "place_id": "hospital-ghk",
+            }
+        )
 
     for place in search_places_db(query, limit=limit):
         d = place.to_dict()
@@ -292,77 +571,141 @@ def places_search(q: str, limit: int = Query(10, ge=1, le=25)) -> dict[str, Any]
             continue
         seen.add(key)
         deduped.append(place)
+
+    needs_geocode = len(deduped) < 5 or bool(ADDRESS_HINT_RE.search(query))
+    if needs_geocode:
+        photon_hits = _photon_places_fallback(query, limit=8)
+        for place in photon_hits:
+            key = (place["name"].lower(), round(place["lat"], 3), round(place["lon"], 3))
+            if key in seen:
+                continue
+            seen.add(key)
+            deduped.append(place)
+        if len(deduped) < 5 or (ADDRESS_HINT_RE.search(query) and len(photon_hits) < 3):
+            for place in _nominatim_places_fallback(query, limit=6):
+                key = (place["name"].lower(), round(place["lat"], 3), round(place["lon"], 3))
+                if key in seen:
+                    continue
+                seen.add(key)
+                deduped.append(place)
+
     return {"query": q, "places": deduped[:limit]}
 
 
+def _rank_pois(pois: list[dict[str, Any]], center_lat: float, center_lon: float) -> list[dict[str, Any]]:
+    def score(p: dict[str, Any]) -> float:
+        cat = str(p.get("category") or "")
+        w = float(PROMINENCE_WEIGHTS.get(cat, 10))
+        name = str(p.get("name") or "")
+        if len(name) >= 6:
+            w += 6.0
+        if p.get("opening_hours") or p.get("phone") or p.get("website") or p.get("local_name"):
+            w += 8.0
+        if any(k in name.lower() for k in ("junction", "central", "complex", "university", "government", "mall", "temple", "park", "hospital", "fort", "museum", "beach")):
+            w += 10.0
+        d = _haversine_km(center_lat, center_lon, float(p["lat"]), float(p["lon"]))
+        return w - (d * 1.5)
+
+    pois.sort(key=score, reverse=True)
+    return pois
+
+
 @app.get("/api/pois")
-def get_pois(
+async def get_pois(
     min_lat: float,
     max_lat: float,
     min_lon: float,
     max_lon: float,
-    limit: int = Query(180, ge=1, le=500),
+    zoom: int = Query(14, ge=1, le=20),
+    limit: int = Query(200, ge=1, le=500),
+    category: str | None = Query(default=None),
 ) -> dict[str, Any]:
     if min_lat > max_lat or min_lon > max_lon:
         raise HTTPException(status_code=422, detail="Invalid bounding box: min must be <= max.")
 
     columns = "place_id, name, local_name, category, district, state, latitude, longitude, source"
+    center_lat = (min_lat + max_lat) / 2.0
+    center_lon = (min_lon + max_lon) / 2.0
+    is_zoomed_out = zoom < 12
+    effective_limit = min(limit, 150) if is_zoomed_out else min(limit, 200)
+
+    requested_keys = [c.strip().lower() for c in (category or "all").split(",") if c.strip()]
+    db_cats: list[str] = []
+    ovp_keys: list[str] = []
+    for rk in requested_keys:
+        mapped_db, mapped_ovp = CATEGORY_MAPPING.get(rk, ((rk,), None))
+        for dc in mapped_db:
+            if dc not in db_cats:
+                db_cats.append(dc)
+        if mapped_ovp and mapped_ovp not in ovp_keys:
+            ovp_keys.append(mapped_ovp)
+
     pois: list[dict[str, Any]] = []
     seen: set[str] = set()
-    conn = _places_db_connect()
-    try:
-        # Round-robin quota per category so no single type floods the viewport.
-        per_category = max(3, limit // len(POI_CATEGORIES))
-        for category in POI_CATEGORIES:
-            if len(pois) >= limit:
-                break
-            take = min(per_category, limit - len(pois))
-            rows = conn.execute(
-                f"SELECT {columns} FROM places "
-                "WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
-                "AND category = ? ORDER BY name LIMIT ?",
-                (min_lat, max_lat, min_lon, max_lon, category, take),
-            ).fetchall()
+    if db_cats:
+        conn = _places_db_connect()
+        try:
+            placeholders = ",".join("?" for _ in db_cats)
+            if is_zoomed_out:
+                rows = conn.execute(
+                    f"SELECT {columns} FROM places "
+                    "WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
+                    f"AND category IN ({placeholders}) AND length(trim(name)) > 1 "
+                    "ORDER BY RANDOM() LIMIT ?",
+                    (min_lat, max_lat, min_lon, max_lon, *db_cats, effective_limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    f"SELECT {columns} FROM places "
+                    "WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
+                    f"AND category IN ({placeholders}) AND length(trim(name)) > 1 "
+                    "ORDER BY ((latitude - ?)*(latitude - ?) + (longitude - ?)*(longitude - ?)) ASC LIMIT ?",
+                    (min_lat, max_lat, min_lon, max_lon, *db_cats, center_lat, center_lat, center_lon, center_lon, effective_limit),
+                ).fetchall()
             for row in rows:
                 if row["place_id"] in seen:
                     continue
                 seen.add(row["place_id"])
                 pois.append(_poi_dict(row))
+        finally:
+            conn.close()
 
-        if len(pois) < limit:
-            placeholders = ",".join("?" for _ in POI_CATEGORIES)
-            rows = conn.execute(
-                f"SELECT {columns} FROM places "
-                "WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
-                f"AND category IN ({placeholders}) ORDER BY name LIMIT ?",
-                (min_lat, max_lat, min_lon, max_lon, *POI_CATEGORIES, limit),
-            ).fetchall()
-            for row in rows:
-                if len(pois) >= limit:
-                    break
-                if row["place_id"] in seen:
+    # Overpass live fallback when zoomed in (>= 13) and SQLite has sparse/no rows for requested category
+    if not is_zoomed_out and zoom >= 13 and ovp_keys and len(pois) < 12:
+        for ok in ovp_keys[:2]:
+            ovp_rows = await query_overpass_category_pois(min_lat, max_lat, min_lon, max_lon, ok, limit=60)
+            for item in ovp_rows:
+                if item["place_id"] in seen:
                     continue
-                seen.add(row["place_id"])
-                pois.append(_poi_dict(row))
-    finally:
-        conn.close()
+                seen.add(item["place_id"])
+                pois.append(item)
+
+    _rank_pois(pois, center_lat, center_lon)
+    pois = pois[:effective_limit]
 
     return {
         "pois": pois,
         "count": len(pois),
-        "limit": limit,
+        "limit": effective_limit,
+        "zoom": zoom,
+        "category": category,
         "bbox": {"min_lat": min_lat, "max_lat": max_lat, "min_lon": min_lon, "max_lon": max_lon},
     }
 
 
 @app.post("/api/directions")
-def directions(req: DirectionsRequest) -> dict[str, Any]:
+async def directions(req: DirectionsRequest) -> dict[str, Any]:
     coords = f"{req.origin_lon},{req.origin_lat};{req.dest_lon},{req.dest_lat}"
-    url = f"{OSRM_BASE}/route/v1/driving/{coords}"
-    params = {"overview": "full", "geometries": "geojson", "steps": "true"}
+    profile = "foot" if req.mode == "walking" else "driving"
+    url = f"{OSRM_BASE}/route/v1/{profile}/{coords}"
+    params = {"overview": "full", "geometries": "geojson", "steps": "true", "alternatives": "true"}
     try:
-        with httpx.Client(timeout=20.0) as client:
-            response = client.get(url, params=params, headers={"User-Agent": USER_AGENT})
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.get(url, params=params, headers={"User-Agent": USER_AGENT})
+            if response.status_code != 200 and profile != "driving":
+                profile = "driving"
+                url = f"{OSRM_BASE}/route/v1/driving/{coords}"
+                response = await client.get(url, params=params, headers={"User-Agent": USER_AGENT})
             response.raise_for_status()
             data = response.json()
     except httpx.HTTPError as exc:
@@ -379,6 +722,8 @@ def directions(req: DirectionsRequest) -> dict[str, Any]:
     route = data["routes"][0]
     raw_coords = (route.get("geometry") or {}).get("coordinates") or []
     geometry = [[round(lat, 6), round(lon, 6)] for lon, lat in raw_coords]
+    dist_km = round(float(route.get("distance", 0.0)) / 1000.0, 2)
+    dur_mins = round(float(route.get("duration", 0.0)) / 60.0, 1)
 
     steps: list[dict[str, Any]] = []
     for leg in route.get("legs", []):
@@ -397,12 +742,30 @@ def directions(req: DirectionsRequest) -> dict[str, Any]:
                 }
             )
 
+    fare_mode = "walk" if req.mode == "walking" else "cab_taxi"
+    fare_breakdown = build_fare_breakdown([{
+        "mode": fare_mode,
+        "distance_km": dist_km,
+        "duration_mins": dur_mins,
+        "from": {"name": "Origin"},
+        "to": {"name": "Destination"},
+        "verified": False,
+    }])
+    intermediate_stops = find_intermediate_stops(
+        raw_coords,
+        {"name": "Origin", "lat": req.origin_lat, "lon": req.origin_lon},
+        {"name": "Destination", "lat": req.dest_lat, "lon": req.dest_lon},
+    )
+
     return {
         "mode": req.mode,
-        "profile": "driving",
+        "profile": profile,
         "geometry": geometry,
-        "distance_km": round(float(route.get("distance", 0.0)) / 1000.0, 2),
-        "duration_mins": round(float(route.get("duration", 0.0)) / 60.0, 1),
+        "distance_km": dist_km,
+        "duration_mins": dur_mins,
+        "total_fare_inr": fare_breakdown["total_estimated_fare_inr"],
+        "fare_breakdown": fare_breakdown,
+        "intermediate_stops": intermediate_stops,
         "steps": steps,
         "origin": {"lat": req.origin_lat, "lon": req.origin_lon},
         "destination": {"lat": req.dest_lat, "lon": req.dest_lon},
@@ -423,6 +786,288 @@ def get_signals() -> dict[str, Any]:
         "count": len(signals),
         "signals": signals,
     }
+
+
+# ---------------------------------------------------------------------------
+# Map features endpoint (auto stands, bus stands, traffic signals)
+# ---------------------------------------------------------------------------
+
+def _stops_for_mode(mode: str) -> list[dict[str, Any]]:
+    """Return stops connected to routes of a given mode (e.g. shared_auto)."""
+    routes = load_routes()
+    stops = load_stops()
+    stop_ids = set()
+    for r in routes:
+        if r.get("mode") == mode:
+            stop_ids.add(r.get("from_stop_id"))
+            stop_ids.add(r.get("to_stop_id"))
+    stop_ids.discard(None)
+    return [s for s in stops if s.get("stop_id") in stop_ids]
+
+
+@app.get("/api/map-features")
+def map_features(
+    min_lat: float,
+    max_lat: float,
+    min_lon: float,
+    max_lon: float,
+    zoom: int = Query(14, ge=1, le=20),
+) -> dict[str, Any]:
+    """Return real map features within the viewport: bus stands, auto stands, traffic signals, landmarks."""
+    if min_lat > max_lat or min_lon > max_lon:
+        raise HTTPException(status_code=422, detail="Invalid bounding box: min must be <= max.")
+
+    stops = load_stops()
+    routes = load_routes()
+    signals_doc = _signals_doc()
+    signals = sorted(signals_doc.get("signals", []), key=lambda s: s.get("order", 0))
+    hospital = signals_doc.get("hospital")
+
+    def in_bbox(item: dict[str, Any]) -> bool:
+        try:
+            lat = float(item.get("lat", item.get("latitude", 0)))
+            lon = float(item.get("lon", item.get("longitude", 0)))
+        except (TypeError, ValueError):
+            return False
+        return min_lat <= lat <= max_lat and min_lon <= lon <= max_lon
+
+    # ---- Bus stands: curated stops + db bus_station/railway_station ----
+    auto_stop_ids: set[str] = set()
+    for r in routes:
+        if r.get("mode") == "shared_auto":
+            auto_stop_ids.add(r.get("from_stop_id"))
+            auto_stop_ids.add(r.get("to_stop_id"))
+    auto_stop_ids.discard(None)
+
+    bus_stands: list[dict[str, Any]] = []
+    auto_stands: list[dict[str, Any]] = []
+    seen_bus: set[str] = set()
+    seen_auto: set[str] = set()
+
+    for s in stops:
+        lat = float(s.get("lat", 0)); lon = float(s.get("lon", 0))
+        if not (min_lat <= lat <= max_lat and min_lon <= lon <= max_lon):
+            continue
+        stype = s.get("type", "")
+        base = {
+            "id": s.get("stop_id", ""),
+            "name": s.get("name", ""),
+            "category": stype,
+            "lat": lat,
+            "lon": lon,
+            "district": s.get("district", ""),
+            "state": s.get("state", ""),
+            "source": "stops.json",
+        }
+        if stype in ("bus_stop", "bus_station", "railway_station"):
+            key = f"bus|{s.get('stop_id')}"
+            if key not in seen_bus:
+                seen_bus.add(key)
+                bus_stands.append({**base, "subtype": stype})
+        if stype in ("bus_stop", "bus_station") and s.get("stop_id") in auto_stop_ids:
+            key = f"auto|{s.get('stop_id')}"
+            if key not in seen_auto:
+                seen_auto.add(key)
+                connecting = [r.get("route_name", "") for r in routes
+                              if r.get("mode") == "shared_auto"
+                              and (r.get("from_stop_id") == s.get("stop_id")
+                                   or r.get("to_stop_id") == s.get("stop_id"))]
+                auto_stands.append({
+                    **base,
+                    "subtype": "shared_auto_hub",
+                    "connecting_routes": connecting,
+                    "cutoff_time": s.get("cutoff_time", "19:30"),
+                })
+
+    # ---- Traffic signals: verified corridor signals ----
+    traffic_signals: list[dict[str, Any]] = []
+    for sig in signals:
+        lat = float(sig.get("lat", 0)); lon = float(sig.get("lon", 0))
+        if not (min_lat <= lat <= max_lat and min_lon <= lon <= max_lon):
+            continue
+        traffic_signals.append({
+            "id": sig.get("signal_id", ""),
+            "name": sig.get("name", ""),
+            "category": "traffic_signal",
+            "lat": lat,
+            "lon": lon,
+            "order": sig.get("order", 0),
+            "preempt_radius_m": sig.get("preempt_radius_m", 150),
+            "preempt_green_s": sig.get("preempt_green_s", 12),
+            "verified": bool(sig.get("verified", False)),
+            "status_type": "simulated_corridor",
+            "source": "signals.json",
+        })
+    if hospital:
+        hlat = float(hospital.get("lat", 0)); hlon = float(hospital.get("lon", 0))
+        if min_lat <= hlat <= max_lat and min_lon <= hlon <= max_lon:
+            traffic_signals.append({
+                "id": "hospital-ghk",
+                "name": hospital.get("name", "GGH Kakinada"),
+                "category": "hospital",
+                "lat": hlat,
+                "lon": hlon,
+                "source": "signals.json",
+            })
+
+    # ---- Nationwide india_places.db viewport features ----
+    landmarks: list[dict[str, Any]] = []
+    if PLACES_DB.exists():
+        conn = _places_db_connect()
+        try:
+            cols = "place_id, name, category, district, state, latitude, longitude, source"
+            center_lat = (min_lat + max_lat) / 2.0
+            center_lon = (min_lon + max_lon) / 2.0
+            is_zoomed_out = zoom < 12
+            order_sql = (
+                "ORDER BY RANDOM() LIMIT ?"
+                if is_zoomed_out
+                else "ORDER BY ((latitude - ?)*(latitude - ?) + (longitude - ?)*(longitude - ?)) ASC LIMIT ?"
+            )
+            order_params = (
+                (150,)
+                if is_zoomed_out
+                else (center_lat, center_lat, center_lon, center_lon, 200)
+            )
+
+            # Bus & railway stations
+            for row in conn.execute(
+                f"SELECT {cols} FROM places WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
+                f"AND category IN ('bus_stop', 'bus_station', 'railway_station') {order_sql}",
+                (min_lat, max_lat, min_lon, max_lon, *order_params),
+            ).fetchall():
+                key = f"bus|{row['place_id']}"
+                if key not in seen_bus:
+                    seen_bus.add(key)
+                    bus_stands.append({
+                        "id": row["place_id"],
+                        "name": row["name"],
+                        "category": row["category"],
+                        "subtype": row["category"],
+                        "lat": float(row["latitude"]),
+                        "lon": float(row["longitude"]),
+                        "district": row["district"] or "",
+                        "state": row["state"] or "",
+                        "source": row["source"] or "india_places.db",
+                    })
+            # Auto stands
+            for row in conn.execute(
+                f"SELECT {cols} FROM places WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
+                f"AND category = 'auto_stand' {order_sql}",
+                (min_lat, max_lat, min_lon, max_lon, *order_params),
+            ).fetchall():
+                key = f"auto|{row['place_id']}"
+                if key not in seen_auto:
+                    seen_auto.add(key)
+                    auto_stands.append({
+                        "id": row["place_id"],
+                        "name": row["name"],
+                        "category": "auto_stand",
+                        "subtype": "auto_stand",
+                        "lat": float(row["latitude"]),
+                        "lon": float(row["longitude"]),
+                        "district": row["district"] or "",
+                        "state": row["state"] or "",
+                        "source": row["source"] or "india_places.db",
+                    })
+            # Static OSM traffic signals
+            for row in conn.execute(
+                f"SELECT {cols} FROM places WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
+                f"AND category = 'traffic_signal' {order_sql}",
+                (min_lat, max_lat, min_lon, max_lon, *order_params),
+            ).fetchall():
+                traffic_signals.append({
+                    "id": row["place_id"],
+                    "name": row["name"] or "Traffic Signal",
+                    "category": "traffic_signal",
+                    "lat": float(row["latitude"]),
+                    "lon": float(row["longitude"]),
+                    "district": row["district"] or "",
+                    "status_type": "static_osm",
+                    "source": row["source"] or "india_places.db",
+                })
+            # Landmarks & shops (pan-India, zoom-aware sampling or nearest 200)
+            for row in conn.execute(
+                f"SELECT {cols} FROM places WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
+                f"AND category IN ('shop', 'marketplace', 'hospital', 'temple', 'atm', 'college') {order_sql}",
+                (min_lat, max_lat, min_lon, max_lon, *order_params),
+            ).fetchall():
+                landmarks.append({
+                    "id": row["place_id"],
+                    "name": row["name"],
+                    "category": row["category"],
+                    "lat": float(row["latitude"]),
+                    "lon": float(row["longitude"]),
+                    "district": row["district"] or "",
+                    "state": row["state"] or "",
+                    "source": row["source"] or "india_places.db",
+                })
+        finally:
+            conn.close()
+
+    return {
+        "bus_stands": bus_stands[:200],
+        "auto_stands": auto_stands[:200],
+        "traffic_signals": traffic_signals[:100],
+        "landmarks": landmarks[:200],
+        "bbox": {"min_lat": min_lat, "max_lat": max_lat, "min_lon": min_lon, "max_lon": max_lon},
+    }
+
+
+@app.post("/api/auth/google")
+def auth_google(req: dict[str, Any]) -> dict[str, Any]:
+    """Sync a signed-in Google profile with the backend. No API key required (browser caller)."""
+    email = (req or {}).get("email")
+    name = (req or {}).get("name", "")
+    picture = (req or {}).get("picture")
+    if not email or "@" not in str(email):
+        raise HTTPException(status_code=400, detail="A valid email is required.")
+
+    users = _load_users()
+    key = str(email).lower()
+    existing = users.get(key) or {}
+    saved_routes = list(existing.get("saved_routes") or [])
+    profile = {
+        "email": str(email),
+        "name": str(name),
+        "picture": picture,
+        "saved_routes": saved_routes,
+        "synced_at": __import__("datetime").datetime.utcnow().isoformat() + "Z",
+    }
+    users[key] = profile
+    _save_users(users)
+
+    return {
+        "status": "ok",
+        "email": profile["email"],
+        "saved_routes": saved_routes,
+    }
+
+
+@app.post("/api/users/save-route")
+def save_user_route(req: dict[str, Any]) -> dict[str, Any]:
+    """Persist a route summary under the signed-in Google email."""
+    email = (req or {}).get("email")
+    route_summary = (req or {}).get("route_summary")
+    if not email or "@" not in str(email):
+        raise HTTPException(status_code=400, detail="A valid email is required.")
+    if not route_summary or not isinstance(route_summary, dict):
+        raise HTTPException(status_code=400, detail="route_summary is required.")
+
+    users = _load_users()
+    key = str(email).lower()
+    profile = users.get(key, {"email": key, "name": "", "picture": None})
+    saved = list(profile.get("saved_routes", []) or [])
+    route_id = route_summary.get("route_id")
+    if route_id:
+        saved = [r for r in saved if r.get("route_id") != route_id]
+    saved.append(route_summary)
+    profile["saved_routes"] = saved
+    profile["synced_at"] = __import__("datetime").datetime.utcnow().isoformat() + "Z"
+    users[key] = profile
+    _save_users(users)
+
+    return {"status": "ok", "saved_routes": saved}
 
 
 @app.post("/api/ambulance/preempt")
@@ -494,7 +1139,13 @@ def ambulance_preempt(req: AmbulancePreemptRequest) -> dict[str, Any]:
 
 @app.post("/api/navigate")
 def navigate(req: NavigateRequest) -> dict[str, Any]:
-    resolved = resolve_utterance(req.utterance)
+    resolved = resolve_utterance(
+        req.utterance,
+        origin_lat=req.origin_lat,
+        origin_lon=req.origin_lon,
+        dest_lat=req.dest_lat,
+        dest_lon=req.dest_lon,
+    )
     origin = resolved.get("origin")
     destination = resolved.get("destination")
 
@@ -524,10 +1175,11 @@ def navigate(req: NavigateRequest) -> dict[str, Any]:
     if not origin or not destination:
         raise HTTPException(status_code=404, detail="Could not resolve both origin and destination.", headers={})
 
-    plan = plan_route(origin, destination)
+    plan = find_best_route(origin, destination, route_mode=req.route_mode)
     plan["query"] = req.utterance
     plan["language"] = req.language
     plan["resolved"] = resolved
+    plan["route_mode"] = req.route_mode
     return plan
 
 
@@ -592,7 +1244,7 @@ def call_guide(req: CallGuideRequest, _: str = Depends(verify_vaanimarg_key)) ->
 
 
 @app.post("/api/crowdsource")
-def crowdsource(req: CrowdsourceRequest, _: str = Depends(verify_vaanimarg_key)) -> dict[str, Any]:
+def crowdsource(req: CrowdsourceRequest) -> dict[str, Any]:
     stops_path = _stops_file()
     routes_path = _routes_file()
     stops = json.loads(stops_path.read_text(encoding="utf-8")) if stops_path.exists() else []
