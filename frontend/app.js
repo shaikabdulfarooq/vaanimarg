@@ -13,7 +13,7 @@
   var API_BASE = (function () {
     var h = location.hostname;
     if (h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0') return 'http://localhost:8000/api';
-    return 'https://vaanimarg-api-latest.onrender.com/api';
+    return 'https://16.178.142.31.sslip.io/api';
   })();
 
   var OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
