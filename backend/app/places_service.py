@@ -805,6 +805,142 @@ async def get_street_view(lat: float, lon: float, radius: int = 1000) -> dict[st
     return payload
 
 
+def _grid_tile_key(prefix: str, min_lat: float, max_lat: float, min_lon: float, max_lon: float) -> str:
+    """Round bbox bounds to 0.05-degree grid tiles for 15-minute Overpass caching."""
+    def r05(v: float) -> str:
+        return f"{round(v * 20.0) / 20.0:.2f}"
+    return f"{prefix}:{r05(min_lat)}:{r05(max_lat)}:{r05(min_lon)}:{r05(max_lon)}"
+
+
+async def fetch_overpass_signals_bbox(
+    min_lat: float,
+    max_lat: float,
+    min_lon: float,
+    max_lon: float,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], str]:
+    """Query OpenStreetMap Overpass API for traffic signals, zebra crossings, and roundabouts
+    with a 15-minute TTL cache keyed by 0.05-degree grid tiles. Never raises on rate-limit/timeout."""
+    lat_span = max_lat - min_lat
+    lon_span = max_lon - min_lon
+    if lat_span <= 0 or lon_span <= 0 or lat_span > 0.65 or lon_span > 0.65:
+        return [], [], [], "skipped_bbox_too_large"
+
+    cache_key = _grid_tile_key("ovp_sig", min_lat, max_lat, min_lon, max_lon)
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached["signals"], cached["crossings"], cached["roundabouts"], cached.get("status", "cached")
+
+    query = f"""
+    [out:json][timeout:15];
+    (
+      node["highway"="traffic_signals"]({min_lat:.5f},{min_lon:.5f},{max_lat:.5f},{max_lon:.5f});
+      node["crossing"="zebra"]({min_lat:.5f},{min_lon:.5f},{max_lat:.5f},{max_lon:.5f});
+      way["junction"="roundabout"]({min_lat:.5f},{min_lon:.5f},{max_lat:.5f},{max_lon:.5f});
+    );
+    out center 150;
+    """
+    signals: list[dict[str, Any]] = []
+    crossings: list[dict[str, Any]] = []
+    roundabouts: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    overpass_status = "ok"
+    base_disclaimer = "Verified static OSM signal location (no live municipal timing feed connected)"
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(OVERPASS_URL, data={"data": query}, headers={"User-Agent": USER_AGENT})
+            if resp.status_code == 429:
+                overpass_status = "rate_limited"
+            else:
+                resp.raise_for_status()
+                elements = (resp.json() or {}).get("elements") or []
+                for el in elements:
+                    tags = el.get("tags") or {}
+                    elat = el.get("lat") if el.get("lat") is not None else (el.get("center") or {}).get("lat")
+                    elon = el.get("lon") if el.get("lon") is not None else (el.get("center") or {}).get("lon")
+                    if elat is None or elon is None:
+                        continue
+                    raw_id = el.get("id")
+                    hw = tags.get("highway", "")
+                    junc = tags.get("junction", "")
+                    crossing = tags.get("crossing", "")
+                    road_name = (tags.get("name") or tags.get("name:en") or tags.get("crossing_ref") or "").strip()
+                    lat_val = round(float(elat), 6)
+                    lon_val = round(float(elon), 6)
+
+                    if hw == "traffic_signals":
+                        sig_id = f"OSM_SIG_{raw_id}"
+                        if sig_id in seen_ids:
+                            continue
+                        seen_ids.add(sig_id)
+                        signals.append({
+                            "signal_id": sig_id,
+                            "id": sig_id,
+                            "name": road_name or "Traffic Signal Junction",
+                            "category": "traffic_signal",
+                            "infrastructure_type": "Verified OpenStreetMap Traffic Signal",
+                            "latitude": lat_val,
+                            "longitude": lon_val,
+                            "lat": lat_val,
+                            "lon": lon_val,
+                            "status_type": "static_osm_location",
+                            "preempt_radius_m": 400,
+                            "disclaimer": base_disclaimer,
+                            "status_note": base_disclaimer,
+                            "source": "OpenStreetMap Overpass",
+                        })
+                    elif crossing == "zebra" or hw == "crossing":
+                        eid = f"OSM_CRS_{raw_id}"
+                        if eid in seen_ids:
+                            continue
+                        seen_ids.add(eid)
+                        crossings.append({
+                            "id": eid,
+                            "signal_id": eid,
+                            "name": road_name or "Zebra Crossing",
+                            "category": "crossing",
+                            "infrastructure_type": "Zebra Crossing",
+                            "latitude": lat_val,
+                            "longitude": lon_val,
+                            "lat": lat_val,
+                            "lon": lon_val,
+                            "status_type": "static_osm_location",
+                            "disclaimer": base_disclaimer,
+                            "status_note": base_disclaimer,
+                            "source": "OpenStreetMap Overpass",
+                        })
+                    elif junc == "roundabout":
+                        eid = f"OSM_RND_{raw_id}"
+                        if eid in seen_ids:
+                            continue
+                        seen_ids.add(eid)
+                        roundabouts.append({
+                            "id": eid,
+                            "signal_id": eid,
+                            "name": road_name or "Road Roundabout",
+                            "category": "roundabout",
+                            "infrastructure_type": "Roundabout",
+                            "latitude": lat_val,
+                            "longitude": lon_val,
+                            "lat": lat_val,
+                            "lon": lon_val,
+                            "status_type": "static_osm_location",
+                            "disclaimer": base_disclaimer,
+                            "status_note": base_disclaimer,
+                            "source": "OpenStreetMap Overpass",
+                        })
+    except Exception:
+        overpass_status = "unavailable"
+
+    if overpass_status == "ok":
+        _cache_set(
+            cache_key,
+            {"signals": signals, "crossings": crossings, "roundabouts": roundabouts, "status": "ok"},
+            ttl=_TTL_SECONDS,
+        )
+    return signals, crossings, roundabouts, overpass_status
+
+
 async def get_infrastructure(
     min_lat: float,
     max_lat: float,
@@ -813,7 +949,7 @@ async def get_infrastructure(
     zoom: int = 14,
 ) -> dict[str, Any]:
     """Nationwide real-world traffic signals, crossings & roundabouts from india_places.db + OSM Overpass."""
-    tile_key = f"infra:{zoom}:{round(min_lat, 2)}:{round(max_lat, 2)}:{round(min_lon, 2)}:{round(max_lon, 2)}"
+    tile_key = _grid_tile_key(f"infra:{zoom}", min_lat, max_lat, min_lon, max_lon)
     cached = _cache_get(tile_key)
     if cached is not None:
         return cached
@@ -822,6 +958,7 @@ async def get_infrastructure(
     crossings: list[dict[str, Any]] = []
     roundabouts: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
+    base_disclaimer = "Verified static OSM signal location (no live municipal timing feed connected)"
 
     # 1. Local SQLite traffic signals in bbox
     if DB_PATH.exists():
@@ -839,110 +976,67 @@ async def get_infrastructure(
                 ).fetchall():
                     pid = r["place_id"]
                     seen_ids.add(pid)
+                    lat_v = float(r["latitude"])
+                    lon_v = float(r["longitude"])
                     signals.append({
+                        "signal_id": pid,
                         "id": pid,
-                        "name": r["name"] or "Traffic Signal",
+                        "name": r["name"] or "Traffic Signal Junction",
                         "category": "traffic_signal",
                         "infrastructure_type": "Verified OpenStreetMap Traffic Signal",
-                        "lat": float(r["latitude"]),
-                        "lon": float(r["longitude"]),
+                        "latitude": lat_v,
+                        "longitude": lon_v,
+                        "lat": lat_v,
+                        "lon": lon_v,
                         "district": r["district"] or "",
                         "state": r["state"] or "",
-                        "status_note": "Static OSM infrastructure location — live municipal signal timing feed not connected",
+                        "status_type": "static_osm_location",
+                        "preempt_radius_m": 400,
+                        "disclaimer": base_disclaimer,
+                        "status_note": base_disclaimer,
                         "source": r["source"] or "india_places.db",
                     })
         except Exception:
             pass
 
-    # 2. Live Overpass query at zoom >= 13 for pan-India coverage (with 15-min tile cache & polite backoff)
+    # 2. Live Overpass query at zoom >= 12 (or when sparse) for pan-India coverage (15-min 0.05° tile cache)
     overpass_status = "skipped_low_zoom"
-    if zoom >= 13:
-        # Clamp bbox span to prevent huge Overpass queries
-        lat_span = max_lat - min_lat
-        lon_span = max_lon - min_lon
-        if lat_span <= 0.35 and lon_span <= 0.35:
-            query = f"""
-            [out:json][timeout:8];
-            (
-              node["highway"="traffic_signals"]({min_lat:.5f},{min_lon:.5f},{max_lat:.5f},{max_lon:.5f});
-              node["highway"="crossing"]({min_lat:.5f},{min_lon:.5f},{max_lat:.5f},{max_lon:.5f});
-              node["highway"="mini_roundabout"]({min_lat:.5f},{min_lon:.5f},{max_lat:.5f},{max_lon:.5f});
-              way["junction"="roundabout"]({min_lat:.5f},{min_lon:.5f},{max_lat:.5f},{max_lon:.5f});
-            );
-            out center 180;
-            """
-            try:
-                async with httpx.AsyncClient(timeout=8.5) as client:
-                    resp = await client.post(OVERPASS_URL, data={"data": query}, headers={"User-Agent": USER_AGENT})
-                    if resp.status_code == 429:
-                        overpass_status = "rate_limited"
-                    else:
-                        resp.raise_for_status()
-                        elements = (resp.json() or {}).get("elements") or []
-                        overpass_status = "ok"
-                        for el in elements:
-                            tags = el.get("tags") or {}
-                            elat = el.get("lat") or (el.get("center") or {}).get("lat")
-                            elon = el.get("lon") or (el.get("center") or {}).get("lon")
-                            if elat is None or elon is None:
-                                continue
-                            eid = f"osm-{el.get('type','n')}-{el.get('id')}"
-                            if eid in seen_ids:
-                                continue
-                            seen_ids.add(eid)
-                            hw = tags.get("highway", "")
-                            junc = tags.get("junction", "")
-                            road_name = tags.get("name") or tags.get("crossing_ref") or ""
-                            base_note = "Static OSM infrastructure location — live municipal signal timing feed not connected"
-                            if hw == "traffic_signals":
-                                signals.append({
-                                    "id": eid,
-                                    "name": road_name or f"Traffic Signal #{str(el.get('id'))[-4:]}",
-                                    "category": "traffic_signal",
-                                    "infrastructure_type": "Verified OpenStreetMap Traffic Signal",
-                                    "lat": round(float(elat), 6),
-                                    "lon": round(float(elon), 6),
-                                    "status_note": base_note,
-                                    "source": "OpenStreetMap Overpass",
-                                })
-                            elif hw == "crossing":
-                                crossings.append({
-                                    "id": eid,
-                                    "name": road_name or ("Zebra Crossing" if tags.get("crossing") == "zebra" else "Pedestrian Crossing"),
-                                    "category": "crossing",
-                                    "infrastructure_type": "Zebra Crossing" if tags.get("crossing") == "zebra" else "Pedestrian Crossing",
-                                    "lat": round(float(elat), 6),
-                                    "lon": round(float(elon), 6),
-                                    "status_note": base_note,
-                                    "source": "OpenStreetMap Overpass",
-                                })
-                            elif junc == "roundabout" or hw == "mini_roundabout":
-                                roundabouts.append({
-                                    "id": eid,
-                                    "name": road_name or "Road Roundabout",
-                                    "category": "roundabout",
-                                    "infrastructure_type": "Roundabout",
-                                    "lat": round(float(elat), 6),
-                                    "lon": round(float(elon), 6),
-                                    "status_note": base_note,
-                                    "source": "OpenStreetMap Overpass",
-                                })
-            except Exception:
-                overpass_status = "unavailable"
+    if zoom >= 12 or len(signals) < 2:
+        ovp_sigs, ovp_crs, ovp_rnd, overpass_status = await fetch_overpass_signals_bbox(
+            min_lat, max_lat, min_lon, max_lon
+        )
+        for s in ovp_sigs:
+            if s["id"] not in seen_ids:
+                seen_ids.add(s["id"])
+                signals.append(s)
+        for c in ovp_crs:
+            if c["id"] not in seen_ids:
+                seen_ids.add(c["id"])
+                crossings.append(c)
+        for rb in ovp_rnd:
+            if rb["id"] not in seen_ids:
+                seen_ids.add(rb["id"])
+                roundabouts.append(rb)
 
     total = len(signals) + len(crossings) + len(roundabouts)
+    source_label = (
+        "india_places.db+overpass"
+        if overpass_status == "ok" and any(s.get("source") != "OpenStreetMap Overpass" for s in signals)
+        else ("OpenStreetMap Overpass" if overpass_status == "ok" else "india_places.db")
+    )
     payload = {
         "status": "ok",
         "zoom": zoom,
+        "source": source_label,
         "overpass_status": overpass_status,
-        "signals": signals[:120],
+        "signals": signals[:150],
         "crossings": crossings[:80],
         "roundabouts": roundabouts[:60],
         "count": total,
         "empty_message": (
             "No mapped traffic signals in OpenStreetMap for this rural area"
             if (zoom >= 13 and total == 0)
-            else ("Zoom in (level 13+) to inspect traffic signals & crossings" if zoom < 13 and total == 0 else None)
+            else ("Zoom in (level 12+) to inspect traffic signals & crossings" if zoom < 12 and total == 0 else None)
         ),
     }
     _cache_set(tile_key, payload, ttl=_TTL_SECONDS)

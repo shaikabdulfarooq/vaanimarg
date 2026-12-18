@@ -155,5 +155,17 @@
     "state": "Andhra Pradesh",
     "verified": false,
     "source": "community_crowdsource"
+  },
+  {
+    "stop_id": "community-test-auto-stand",
+    "name": "Test Auto Stand",
+    "aliases": [],
+    "lat": 17.02,
+    "lon": 82.12,
+    "type": "auto_stand",
+    "district": "Kakinada",
+    "state": "Andhra Pradesh",
+    "verified": false,
+    "source": "community_crowdsource"
   }
 ]
