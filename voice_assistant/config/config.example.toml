@@ -1,0 +1,40 @@
+# VaaniMarg Voice Assistant - example configuration
+#
+# Copy this file to voice_assistant/.env and fill in values ONLY when a
+# hosted provider is approved and you have obtained credentials.
+# Never commit real API keys to version control.
+
+# Service
+VAANI_VOICE_HOST=127.0.0.1
+VAANI_VOICE_PORT=8001
+VAANI_VOICE_DEBUG=false
+
+# Existing VaaniMarg backend (integration, optional)
+VAANIMARG_BASE_URL=http://127.0.0.1:8000
+# VAANIMARG_API_KEY=your_actual_key_here
+VAANI_NAV_ADAPTER_MODE=mock
+VAANI_NAV_TIMEOUT=45.0
+
+# ASR provider: webspeech (default, client-side, no key) | bhashini | ai4bharat
+VAANI_ASR_PROVIDER=webspeech
+# BHASHINI_ASR_URL=https://asr.bhashini.gov.in/...
+# BHASHINI_ASR_KEY=your_bhashini_asr_key
+# AI4BHARAT_ASR_URL=https://...
+# AI4BHARAT_ASR_KEY=your_ai4bharat_asr_key
+VAANI_ASR_TIMEOUT=20.0
+# Local IndicConformer model directory (optional, for local neural ASR)
+# VAANI_INDICCONFORMER_MODEL_DIR=/path/to/indicconformer/models
+
+# TTS provider: webspeech (default, client-side, no key) | indic_tts | bhashini | ai4bharat
+VAANI_TTS_PROVIDER=webspeech
+# BHASHINI_TTS_URL=https://tts.bhashini.gov.in/...
+# BHASHINI_TTS_KEY=your_bhashini_tts_key
+# AI4BHARAT_TTS_URL=https://...
+# AI4BHARAT_TTS_KEY=your_ai4bharat_tts_key
+VAANI_TTS_TIMEOUT=20.0
+# Local Indic-TTS model directory (optional, for local neural TTS)
+# VAANI_INDIC_TTS_MODEL_DIR=/path/to/indic-tts/models
+
+# Language / intent
+VAANI_DEFAULT_LANGUAGE=en
+VAANI_SUPPORTED_LANGUAGES=te,hi,en

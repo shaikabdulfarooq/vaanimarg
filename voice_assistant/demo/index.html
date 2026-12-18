@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="VaaniMarg Voice Assistant - multilingual navigation demo" />
+  <title>VaaniMarg · Voice Assistant Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <div class="brand">🎙️ VaaniMarg Voice Assistant</div>
+      <div class="chip" id="statusChip">Ready</div>
+    </header>
+
+    <main class="wrap">
+      <section class="card controls">
+        <div class="row">
+          <button id="micBtn" class="mic-btn" title="Start voice input">🎤 Speak</button>
+          <button id="stopBtn" class="stop-btn" title="Stop audio playback">⏹ Stop</button>
+        </div>
+        <div class="row lang-row">
+          <span class="label">Response language</span>
+          <select id="langSel">
+            <option value="en">English</option>
+            <option value="te">Telugu</option>
+            <option value="hi">Hindi</option>
+          </select>
+          <span class="tag" id="asrTag">ASR: browser</span>
+        </div>
+      </section>
+
+      <section class="card transcript">
+        <div class="t-row"><span class="t-label">You said</span><div id="recognizedText" class="t-text">—</div></div>
+        <div class="t-row"><span class="t-label">Detected language</span><div id="detectedLang" class="t-text">—</div></div>
+        <div class="t-row"><span class="t-label">Assistant</span><div id="assistantText" class="t-text a-text">—</div></div>
+        <div class="t-row"><span class="t-label">Intent / action</span><div id="intentText" class="t-text">—</div></div>
+      </section>
+
+      <section class="card history">
+        <div class="h-head">Conversation history</div>
+        <div id="historyList" class="h-list"></div>
+        <div id="emptyHistory" class="empty">No conversation yet.</div>
+      </section>
+
+      <section class="card errors">
+        <div id="errorBox" class="err-msg" role="alert"></div>
+        <div id="hintBox" class="hint">Tip: speak naturally, e.g. "Take me to Kakinada" or "Find the nearest hospital."</div>
+      </section>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

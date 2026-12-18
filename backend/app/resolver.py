@@ -24,15 +24,42 @@ DB_PATH = DATA_DIR / "india_master" / "india_places.db"
 STOPS_PATH = DATA_DIR / "stops.json"
 
 NOISE_RE = re.compile(
-    r"\b(ela|yela|eppadi|how|to|go|vellali|velthanu|reach|cheppu|please|nundi|undi|from|ki|ku|to|"
+    r"\b(ela|yela|eppadi|how|to|go|navigate|take|me|directions|reach|vellali|velthanu|cheppu|please|nundi|undi|from|ki|ku|to|"
     r"lo|daggara|near|station|stand|bus|railway|college|gate|route|meeku|naku|oka|the|a|an|"
-    r"nenu|నేను|వెళ్ళాలి|వెళ్ళు|ఎలా|ఏలా|లే|లొ|రూట్|మార్గం)\b",
+    r"nenu|నేను|వెళ్ళాలి|వెళ్లాలి|వెల్లాలి|వెళ్ళు|ఎలా|ఏలా|లే|లొ|రూట్|మార్గం)\b",
     re.IGNORECASE,
 )
 SPLIT_RE = re.compile(
     r"\s+(?:nundi|నundi|నుండి|ఉంది|Undi|from|to|ki|కి|ku|కు|->|→|=>)\s+|,|/|\|",
     re.IGNORECASE,
 )
+
+_COMMAND_ONLY_WORDS = {
+    "navigate", "take", "me", "to", "go", "from", "reach", "directions", "route",
+    "please", "kindly", "find", "locate", "show", "how", "towards", "the", "a", "an",
+    "ela", "yela", "vellali", "velthanu", "povachu", "nundi", "undi", "ki", "ku",
+    "naku", "nenu", "నాకు", "నేను", "వెళ్ళాలి", "వెళ్లాలి", "వెల్లాలి", "వెళ్ళు", "ఎలా", "ఏలా",
+}
+
+_COMMAND_PREFIX_DEST_RE = re.compile(
+    r"^(?:(?:please|kindly)\s+)*(?:navigate|take\s+me|go|reach|directions|route)\s+(?:to|towards)\s+(?P<dest>.+)$",
+    re.IGNORECASE,
+)
+
+_COMMAND_PREFIX_FROM_RE = re.compile(
+    r"^(?:(?:please|kindly)\s+)*(?:navigate|take\s+me|go|reach|directions|route)\s+from\s+(?P<rest>.+)$",
+    re.IGNORECASE,
+)
+
+
+def _is_command_phrase(text: str | None) -> bool:
+    if not text:
+        return False
+    norm = normalize_query(text)
+    if not norm:
+        return True
+    tokens = norm.split()
+    return all(tok in _COMMAND_ONLY_WORDS for tok in tokens)
 
 
 @dataclass
@@ -71,7 +98,18 @@ def _load_stops() -> list[dict[str, Any]]:
 
 def normalize_query(text: str) -> str:
     text = text.strip().lower()
-    text = re.sub(r"[^\w\s\u0C00-\u0C7F-]", " ", text, flags=re.UNICODE)
+    # Keep all Indic script blocks (Devanagari, Bengali, Gurmukhi, Gujarati,
+    # Odia, Tamil, Telugu, Kannada, Malayalam) and Arabic, including combining
+    # vowel signs/marks that are not matched by \w. Stripping those marks would
+    # turn "पुणे" into "प ण" / "புனே" into "ப ன" and break native-script lookup.
+    text = re.sub(
+        r"[^\w\s\u0600-\u06FF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F"
+        r"\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F"
+        r"\u0C80-\u0CFF\u0D00-\u0D7F-]",
+        " ",
+        text,
+        flags=re.UNICODE,
+    )
     text = re.sub(r"\s+", " ", text).strip()
     return text
 
@@ -85,19 +123,43 @@ def clean_place_text(text: str) -> str:
 
 def split_utterance(utterance: str) -> tuple[str | None, str | None]:
     raw = utterance.strip()
+    if not raw:
+        return None, None
+
+    # Strip leading command prefixes such as "Take me from <origin> to <dest>"
+    m_from_prefix = _COMMAND_PREFIX_FROM_RE.match(raw)
+    if m_from_prefix:
+        raw = m_from_prefix.group("rest").strip()
+    else:
+        # Destination-only command prefixes: "Navigate to Palasa", "Take me to Palasa", "Go to Palasa"
+        m_dest_prefix = _COMMAND_PREFIX_DEST_RE.match(raw)
+        if m_dest_prefix:
+            dest = m_dest_prefix.group("dest").strip()
+            return None, (None if _is_command_phrase(dest) else dest)
+
     parts = [p.strip() for p in SPLIT_RE.split(raw) if p.strip()]
+    while parts and _is_command_phrase(parts[0]):
+        parts.pop(0)
     # Common pattern: "<origin> nundi <dest> ki ela vellali?" -> 3 parts; keep first and second.
     if len(parts) >= 3:
         return parts[0], parts[-2]
     if len(parts) == 2:
+        if _is_command_phrase(parts[1]):
+            return None, parts[0]
         return parts[0], parts[1]
+    if len(parts) == 1 and parts[0] != raw:
+        return None, (None if _is_command_phrase(parts[0]) else parts[0])
 
     # Fallback for "X nundi Y" / "X to Y" without clean split
     m = re.search(r"(.+?)\s+(?:nundi|undi|from)\s+(.+)", raw, flags=re.IGNORECASE)
     if m:
+        if _is_command_phrase(m.group(1)):
+            return None, m.group(2)
         return m.group(1), m.group(2)
     m = re.search(r"(.+?)\s+(?:ki|ku|to)\s+(.+)", raw, flags=re.IGNORECASE)
     if m:
+        if _is_command_phrase(m.group(1)):
+            return None, m.group(2)
         return m.group(1), m.group(2)
     return None, None
 
@@ -251,8 +313,22 @@ def search_places_db(query: str, limit: int = 8) -> list[ResolvedPlace]:
                 """,
                 (alias or q,),
             ).fetchall()
-            seen_ids = {r["place_id"] for r in rows}
-            rows = list(exact_rows) + [r for r in rows if r["place_id"] not in seen_ids]
+            # native-script local_name exact pass (bm25 can bury exact Indic
+            # matches such as Tamil "புனே" / Malayalam "പൂണെ" for Pune)
+            local_rows = conn.execute(
+                """
+                SELECT place_id,name,local_name,category,district,state,latitude,longitude,source, 0 as rank
+                FROM places WHERE local_name LIKE '%' || ? || '%' LIMIT 40
+                """,
+                (q,),
+            ).fetchall()
+            seen_ids = {r["place_id"] for r in exact_rows}
+            seen_ids.update(r["place_id"] for r in local_rows)
+            rows = (
+                list(exact_rows)
+                + list(local_rows)
+                + [r for r in rows if r["place_id"] not in seen_ids]
+            )
     except Exception:
         rows = rows or []
 
@@ -365,10 +441,10 @@ def resolve_place(
     stops = _load_stops()
 
     # ------------------------------------------------------------------
-    # Stage 3: Curated Alias + RapidFuzz (WRatio >= 60) + Gemini Flash
+    # Stage 3: Curated Alias + RapidFuzz (WRatio >= 75) + Gemini Flash
     # ------------------------------------------------------------------
-    curated = resolve_curated_stop(q, stops, min_score=60.0)
-    if curated and curated.score >= 60.0:
+    curated = resolve_curated_stop(q, stops, min_score=75.0)
+    if curated and curated.score >= 85.0:
         return curated
 
     # Stage 4: All-India SQLite FTS5 Fallback
@@ -395,6 +471,7 @@ def _gemini_parse_utterance(utterance: str) -> dict[str, str] | None:
             "Extract origin and destination place names from this Indian transit query. "
             "Return strict JSON with keys origin and destination. "
             "If only one place is present, set destination to that place and origin to empty string. "
+            "Never return navigation verbs like 'Navigate', 'Take me', or 'Go' as a place name. "
             f"Query: {utterance!r}"
         )
         resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
@@ -405,6 +482,8 @@ def _gemini_parse_utterance(utterance: str) -> dict[str, str] | None:
         obj = json.loads(m.group(0))
         origin = str(obj.get("origin") or "").strip()
         destination = str(obj.get("destination") or "").strip()
+        if (origin and _is_command_phrase(origin)) or (destination and _is_command_phrase(destination)):
+            return None
         if origin or destination:
             return {"origin": origin, "destination": destination}
     except Exception:
@@ -425,16 +504,24 @@ def resolve_utterance(
     parser = "heuristic"
 
     if parsed:
-        parser = "gemini+heuristic"
-        origin_text = parsed.get("origin") or None
-        destination_text = parsed.get("destination") or None
+        raw_orig = (parsed.get("origin") or "").strip() or None
+        raw_dest = (parsed.get("destination") or "").strip() or None
+        if raw_orig and _is_command_phrase(raw_orig):
+            raw_orig = None
+            raw_dest = None
+        if raw_dest and _is_command_phrase(raw_dest):
+            raw_dest = None
+        if raw_orig or raw_dest:
+            parser = "gemini+heuristic"
+            origin_text = raw_orig
+            destination_text = raw_dest
 
     if not destination_text:
         o, d = split_utterance(utterance)
         origin_text = origin_text or o
         destination_text = d or destination_text
 
-    if not destination_text:
+    if not destination_text and not _is_command_phrase(utterance):
         # single-place query
         destination_text = utterance
         origin_text = origin_text or None
@@ -455,8 +542,9 @@ def resolve_utterance(
     else:
         destination = None
 
-    # If Gemini gave only one place, treat as destination lookup.
-    if origin and not destination:
+    # Only treat origin as destination when Gemini placed a single-place query into "origin"
+    # without any destination_text or GPS origin. Never mask an unresolved destination.
+    if origin and not destination and not destination_text and origin_lat is None and origin_lon is None:
         destination = origin
         origin = None
 

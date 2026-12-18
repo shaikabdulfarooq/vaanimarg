@@ -15,6 +15,7 @@
     if (h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0') return 'http://localhost:8000/api';
     return 'https://16.178.142.31.sslip.io/api';
   })();
+  var VOICE_API_URL = 'http://127.0.0.1:8001/api/voice/text';
 
   var OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   var LOCAL_TILE_URL = './tiles/{z}/{x}/{y}.png';
@@ -300,8 +301,231 @@
     travelTimeLayer: null,
     streetViewLayer: null,
     greenWave: { running: false, coords: [], marker: null, line: null, signals: [], startedAt: 0, lastTick: 0, progress: 0 },
-    signalMarkers: {}
+    signalMarkers: {},
+    voiceSessionId: 'vaani-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+    activeVoiceRec: null,
+    voiceRecRunning: false
   };
+
+  // Canonical mapping of language variants to registry codes.
+  // Supports all 22 Eighth Schedule languages + English.
+  var LANG_ALIASES = {
+    en: 'en', english: 'en',
+    te: 'te', 'te-in': 'te', telugu: 'te', '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41': 'te',
+    hi: 'hi', 'hi-in': 'hi', hindi: 'hi', '\u0939\u093f\u0928\u094d\u0926\u0940': 'hi',
+    bn: 'bn', 'bn-in': 'bn', bengali: 'bn', '\u09ac\u09be\u0982\u09b2\u09be': 'bn',
+    gu: 'gu', 'gu-in': 'gu', gujarati: 'gu', '\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0': 'gu',
+    kn: 'kn', 'kn-in': 'kn', kannada: 'kn', '\u0c95\u0ca8\u0ccd\u0ca8\u0ca1': 'kn',
+    ml: 'ml', 'ml-in': 'ml', malayalam: 'ml', '\u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02': 'ml',
+    mr: 'mr', 'mr-in': 'mr', marathi: 'mr', '\u092e\u0930\u093e\u0920\u0940': 'mr',
+    ta: 'ta', 'ta-in': 'ta', tamil: 'ta', '\u0ba4\u0bae\u0bbf\u0bb4\u0bcd': 'ta',
+    ur: 'ur', 'ur-in': 'ur', urdu: 'ur', '\u0627\u0631\u062f\u0648': 'ur',
+    pa: 'pa', 'pa-in': 'pa', punjabi: 'pa', '\u0a2a\u0a70\u0a1c\u0a3e\u0a2c\u0a40': 'pa',
+    or: 'or', 'or-in': 'or', odia: 'or', '\u0b13\u0b21\u0b3c\u0b3f\u0b06': 'or',
+    as: 'as', 'as-in': 'as', assamese: 'as', '\u0985\u09b8\u09ae\u09c0\u09af\u09bc\u09be': 'as',
+    brx: 'brx', 'brx-in': 'brx', bodo: 'brx',
+    doi: 'doi', 'doi-in': 'doi', dogri: 'doi',
+    kok: 'kok', 'kok-in': 'kok', konkani: 'kok',
+    ks: 'ks', 'ks-in': 'ks', kashmiri: 'ks',
+    mai: 'mai', 'mai-in': 'mai', maithili: 'mai',
+    mni: 'mni', 'mni-in': 'mni', manipuri: 'mni',
+    ne: 'ne', 'ne-in': 'ne', nepali: 'ne',
+    sa: 'sa', 'sa-in': 'sa', sanskrit: 'sa',
+    sat: 'sat', 'sat-in': 'sat', santali: 'sat',
+    sd: 'sd', 'sd-in': 'sd', sindhi: 'sd',
+  };
+
+  function normalizeLangCode(lang) {
+    var raw = String(lang == null ? '' : lang).replace(/^["']+|["']+$/g, '').trim().toLowerCase();
+    return LANG_ALIASES[raw] || 'en';
+  }
+
+  // BCP-47 locale tags for browser Web Speech API (SpeechRecognition & SpeechSynthesis).
+  // Browser support varies; unsupported locales fall back gracefully.
+  var SPEECH_LOCALE_MAP = {
+    en: 'en-IN',
+    te: 'te-IN',
+    hi: 'hi-IN',
+    bn: 'bn-IN',
+    gu: 'gu-IN',
+    kn: 'kn-IN',
+    ml: 'ml-IN',
+    mr: 'mr-IN',
+    ta: 'ta-IN',
+    ur: 'ur-IN',
+    pa: 'pa-IN',
+    or: 'or-IN',
+    as: 'as-IN',
+    brx: 'brx-IN',
+    doi: 'doi-IN',
+    kok: 'kok-IN',
+    ks: 'ks-IN',
+    mai: 'mai-IN',
+    mni: 'mni-IN',
+    ne: 'ne-IN',
+    sa: 'sa-IN',
+    sat: 'sat-IN',
+    sd: 'sd-IN',
+  };
+
+  function getSpeechLocale(lang) {
+    var code = normalizeLangCode(lang != null ? lang : state.lang);
+    return SPEECH_LOCALE_MAP[code] || 'en-IN';
+  }
+
+  function formatSpeechError(errCode, locale) {
+    if (errCode === 'language-not-supported') {
+      return 'Speech recognition for ' + locale + ' is not supported in this browser.';
+    }
+    if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+      return 'Microphone permission was denied. Please allow microphone access.';
+    }
+    if (errCode === 'no-speech') {
+      return 'No speech detected for ' + locale + '. Please try again.';
+    }
+    if (errCode === 'audio-capture') {
+      return 'No microphone was found. Please check your audio device.';
+    }
+    if (errCode === 'network') {
+      return 'Speech recognition network error. Please try again.';
+    }
+    return 'Speech recognition failed (' + (errCode || 'unknown') + ') for ' + locale + '.';
+  }
+
+  // -----------------------------------------------------------------------
+  // Shared, robust Web Speech recognition manager.
+  //
+  // Used by both voice interfaces (main search pill and Ask VaaniMarg modal).
+  // Guarantees:
+  //  - at most one active SpeechRecognition instance (state.activeVoiceRec);
+  //  - an explicit running state (state.voiceRecRunning);
+  //  - interim transcripts are shown as temporary text and never submitted;
+  //  - only completed final transcripts are submitted, once per session;
+  //  - onend never auto-restarts recognition (no infinite restart loops);
+  //  - permission/language/audio-capture errors are not retried;
+  //  - clicking the mic while listening stops the current session.
+  // -----------------------------------------------------------------------
+  function startVoiceRecognition(opts) {
+    var btn = opts.btn;
+    var inputEl = opts.inputEl;
+    var onInterim = opts.onInterim;
+    var onFinal = opts.onFinal;
+    var onError = opts.onError;
+    var locale = opts.locale;
+
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Rec) {
+      var msg = 'Voice input is not supported in this browser.';
+      if (onError) onError(msg);
+      else showToast(msg);
+      return null;
+    }
+
+    // Toggle-to-stop: if a recognition is already running, stop it and return
+    // so the user can start a fresh session on the next click.
+    if (state.activeVoiceRec) {
+      try { state.activeVoiceRec.stop(); } catch (e) {}
+      if (state.activeVoiceRec) {
+        state.activeVoiceRec = null;
+        state.voiceRecRunning = false;
+      }
+      if (btn) btn.classList.remove('mic-listening');
+      return null;
+    }
+
+    var rec = null;
+    try {
+      rec = new Rec();
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.lang = locale;
+
+      var finalSubmitted = false;
+      state.activeVoiceRec = rec;
+      state.voiceRecRunning = true;
+
+      function cleanup() {
+        if (btn) btn.classList.remove('mic-listening');
+        if (state.activeVoiceRec === rec) {
+          state.activeVoiceRec = null;
+          state.voiceRecRunning = false;
+        }
+      }
+
+      rec.onstart = function () {
+        if (btn) btn.classList.add('mic-listening');
+      };
+
+      rec.onend = function () {
+        cleanup();
+        // Never automatically restart recognition here.
+      };
+
+      rec.onerror = function (ev) {
+        cleanup();
+        var errCode = ev && ev.error ? ev.error : 'unknown';
+        if (errCode === 'aborted') return;
+        var errText = formatSpeechError(errCode, locale);
+        if (onError) onError(errText, errCode);
+        else showToast(errText);
+        // No automatic retry after permission-denied, service-not-allowed,
+        // language-not-supported or audio-capture errors.
+      };
+
+      rec.onresult = function (ev) {
+        if (!ev || !ev.results) return;
+
+        var interimText = '';
+        var finalText = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var result = ev.results[i];
+          if (!result) continue;
+          var alt = result[0];
+          var t = alt ? alt.transcript : '';
+          if (result.isFinal) finalText += t;
+          else interimText += t;
+        }
+
+        // Display interim speech as temporary text; never submit it.
+        if (interimText) {
+          if (inputEl) inputEl.value = interimText;
+          if (onInterim) onInterim(interimText);
+        }
+
+        // Submit only completed final transcripts, once per session.
+        if (finalText && !finalSubmitted) {
+          finalSubmitted = true;
+          if (inputEl) inputEl.value = finalText;
+          if (onFinal) onFinal(finalText);
+        }
+      };
+
+      rec.start();
+      return rec;
+    } catch (err) {
+      if (btn) btn.classList.remove('mic-listening');
+      state.activeVoiceRec = null;
+      state.voiceRecRunning = false;
+      var startErr = 'Could not start speech recognition for ' + locale + '.';
+      if (onError) onError(startErr, 'start-failed');
+      else showToast(startErr);
+      return null;
+    }
+  }
+
+  function stopSpeech() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function speakText(text, lang) {
+    if (!text || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = getSpeechLocale(lang != null ? lang : state.lang);
+    u.rate = (state.prefs && state.prefs.ttsRate) || 0.9;
+    window.speechSynthesis.speak(u);
+  }
 
   function t(key) {
     return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
@@ -379,6 +603,9 @@
       els.langTe.className = state.lang === 'te'
         ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-white transition'
         : 'px-2.5 py-1 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition';
+    }
+    if (els.langSelect) {
+      els.langSelect.value = state.lang;
     }
     var badge = document.getElementById('drawerLangBadge');
     if (badge) badge.textContent = state.lang === 'te' ? 'తెలుగు' : 'EN';
@@ -593,8 +820,11 @@
     if (type === 'satellite') {
       state.tileLayers.sat.addTo(map);
     } else {
-      state.tileLayers.offline.addTo(map);
-      if (navigator.onLine !== false) state.tileLayers.osm.addTo(map);
+      if (navigator.onLine === false) {
+        state.tileLayers.offline.addTo(map);
+      } else {
+        state.tileLayers.osm.addTo(map);
+      }
     }
     if (state.labelsEnabled) {
       if (!map.hasLayer(state.tileLayers.labels)) state.tileLayers.labels.addTo(map);
@@ -1283,18 +1513,20 @@
       return;
     }
 
-    clearNavigation();
-    var alternatives = Array.isArray(data.alternatives) && data.alternatives.length ? data.alternatives : null;
-    var defaultIdx = 0;
-    if (alternatives && state.travelMode === 'driving') {
-      var cabIdx = alternatives.findIndex(function (a) { return a.id === 'cab_taxi'; });
-      if (cabIdx >= 0) defaultIdx = cabIdx;
-    }
+    applyRouteResult(data, usedFallback);
+  }
 
-    function renderActiveOption(optData) {
-      if (state.navLayer) state.navLayer.clearLayers();
-      var legs = optData.legs || [];
-      if (!legs.length && optData.geometry) {
+  function renderRouteOption(optData, usedFallback) {
+    if (state.navLayer) state.navLayer.clearLayers();
+    var sumEl = document.getElementById('nav-summary');
+    var legs = optData.legs || [];
+    if (!legs.length && optData.geometry) {
+      if (optData.geometry.type === 'Point' && Array.isArray(optData.geometry.coordinates) && optData.geometry.coordinates.length >= 2) {
+        var ptLon = optData.geometry.coordinates[0];
+        var ptLat = optData.geometry.coordinates[1];
+        L.marker([ptLat, ptLon], { icon: pinIcon('B', '#B91C1C'), zIndexOffset: 900 }).addTo(state.navLayer);
+        if (map) map.flyTo([ptLat, ptLon], 13);
+      } else {
         legs = [{
           mode: state.travelMode === 'walking' ? 'walk' : 'direct_road',
           geometry: optData.geometry, steps: optData.steps || [],
@@ -1302,143 +1534,156 @@
           from: state.origin, to: state.destination
         }];
       }
+    }
 
-      var allCoords = [], allSteps = [];
-      legs.forEach(function (leg, li) {
-        var isRtc = leg.mode === 'rtc_bus';
-        var isAuto = leg.mode === 'shared_auto' || leg.mode === 'private_auto';
-        var isWalk = leg.mode === 'walk';
-        var color = isRtc ? '#18181B' : (isAuto ? '#3F3F46' : (isWalk ? '#71717A' : '#18181B'));
-        var dash = isAuto ? '10,8' : (isWalk ? '4,6' : null);
-        var coords = Array.isArray(leg.geometry)
-          ? leg.geometry
-          : (leg.geometry && leg.geometry.coordinates ? leg.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }) : []);
-        if (coords.length > 1) {
-          L.polyline(coords, { color: color, weight: isRtc ? 5 : 4, opacity: 0.9, dashArray: dash }).addTo(state.navLayer);
-          allCoords = allCoords.concat(coords);
-        }
-        (leg.steps || []).forEach(function (s) {
-          allSteps.push({
-            icon: isRtc ? '🚌' : (isAuto ? '🛺' : (isWalk ? '🚶' : '🚕')),
-            instruction: s.instruction || s.road_name || 'Continue',
-            meta: Math.round(s.distance_m || 0) + ' m'
-          });
+    var allCoords = [], allSteps = [];
+    legs.forEach(function (leg, li) {
+      var isRtc = leg.mode === 'rtc_bus';
+      var isAuto = leg.mode === 'shared_auto' || leg.mode === 'private_auto';
+      var isWalk = leg.mode === 'walk';
+      var color = isRtc ? '#18181B' : (isAuto ? '#3F3F46' : (isWalk ? '#71717A' : '#18181B'));
+      var dash = isAuto ? '10,8' : (isWalk ? '4,6' : null);
+      var coords = Array.isArray(leg.geometry)
+        ? leg.geometry
+        : (leg.geometry && leg.geometry.coordinates ? leg.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }) : []);
+      if (coords.length > 1) {
+        L.polyline(coords, { color: color, weight: isRtc ? 5 : 4, opacity: 0.9, dashArray: dash }).addTo(state.navLayer);
+        allCoords = allCoords.concat(coords);
+      }
+      (leg.steps || []).forEach(function (s) {
+        allSteps.push({
+          icon: isRtc ? '🚌' : (isAuto ? '🛺' : (isWalk ? '🚶' : '🚕')),
+          instruction: s.instruction || s.road_name || 'Continue',
+          meta: Math.round(s.distance_m || 0) + ' m'
         });
-        if (li === 0 && leg.from && leg.from.lat != null) {
-          L.marker([leg.from.lat, leg.from.lon], { icon: pinIcon('A', '#18181B'), zIndexOffset: 900 }).addTo(state.navLayer);
-        }
-        if (li === legs.length - 1 && leg.to && leg.to.lat != null) {
-          L.marker([leg.to.lat, leg.to.lon], { icon: pinIcon('B', '#B91C1C'), zIndexOffset: 900 }).addTo(state.navLayer);
-        }
       });
+      if (li === 0 && leg.from && leg.from.lat != null) {
+        L.marker([leg.from.lat, leg.from.lon], { icon: pinIcon('A', '#18181B'), zIndexOffset: 900 }).addTo(state.navLayer);
+      }
+      if (li === legs.length - 1 && leg.to && leg.to.lat != null) {
+        L.marker([leg.to.lat, leg.to.lon], { icon: pinIcon('B', '#B91C1C'), zIndexOffset: 900 }).addTo(state.navLayer);
+      }
+    });
 
-      var interStops = optData.intermediate_stops || [];
-      interStops.forEach(function (st) {
-        if (st.lat != null && st.lon != null) {
-          L.circleMarker([st.lat, st.lon], {
-            radius: 4, color: '#18181B', weight: 1.5, fillColor: '#FFFFFF', fillOpacity: 1
-          }).bindTooltip(escapeHtml(st.stop_name + ' (' + st.distance_from_start_km + ' km)')).addTo(state.navLayer);
-        }
-      });
+    var interStops = optData.intermediate_stops || [];
+    interStops.forEach(function (st) {
+      if (st.lat != null && st.lon != null) {
+        L.circleMarker([st.lat, st.lon], {
+          radius: 4, color: '#18181B', weight: 1.5, fillColor: '#FFFFFF', fillOpacity: 1
+        }).bindTooltip(escapeHtml(st.stop_name + ' (' + st.distance_from_start_km + ' km)')).addTo(state.navLayer);
+      }
+    });
 
-      if (allCoords.length > 1 && map) map.fitBounds(L.latLngBounds(allCoords), { padding: [60, 60] });
+    if (allCoords.length > 1 && map) map.fitBounds(L.latLngBounds(allCoords), { padding: [60, 60] });
 
-      var distLabel = optData.distance_km != null ? formatDist(optData.distance_km) + ' · ' : '';
-      var fareLabel = optData.total_fare_inr != null ? '₹' + optData.total_fare_inr + ' · ' : '';
-      var html = '';
-      if (!usedFallback) {
-        html = '<div class="font-bold text-zinc-900">' + escapeHtml((optData.icon || '🚌') + ' ' + (optData.label || t('availableOptions'))) + '</div>' +
-          '<div class="text-base font-bold text-zinc-900 mt-0.5">' + fareLabel + distLabel + (optData.total_duration_mins || optData.duration_mins || 0) + ' ' + escapeHtml(t('minShort')) + '</div>' +
-          (optData.spoken_instruction_en ? '<div class="text-zinc-600 mt-1">' + escapeHtml(state.lang === 'te' ? (optData.spoken_instruction_te || optData.spoken_instruction_en) : optData.spoken_instruction_en) + '</div>' : '');
-        if (optData.cutoff_warning) html += '<div class="mt-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-2.5 py-1.5">⚠️ ' + escapeHtml(t('eveningCutoff')) + '</div>';
+    var distLabel = optData.distance_km != null ? formatDist(optData.distance_km) + ' · ' : '';
+    var fareLabel = optData.total_fare_inr != null ? '₹' + optData.total_fare_inr + ' · ' : '';
+    var durVal = optData.total_duration_mins != null ? optData.total_duration_mins : (optData.duration_mins || 0);
+    var html = '';
+    if (!usedFallback) {
+      html = '<div class="font-bold text-zinc-900">' + escapeHtml((optData.icon || '🚌') + ' ' + (optData.label || t('availableOptions'))) + '</div>' +
+        '<div class="text-base font-bold text-zinc-900 mt-0.5">' + fareLabel + distLabel + durVal + ' ' + escapeHtml(t('minShort')) + '</div>' +
+        (optData.spoken_instruction_en ? '<div class="text-zinc-600 mt-1">' + escapeHtml(state.lang === 'te' ? (optData.spoken_instruction_te || optData.spoken_instruction_en) : optData.spoken_instruction_en) + '</div>' : '');
+      if (optData.cutoff_warning) html += '<div class="mt-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-2.5 py-1.5">⚠️ ' + escapeHtml(t('eveningCutoff')) + '</div>';
+    } else {
+      html = '<div class="font-bold text-zinc-900">🧭 ' + escapeHtml(t('modeDirections')) + '</div>' +
+        '<div class="text-base font-bold text-zinc-900 mt-0.5">' + fareLabel + distLabel + (optData.duration_mins || 0) + ' ' + escapeHtml(t('minShort')) + '</div>';
+      if (usedFallback && state.travelMode === 'transit') {
+        html += '<div class="mt-2 bg-zinc-100 border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-1.5">ℹ️ ' + escapeHtml(t('showingRoadRoute')) + '</div>';
+      }
+    }
+    if (sumEl) { sumEl.hidden = false; sumEl.innerHTML = html; }
+
+    // Boarding -> Intermediate Stops -> Dropping Card
+    var stopsCard = document.getElementById('routeStopsCard');
+    if (stopsCard) {
+      var bp = optData.boarding_point || (legs[0] && legs[0].from);
+      var dp = optData.dropping_point || (legs[legs.length - 1] && legs[legs.length - 1].to);
+      var th = optData.transfer_hub;
+      if (bp || dp || interStops.length) {
+        var sHtml = '<div class="font-bold text-zinc-900 flex items-center justify-between"><span>🚏 Route Stops &amp; Corridor</span><span class="text-[10px] text-zinc-500 font-normal">' + interStops.length + ' stops</span></div>';
+        sHtml += '<div class="space-y-1.5 pl-2 border-l-2 border-zinc-200 ml-1">';
+        if (bp && bp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-zinc-900">🟢 Board: ' + escapeHtml(bp.name) + '</span><span class="text-zinc-400">0 km</span></div>';
+        interStops.slice(0, 8).forEach(function (st) {
+          sHtml += '<div class="flex justify-between gap-2 text-zinc-600"><span class="truncate">• ' + escapeHtml(st.stop_name) + '</span><span class="text-zinc-400 shrink-0">' + st.distance_from_start_km + ' km (+' + st.segment_distance_km + ')</span></div>';
+        });
+        if (interStops.length > 8) sHtml += '<div class="text-[10px] text-zinc-400">+ ' + (interStops.length - 8) + ' more intermediate stops along corridor</div>';
+        if (th && th.name && (!dp || th.name !== dp.name)) sHtml += '<div class="flex justify-between gap-2 text-zinc-800"><span class="font-semibold">🔄 Transfer: ' + escapeHtml(th.name) + '</span></div>';
+        if (dp && dp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-red-700">🏁 Drop: ' + escapeHtml(dp.name) + '</span><span class="text-zinc-400">' + (optData.distance_km || '') + ' km</span></div>';
+        sHtml += '</div>';
+        stopsCard.innerHTML = sHtml;
+        stopsCard.hidden = false;
       } else {
-        html = '<div class="font-bold text-zinc-900">🧭 ' + escapeHtml(t('modeDirections')) + '</div>' +
-          '<div class="text-base font-bold text-zinc-900 mt-0.5">' + fareLabel + distLabel + (optData.duration_mins || 0) + ' ' + escapeHtml(t('minShort')) + '</div>';
-        if (usedFallback && state.travelMode === 'transit') {
-          html += '<div class="mt-2 bg-zinc-100 border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-1.5">ℹ️ ' + escapeHtml(t('showingRoadRoute')) + '</div>';
-        }
+        stopsCard.hidden = true;
       }
-      if (sumEl) { sumEl.hidden = false; sumEl.innerHTML = html; }
+    }
 
-      // Boarding -> Intermediate Stops -> Dropping Card
-      var stopsCard = document.getElementById('routeStopsCard');
-      if (stopsCard) {
-        var bp = optData.boarding_point || (legs[0] && legs[0].from);
-        var dp = optData.dropping_point || (legs[legs.length - 1] && legs[legs.length - 1].to);
-        var th = optData.transfer_hub;
-        if (bp || dp || interStops.length) {
-          var sHtml = '<div class="font-bold text-zinc-900 flex items-center justify-between"><span>🚏 Route Stops &amp; Corridor</span><span class="text-[10px] text-zinc-500 font-normal">' + interStops.length + ' stops</span></div>';
-          sHtml += '<div class="space-y-1.5 pl-2 border-l-2 border-zinc-200 ml-1">';
-          if (bp && bp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-zinc-900">🟢 Board: ' + escapeHtml(bp.name) + '</span><span class="text-zinc-400">0 km</span></div>';
-          interStops.slice(0, 8).forEach(function (st) {
-            sHtml += '<div class="flex justify-between gap-2 text-zinc-600"><span class="truncate">• ' + escapeHtml(st.stop_name) + '</span><span class="text-zinc-400 shrink-0">' + st.distance_from_start_km + ' km (+' + st.segment_distance_km + ')</span></div>';
-          });
-          if (interStops.length > 8) sHtml += '<div class="text-[10px] text-zinc-400">+ ' + (interStops.length - 8) + ' more intermediate stops along corridor</div>';
-          if (th && th.name && (!dp || th.name !== dp.name)) sHtml += '<div class="flex justify-between gap-2 text-zinc-800"><span class="font-semibold">🔄 Transfer: ' + escapeHtml(th.name) + '</span></div>';
-          if (dp && dp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-red-700">🏁 Drop: ' + escapeHtml(dp.name) + '</span><span class="text-zinc-400">' + (optData.distance_km || '') + ' km</span></div>';
-          sHtml += '</div>';
-          stopsCard.innerHTML = sHtml;
-          stopsCard.hidden = false;
-        } else {
-          stopsCard.hidden = true;
-        }
+    // Transparent Fare Breakdown Card
+    var fbc = document.getElementById('fareBreakdownCard');
+    var fbb = document.getElementById('fareBreakdownBody');
+    var fbadge = document.getElementById('fareTypeBadge');
+    var ftitle = document.getElementById('fareCardTitle');
+    var fb = optData.fare_breakdown;
+    if (fbc && fbb && fb && Array.isArray(fb.legs_breakdown) && fb.legs_breakdown.length) {
+      if (ftitle) ftitle.textContent = 'Fare Breakdown · ₹' + fb.total_estimated_fare_inr;
+      if (fbadge) {
+        var isOfficial = fb.fare_type === 'operator_verified';
+        fbadge.textContent = isOfficial ? 'Official Fare' : 'Estimated Fare';
+        fbadge.className = isOfficial
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold'
+          : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold';
       }
+      var fbHtml = fb.legs_breakdown.map(function (lb) {
+        return '<div class="border border-zinc-100 rounded-lg p-2 bg-slate-50 space-y-1">' +
+          '<div class="flex justify-between font-semibold text-zinc-900"><span>' + escapeHtml(lb.mode_label) + ' (' + lb.distance_km + ' km)</span><span>₹' + lb.subtotal_inr + '</span></div>' +
+          '<div class="grid grid-cols-3 gap-1 text-[10px] text-zinc-600">' +
+          '<span>Base: ₹' + lb.base_fare_inr + '</span>' +
+          '<span>Dist: ₹' + lb.distance_charge_inr + '</span>' +
+          '<span>Extra: ₹' + lb.extra_charges_inr + '</span>' +
+          '</div>' +
+          '<div class="text-[10px] text-zinc-500">' + escapeHtml(lb.rate_card_note || '') + '</div>' +
+          '</div>';
+      }).join('');
+      fbHtml += '<div class="text-[10px] text-zinc-500 pt-1">' + escapeHtml(fb.pricing_disclaimer || '') + '</div>';
+      fbb.innerHTML = fbHtml;
+      fbc.hidden = false;
+    } else if (fbc) {
+      fbc.hidden = true;
+    }
 
-      // Transparent Fare Breakdown Card
-      var fbc = document.getElementById('fareBreakdownCard');
-      var fbb = document.getElementById('fareBreakdownBody');
-      var fbadge = document.getElementById('fareTypeBadge');
-      var ftitle = document.getElementById('fareCardTitle');
-      var fb = optData.fare_breakdown;
-      if (fbc && fbb && fb && Array.isArray(fb.legs_breakdown) && fb.legs_breakdown.length) {
-        if (ftitle) ftitle.textContent = 'Fare Breakdown · ₹' + fb.total_estimated_fare_inr;
-        if (fbadge) {
-          var isOfficial = fb.fare_type === 'operator_verified';
-          fbadge.textContent = isOfficial ? 'Official Fare' : 'Estimated Fare';
-          fbadge.className = isOfficial
-            ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold'
-            : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold';
-        }
-        var fbHtml = fb.legs_breakdown.map(function (lb) {
-          return '<div class="border border-zinc-100 rounded-lg p-2 bg-slate-50 space-y-1">' +
-            '<div class="flex justify-between font-semibold text-zinc-900"><span>' + escapeHtml(lb.mode_label) + ' (' + lb.distance_km + ' km)</span><span>₹' + lb.subtotal_inr + '</span></div>' +
-            '<div class="grid grid-cols-3 gap-1 text-[10px] text-zinc-600">' +
-            '<span>Base: ₹' + lb.base_fare_inr + '</span>' +
-            '<span>Dist: ₹' + lb.distance_charge_inr + '</span>' +
-            '<span>Extra: ₹' + lb.extra_charges_inr + '</span>' +
-            '</div>' +
-            '<div class="text-[10px] text-zinc-500">' + escapeHtml(lb.rate_card_note || '') + '</div>' +
-            '</div>';
-        }).join('');
-        fbHtml += '<div class="text-[10px] text-zinc-500 pt-1">' + escapeHtml(fb.pricing_disclaimer || '') + '</div>';
-        fbb.innerHTML = fbHtml;
-        fbc.hidden = false;
-      } else if (fbc) {
-        fbc.hidden = true;
-      }
+    var stepsEl = document.getElementById('steps-list');
+    var detEl = document.getElementById('stepsDetails');
+    var cntEl = document.getElementById('stepsCount');
+    if (stepsEl && detEl && allSteps.length) {
+      detEl.hidden = false;
+      stepsEl.hidden = false;
+      if (cntEl) cntEl.textContent = allSteps.length + ' ' + t('stepsLabel');
+      stepsEl.innerHTML = allSteps.map(function (s) {
+        return '<li class="pt-1.5 flex items-start gap-2"><span>' + s.icon + '</span><span class="flex-1">' + escapeHtml(s.instruction) + '</span><span class="text-zinc-400 shrink-0">' + escapeHtml(s.meta) + '</span></li>';
+      }).join('');
+    } else if (detEl) {
+      detEl.hidden = true;
+    }
 
-      var stepsEl = document.getElementById('steps-list');
-      var detEl = document.getElementById('stepsDetails');
-      var cntEl = document.getElementById('stepsCount');
-      if (stepsEl && detEl && allSteps.length) {
-        detEl.hidden = false;
-        stepsEl.hidden = false;
-        if (cntEl) cntEl.textContent = allSteps.length + ' ' + t('stepsLabel');
-        stepsEl.innerHTML = allSteps.map(function (s) {
-          return '<li class="pt-1.5 flex items-start gap-2"><span>' + s.icon + '</span><span class="flex-1">' + escapeHtml(s.instruction) + '</span><span class="text-zinc-400 shrink-0">' + escapeHtml(s.meta) + '</span></li>';
-        }).join('');
-      } else if (detEl) {
-        detEl.hidden = true;
-      }
+    var repBtn = document.getElementById('replayAudio');
+    if (repBtn) {
+      var origLabel = state.origin ? state.origin.name : 'Current location';
+      var destLabel = state.destination ? state.destination.name : '';
+      var teT = optData.spoken_instruction_te || '';
+      var enT = optData.spoken_instruction_en || ('Route from ' + origLabel + ' to ' + destLabel + ', ' + durVal + ' minutes.');
+      repBtn.setAttribute('data-te-text', teT || enT);
+      repBtn.setAttribute('data-en-text', enT);
+      repBtn.hidden = false;
+    }
+  }
 
-      var repBtn = document.getElementById('replayAudio');
-      if (repBtn) {
-        var teT = optData.spoken_instruction_te || '';
-        var enT = optData.spoken_instruction_en || ('Route from ' + state.origin.name + ' to ' + state.destination.name + ', ' + (optData.total_duration_mins || optData.duration_mins || 0) + ' minutes.');
-        repBtn.setAttribute('data-te-text', teT || enT);
-        repBtn.setAttribute('data-en-text', enT);
-        repBtn.hidden = false;
-      }
+  function applyRouteResult(data, usedFallback) {
+    clearNavigation();
+    var alternatives = Array.isArray(data.alternatives) && data.alternatives.length ? data.alternatives : null;
+    var defaultIdx = 0;
+    if (alternatives && state.travelMode === 'driving') {
+      var cabIdx = alternatives.findIndex(function (a) { return a.id === 'cab_taxi'; });
+      if (cabIdx >= 0) defaultIdx = cabIdx;
     }
 
     var altEl = document.getElementById('routeAltPills');
@@ -1461,18 +1706,20 @@
             b.className = 'alt-pill text-left p-2 rounded-xl border text-[11px] transition ' +
               (act ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-50');
           });
-          renderActiveOption(alternatives[selIdx]);
+          renderRouteOption(alternatives[selIdx], usedFallback);
         });
       });
-      renderActiveOption(alternatives[defaultIdx]);
+      renderRouteOption(alternatives[defaultIdx], usedFallback);
     } else {
-      renderActiveOption(data);
+      renderRouteOption(data, usedFallback);
     }
 
     var actRow = document.getElementById('navActionsRow');
     var waBtn = document.getElementById('navWhatsappBtn');
     var saveBtn = document.getElementById('navSaveBtn');
-    var routeLabel = state.origin.name + ' → ' + state.destination.name;
+    var origName = state.origin ? state.origin.name : '';
+    var destName = state.destination ? state.destination.name : '';
+    var routeLabel = origName ? (origName + ' → ' + destName) : destName;
     if (actRow) actRow.hidden = false;
     if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent('VaaniMarg · ' + routeLabel + ' · ' + (data.total_duration_mins || data.duration_mins || 0) + ' min');
     if (saveBtn) {
@@ -1480,22 +1727,24 @@
         if (!state.googleUser) { showToast(t('signInToSave')); return; }
         saveRouteToBackend({
           route_id: 'nav-' + Date.now(), route_name: routeLabel,
-          from: state.origin.name, to: state.destination.name,
+          from: origName, to: destName,
           fare_inr: data.total_fare_inr || 0, duration_mins: data.total_duration_mins || data.duration_mins || 0
         }).then(function () { showToast(t('toastRouteSaved')); });
       };
     }
 
     // Record in Timeline
-    var tl = state.timeline || [];
-    tl.unshift({
-      name: routeLabel, from: state.origin.name, to: state.destination.name,
-      distance_km: Number(data.distance_km || 0), fare_inr: Number(data.total_fare_inr || 0),
-      at: new Date().toISOString()
-    });
-    if (tl.length > 30) tl = tl.slice(0, 30);
-    state.timeline = tl;
-    saveStorage(STORAGE_KEYS.timeline, tl);
+    if (destName) {
+      var tl = state.timeline || [];
+      tl.unshift({
+        name: routeLabel, from: origName, to: destName,
+        distance_km: Number(data.distance_km || 0), fare_inr: Number(data.total_fare_inr || 0),
+        at: new Date().toISOString()
+      });
+      if (tl.length > 30) tl = tl.slice(0, 30);
+      state.timeline = tl;
+      saveStorage(STORAGE_KEYS.timeline, tl);
+    }
   }
 
   // =====================================================================
@@ -1829,52 +2078,219 @@
   }
 
   function closeFeatureModal() {
+    if (state.activeVoiceRec) {
+      try { state.activeVoiceRec.abort(); } catch (e) {}
+      state.activeVoiceRec = null;
+    }
     document.getElementById('featureModal').hidden = true;
+  }
+
+  function bindSpeakControls(text, lang) {
+    var playBtn = document.getElementById('aiSpeakPlay');
+    var stopBtn = document.getElementById('aiSpeakStop');
+    if (playBtn) playBtn.onclick = function () { speakText(text, lang); };
+    if (stopBtn) stopBtn.onclick = stopSpeech;
   }
 
   function openAskVaaniMargModal() {
     var html =
-      '<p class="text-zinc-600">Ask in English or Telugu (e.g. <em>"Samalkot station to Aditya College"</em> or <em>"Kakinada to Peddapuram"</em>).</p>' +
+      '<p class="text-zinc-600">Ask in English, Telugu, Hindi, Marathi, Tamil, Kannada, Malayalam, Bengali, Gujarati, Punjabi or Odia (e.g. <em>"Kakinada to Palasa"</em> or <em>"मुंबई से पुणे जाना"</em>).</p>' +
       '<div class="flex gap-2">' +
-      '<input id="aiAskInput" type="text" placeholder="How do I reach Aditya College from Samalkot?" class="flex-1 px-3 py-2 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-zinc-900" />' +
+      '<input id="aiAskInput" type="text" placeholder="How do I reach Palasa from Kakinada?" class="flex-1 px-3 py-2 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-zinc-900" />' +
+      '<button id="aiAskMic" type="button" class="w-9 h-9 rounded-xl border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center shrink-0" title="Voice input">🎤</button>' +
       '<button id="aiAskSubmit" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Ask</button>' +
       '</div>' +
       '<div class="flex flex-wrap gap-1.5">' +
+      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Kakinada to Palasa</button>' +
       '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Samalkot to Aditya College</button>' +
-      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Kakinada to Peddapuram</button>' +
       '</div>' +
       '<div id="aiAskResult" class="bg-slate-50 border border-zinc-200 rounded-xl p-3 text-xs hidden"></div>';
     openFeatureModal('✨ ' + t('askVaaniMarg'), html);
     var inp = document.getElementById('aiAskInput');
+    var submitBtn = document.getElementById('aiAskSubmit');
+    var micBtn = document.getElementById('aiAskMic');
     var resBox = document.getElementById('aiAskResult');
+
     async function runAsk() {
       var q = inp.value.trim();
-      if (!q) return;
+      if (!q) {
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = '<span class="text-zinc-600">Please enter or speak a navigation request.</span>';
+        inp.focus();
+        return;
+      }
       resBox.classList.remove('hidden');
       resBox.innerHTML = '⏳ Thinking…';
+      if (submitBtn) submitBtn.disabled = true;
       try {
-        var r = await fetch(API_BASE + '/navigate', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ utterance: q, language: state.lang, route_mode: 'transit' })
+        var r = await fetch(VOICE_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: q,
+            language: normalizeLangCode(state.lang),
+            session_id: state.voiceSessionId
+          })
         });
-        var d = await r.json();
-        if (!r.ok) throw new Error(d.detail || 'Could not resolve');
-        var msg = state.lang === 'te' ? (d.spoken_instruction_te || d.spoken_instruction_en) : d.spoken_instruction_en;
-        resBox.innerHTML = '<div class="font-bold text-zinc-900 mb-1">₹' + (d.total_fare_inr || 0) + ' · ' + (d.total_duration_mins || 0) + ' min</div>' +
-          '<p class="text-zinc-700 mb-2">' + escapeHtml(msg) + '</p>' +
-          (d.origin && d.destination ? '<button id="aiShowOnMap" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">Show on Map</button>' : '');
-        var showBtn = document.getElementById('aiShowOnMap');
-        if (showBtn) showBtn.onclick = function () {
-          closeFeatureModal();
-          state.origin = d.origin; state.destination = d.destination;
-          if (els.originInput) els.originInput.value = d.origin.name;
-          if (els.destInput) els.destInput.value = d.destination.name;
-          planRoute();
-        };
+        var d = null;
+        try { d = await r.json(); } catch (jsonErr) { d = null; }
+        if (!r.ok || !d) {
+          var errMsg = (d && d.detail) ? String(d.detail) : ('Voice assistant error (' + r.status + ')');
+          throw new Error(errMsg);
+        }
+
+        var respLang = d.language || state.lang;
+        var spokenText = d.tts_text || d.tts_text_en || d.message || '';
+        var speechBtns =
+          '<div class="flex flex-wrap items-center gap-1.5 mt-2">' +
+          '<button id="aiSpeakPlay" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">▶ Play</button>' +
+          '<button id="aiSpeakStop" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">⏹ Stop</button>' +
+          '</div>';
+
+        if (!d.ok || d.needs_clarification) {
+          resBox.innerHTML =
+            '<div class="font-semibold text-amber-800 mb-1">' + (d.needs_clarification ? 'Clarification needed' : 'Unable to complete request') + '</div>' +
+            '<p class="text-zinc-700">' + escapeHtml(spokenText || 'Could not resolve your request.') + '</p>' +
+            speechBtns;
+          bindSpeakControls(spokenText, respLang);
+          speakText(spokenText, respLang);
+          return;
+        }
+
+        if (d.action === 'navigate_to_destination') {
+          var dData = d.data || {};
+          var destObj = dData.destination || null;
+          var originObj = dData.origin || null;
+          var routeObj = (dData.route && typeof dData.route === 'object') ? dData.route : {};
+          var legs = Array.isArray(dData.legs) && dData.legs.length ? dData.legs : (Array.isArray(routeObj.legs) ? routeObj.legs : []);
+          var geom = dData.geometry || routeObj.geometry || null;
+          var hasLegCoords = legs.some(function (l) {
+            return (Array.isArray(l.geometry) && l.geometry.length > 1) ||
+              (l.geometry && Array.isArray(l.geometry.coordinates) && l.geometry.coordinates.length > 1);
+          });
+          var hasGeomCoords = Boolean(geom && Array.isArray(geom.coordinates) && geom.coordinates.length > 0);
+          var hasValidRoute = Boolean(destObj && destObj.name && (hasLegCoords || hasGeomCoords));
+
+          if (!hasValidRoute) {
+            resBox.innerHTML =
+              '<div class="font-semibold text-red-700 mb-1">No valid route returned</div>' +
+              '<p class="text-zinc-700">' + escapeHtml(spokenText || 'The assistant could not produce a valid map route.') + '</p>' +
+              speechBtns;
+            bindSpeakControls(spokenText, respLang);
+            speakText(spokenText, respLang);
+            return;
+          }
+
+          var distKm = dData.distance_km != null ? dData.distance_km : routeObj.distance_km;
+          var durMins = dData.duration_mins != null ? dData.duration_mins : routeObj.duration_mins;
+          var fareInr = routeObj.total_fare_inr;
+          var mappedData = {
+            origin: originObj,
+            destination: destObj,
+            legs: legs,
+            geometry: geom,
+            geometry_source: routeObj.geometry_source || null,
+            distance_km: distKm,
+            total_duration_mins: durMins,
+            duration_mins: durMins,
+            total_fare_inr: fareInr,
+            fare_breakdown: routeObj.fare_breakdown || null,
+            boarding_point: routeObj.boarding_point || null,
+            transfer_hub: routeObj.transfer_hub || null,
+            dropping_point: routeObj.dropping_point || null,
+            intermediate_stops: routeObj.intermediate_stops || [],
+            alternatives: Array.isArray(routeObj.alternatives) ? routeObj.alternatives : [],
+            spoken_instruction_en: routeObj.spoken_instruction_en || d.tts_text_en || spokenText,
+            spoken_instruction_te: routeObj.spoken_instruction_te || (respLang === 'te' ? spokenText : ''),
+            is_single_point: Boolean(dData.is_single_point || routeObj.is_single_point)
+          };
+
+          state.origin = originObj;
+          state.destination = destObj;
+          if (els.originInput) els.originInput.value = originObj && originObj.name ? originObj.name : '';
+          if (els.destInput) els.destInput.value = destObj.name || '';
+          openDirectionsPanel();
+          applyRouteResult(mappedData, false);
+
+          var origLabel = originObj && originObj.name ? originObj.name : 'Current location';
+          var routeHeader = originObj && originObj.name ? (origLabel + ' → ' + destObj.name) : destObj.name;
+          var metaParts = [];
+          if (fareInr != null && fareInr > 0) metaParts.push('₹' + fareInr);
+          if (distKm != null) metaParts.push(formatDist(distKm));
+          if (durMins != null) metaParts.push(durMins + ' ' + t('minShort'));
+
+          resBox.innerHTML =
+            '<div class="font-bold text-zinc-900">' + escapeHtml(routeHeader) + '</div>' +
+            (metaParts.length ? '<div class="text-[11px] font-semibold text-zinc-700 mt-0.5">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '') +
+            '<p class="text-zinc-700 mt-1.5">' + escapeHtml(spokenText) + '</p>' +
+            '<div class="flex flex-wrap items-center gap-1.5 mt-2">' +
+            '<button id="aiShowOnMap" type="button" class="px-3 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">Show on Map</button>' +
+            '<button id="aiSpeakPlay" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">▶ Play</button>' +
+            '<button id="aiSpeakStop" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">⏹ Stop</button>' +
+            '</div>';
+          var showBtn = document.getElementById('aiShowOnMap');
+          if (showBtn) showBtn.onclick = function () { closeFeatureModal(); };
+          bindSpeakControls(spokenText, respLang);
+          speakText(spokenText, respLang);
+          return;
+        }
+
+        if (d.action === 'stop_navigation') {
+          clearNavigation();
+        } else if (d.action === 'change_response_language' && d.language) {
+          var nextLang = normalizeLangCode(d.language);
+          state.lang = nextLang;
+          saveStorage(STORAGE_KEYS.lang, nextLang);
+          applyI18n();
+        }
+
+        var extraHtml = '';
+        if (d.action === 'search_nearby_place' && d.data && Array.isArray(d.data.places) && d.data.places.length) {
+          extraHtml = '<ul class="mt-1.5 space-y-1 text-[11px] text-zinc-700">' +
+            d.data.places.slice(0, 5).map(function (p) {
+              return '<li>• ' + escapeHtml(p.name || 'Place') + '</li>';
+            }).join('') +
+            '</ul>';
+        }
+        resBox.innerHTML =
+          '<p class="text-zinc-800 font-medium">' + escapeHtml(spokenText || 'Done.') + '</p>' +
+          extraHtml +
+          speechBtns;
+        bindSpeakControls(spokenText, respLang);
+        speakText(spokenText, respLang);
       } catch (e) {
-        resBox.innerHTML = '<span class="text-red-700">' + escapeHtml(e.message) + '</span>';
+        var msg = (e && e.name === 'TypeError')
+          ? 'Voice assistant backend is unavailable (http://127.0.0.1:8001). Please ensure the voice service is running.'
+          : (e && e.message ? e.message : 'Request failed');
+        resBox.innerHTML = '<span class="text-red-700">' + escapeHtml(msg) + '</span>';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
+
+    if (micBtn) {
+      micBtn.onclick = function () {
+        startVoiceRecognition({
+          btn: micBtn,
+          inputEl: inp,
+          locale: getSpeechLocale(state.lang),
+          onInterim: function (text) {
+            inp.value = text;
+            resBox.classList.remove('hidden');
+          },
+          onFinal: function (text) {
+            inp.value = text;
+            runAsk();
+          },
+          onError: function (errText, errCode) {
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = '<span class="text-red-700">' + escapeHtml(errText) + '</span>';
+            showToast(errText);
+          }
+        });
+      };
+    }
+
     document.getElementById('aiAskSubmit').onclick = runAsk;
     inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runAsk(); });
     Array.prototype.forEach.call(document.querySelectorAll('.ai-sample'), function (b) {
@@ -2151,10 +2567,11 @@
       destClear: document.getElementById('destClear'),
       destSuggest: document.getElementById('destSuggest'),
       langEn: document.getElementById('langEn'),
-      langTe: document.getElementById('langTe')
+      langTe: document.getElementById('langTe'),
+      langSelect: document.getElementById('langSelect')
     };
 
-    state.lang = localStorage.getItem(STORAGE_KEYS.lang) || 'en';
+    state.lang = normalizeLangCode(loadStorage(STORAGE_KEYS.lang, 'en'));
     state.googleUser = loadStorage(STORAGE_KEYS.user, null);
     state.recentSearches = loadStorage(STORAGE_KEYS.recents, []);
     state.contributions = loadStorage(STORAGE_KEYS.contributions, []);
@@ -2187,26 +2604,6 @@
       });
     };
 
-    // Voice mic on main search pill
-    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    document.getElementById('mainVoiceBtn').onclick = function () {
-      if (!Rec) { showToast('Voice input not supported in this browser'); return; }
-      var rec = new Rec();
-      rec.lang = state.lang === 'te' ? 'te-IN' : 'en-IN';
-      var btn = document.getElementById('mainVoiceBtn');
-      rec.onstart = function () { btn.classList.add('mic-listening'); };
-      rec.onend = function () { btn.classList.remove('mic-listening'); };
-      rec.onresult = function (ev) {
-        var text = ev.results[0][0].transcript;
-        document.getElementById('mainSearchInput').value = text;
-        document.getElementById('mainSearchClear').hidden = false;
-        searchPlaces(text).then(function (hits) {
-          if (hits.length) { map.flyTo([hits[0].lat, hits[0].lon], 17); openBottomSheet(hits[0]); }
-        });
-      };
-      rec.start();
-    };
-
     // Category chips
     document.getElementById('chipAskAi').onclick = openAskVaaniMargModal;
     document.getElementById('drawerAskAi').onclick = function () { closeDrawer(); openAskVaaniMargModal(); };
@@ -2223,8 +2620,22 @@
     });
 
     // Language & Google Profile
-    els.langEn.onclick = function () { state.lang = 'en'; saveStorage(STORAGE_KEYS.lang, 'en'); applyI18n(); };
-    els.langTe.onclick = function () { state.lang = 'te'; saveStorage(STORAGE_KEYS.lang, 'te'); applyI18n(); };
+    function setActiveLanguage(lang) {
+      if (state.activeVoiceRec) {
+        try { state.activeVoiceRec.abort(); } catch (e) {}
+        state.activeVoiceRec = null;
+        state.voiceRecRunning = false;
+      }
+      state.lang = normalizeLangCode(lang);
+      saveStorage(STORAGE_KEYS.lang, state.lang);
+      applyI18n();
+    }
+    els.langEn.onclick = function () { setActiveLanguage('en'); };
+    els.langTe.onclick = function () { setActiveLanguage('te'); };
+    if (els.langSelect) {
+      els.langSelect.value = state.lang;
+      els.langSelect.onchange = function () { setActiveLanguage(els.langSelect.value); };
+    }
     document.getElementById('googleProfile').onclick = function () {
       var m = document.getElementById('googleMenu');
       m.hidden = !m.hidden;
@@ -2263,13 +2674,7 @@
     document.getElementById('replayAudio').onclick = function () {
       var btn = document.getElementById('replayAudio');
       var txt = state.lang === 'te' ? btn.getAttribute('data-te-text') : btn.getAttribute('data-en-text');
-      if (txt && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(txt);
-        u.lang = state.lang === 'te' ? 'te-IN' : 'en-IN';
-        u.rate = state.prefs.ttsRate || 0.9;
-        window.speechSynthesis.speak(u);
-      }
+      speakText(txt, state.lang);
     };
     Array.prototype.forEach.call(document.querySelectorAll('.preset-btn'), function (b) {
       b.onclick = function () {

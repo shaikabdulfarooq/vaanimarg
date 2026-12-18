@@ -203,7 +203,6 @@
       <button id="drawerOpenBtn" type="button" class="w-9 h-9 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 text-lg shrink-0" aria-label="Menu" title="Menu">☰</button>
       <input id="mainSearchInput" type="text" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search VaaniMarg..." class="flex-1 min-w-0 bg-transparent text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none" />
       <button id="mainSearchClear" type="button" hidden class="w-7 h-7 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-500 text-xs shrink-0" aria-label="Clear">✕</button>
-      <button id="mainVoiceBtn" type="button" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 text-base shrink-0" aria-label="Voice search" title="Voice search">🎤</button>
       <button id="mainSearchBtn" type="button" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 text-sm shrink-0" aria-label="Search" title="Search">🔍</button>
       <div class="w-px h-5 bg-zinc-200 mx-0.5 shrink-0"></div>
       <button id="directionsOpenBtn" type="button" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-sm" aria-label="Directions" title="Directions">
@@ -264,6 +263,31 @@
     <div class="h-10 bg-white rounded-full border border-zinc-200 shadow-md p-1 flex items-center gap-0.5">
       <button id="langEn" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-white transition" data-lang="en">EN</button>
       <button id="langTe" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition" data-lang="te">తెలుగు</button>
+      <select id="langSelect" class="text-xs border border-zinc-200 rounded-full px-2 py-1.5 bg-white focus:outline-none focus:border-zinc-900 transition" aria-label="Select language">
+        <option value="en">English</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="ur">اُردُو (Urdu)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="or">ଓଡ଼ିଆ (Odia)</option>
+        <option value="as">অসমীয়া (Assamese)</option>
+        <option value="brx">बड़ो (Bodo)</option>
+        <option value="doi">डोगरी (Dogri)</option>
+        <option value="kok">कोंकणी (Konkani)</option>
+        <option value="ks">कॉशुर (Kashmiri)</option>
+        <option value="mai">मैथिली (Maithili)</option>
+        <option value="mni">মৈতৈলোন্ (Manipuri)</option>
+        <option value="ne">नेपाली (Nepali)</option>
+        <option value="sa">संस्कृतम् (Sanskrit)</option>
+        <option value="sat">ᱥᱟᱱᱛᱟᱲᱤ (Santali)</option>
+        <option value="sd">سنڌي (Sindhi)</option>
+      </select>
     </div>
     <div id="googleArea" class="relative flex items-center">
       <div id="googleSignInBtn" class="bg-white rounded-full shadow-md overflow-hidden"></div>
