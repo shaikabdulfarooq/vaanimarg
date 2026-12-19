@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import math
 import os
 import sqlite3
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -233,27 +235,56 @@ def _feeder_for_place(place: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+_OSRM_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_OSRM_TTL_SECONDS = 600.0
+
+
+def _osrm_cache_get(key: str) -> dict[str, Any] | None:
+    entry = _OSRM_CACHE.get(key)
+    if not entry:
+        return None
+    exp, val = entry
+    if time.monotonic() > exp:
+        _OSRM_CACHE.pop(key, None)
+        return None
+    return val
+
+
+def _osrm_cache_set(key: str, val: dict[str, Any]) -> None:
+    if len(_OSRM_CACHE) > 256:
+        oldest = sorted(_OSRM_CACHE.items(), key=lambda kv: kv[1][0])[:64]
+        for k, _ in oldest:
+            _OSRM_CACHE.pop(k, None)
+    _OSRM_CACHE[key] = (time.monotonic() + _OSRM_TTL_SECONDS, val)
+
+
 def _osrm_route(points: list[tuple[float, float]]) -> dict[str, Any]:
     # points as (lat, lon). Returns combined geometry (no steps) in OSRM [lon, lat] order.
     if len(points) < 2:
         return {"geometry": {"type": "LineString", "coordinates": []}, "source": "none"}
     coords = ";".join(f"{lon},{lat}" for lat, lon in points)
+    cache_key = f"route:{coords}"
+    cached = _osrm_cache_get(cache_key)
+    if cached is not None:
+        return cached
     url = f"http://router.project-osrm.org/route/v1/driving/{coords}"
     params = {"overview": "full", "geometries": "geojson"}
     try:
-        with httpx.Client(timeout=6.0) as client:
+        with httpx.Client(timeout=2.5) as client:
             resp = client.get(url, params=params)
             resp.raise_for_status()
             data = resp.json()
         route = data["routes"][0]
-        return {
+        res = {
             "geometry": route["geometry"],
             "distance_km": round(route["distance"] / 1000.0, 2),
             "duration_mins": round(route["duration"] / 60.0, 1),
             "source": "osrm",
         }
+        _osrm_cache_set(cache_key, res)
+        return res
     except Exception:
-        return {
+        res = {
             "geometry": {
                 "type": "LineString",
                 "coordinates": [[lon, lat] for lat, lon in points],
@@ -262,6 +293,8 @@ def _osrm_route(points: list[tuple[float, float]]) -> dict[str, Any]:
             "duration_mins": 0.0,
             "source": "straight_line_fallback",
         }
+        _osrm_cache_set(cache_key, res)
+        return res
 
 
 def _osrm_leg_route(
@@ -272,11 +305,15 @@ def _osrm_leg_route(
     Returns dict with keys: geometry (GeoJSON LineString, [lon,lat] order),
     distance_km, duration_mins, steps (list of step dicts), source.
     """
+    cache_key = f"leg:{from_lat:.4f},{from_lon:.4f}->{to_lat:.4f},{to_lon:.4f}"
+    cached = _osrm_cache_get(cache_key)
+    if cached is not None:
+        return cached
     coords = f"{from_lon},{from_lat};{to_lon},{to_lat}"
     url = f"http://router.project-osrm.org/route/v1/driving/{coords}"
     params = {"overview": "full", "geometries": "geojson", "steps": "true"}
     try:
-        with httpx.Client(timeout=8.0) as client:
+        with httpx.Client(timeout=2.5) as client:
             resp = client.get(url, params=params)
             resp.raise_for_status()
             data = resp.json()
@@ -306,17 +343,19 @@ def _osrm_leg_route(
                         "road_name": name,
                     }
                 )
-        return {
+        res = {
             "geometry": geometry,
             "distance_km": round(route.get("distance", 0.0) / 1000.0, 2),
             "duration_mins": round(route.get("duration", 0.0) / 60.0, 1),
             "steps": steps,
             "source": "osrm",
         }
+        _osrm_cache_set(cache_key, res)
+        return res
     except Exception:
         # Straight-line * tortuosity fallback.
         dist_km = estimate_road_distance_km(from_lat, from_lon, to_lat, to_lon)
-        return {
+        res = {
             "geometry": {
                 "type": "LineString",
                 "coordinates": [
@@ -329,6 +368,8 @@ def _osrm_leg_route(
             "steps": [],
             "source": "haversine_tortuosity_fallback",
         }
+        _osrm_cache_set(cache_key, res)
+        return res
 
 
 def find_intermediate_stops(
@@ -545,11 +586,21 @@ def _route_from_curated(origin: dict[str, Any], destination: dict[str, Any]) -> 
     except Exception:
         return None
 
+    pairs = list(zip(path, path[1:]))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(pairs))) as pool:
+        leg_geos = list(pool.map(
+            lambda uv: _osrm_leg_route(
+                float(g.nodes[uv[0]]["lat"]), float(g.nodes[uv[0]]["lon"]),
+                float(g.nodes[uv[1]]["lat"]), float(g.nodes[uv[1]]["lon"]),
+            ),
+            pairs,
+        ))
+
     legs: list[dict[str, Any]] = []
     total_fare = 0
     total_mins = 0
     cutoff_warning = False
-    for u, v in zip(path, path[1:]):
+    for (u, v), leg_geo in zip(pairs, leg_geos):
         edge = g.edges[u, v]
         cutoff = edge.get("cutoff_time")
         after = _is_after_cutoff(cutoff)
@@ -557,11 +608,6 @@ def _route_from_curated(origin: dict[str, Any], destination: dict[str, Any]) -> 
             cutoff_warning = True
         from_node = g.nodes[u]
         to_node = g.nodes[v]
-        # Per-leg road-snapped geometry + turn-by-turn steps.
-        leg_geo = _osrm_leg_route(
-            float(from_node["lat"]), float(from_node["lon"]),
-            float(to_node["lat"]), float(to_node["lon"]),
-        )
         leg = {
             "mode": edge.get("mode", "bus"),
             "operator": edge.get("operator", ""),
@@ -1076,10 +1122,15 @@ def find_best_route(
       2. Private Auto-Rickshaw (Direct Road)
       3. Tourist Cab / Outstation Taxi (Fastest Highway)
     """
-    direct_geo = _osrm_leg_route(
-        float(origin["lat"]), float(origin["lon"]),
-        float(destination["lat"]), float(destination["lon"]),
-    )
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        fut_geo = pool.submit(
+            _osrm_leg_route,
+            float(origin["lat"]), float(origin["lon"]),
+            float(destination["lat"]), float(destination["lon"]),
+        )
+        fut_plan = pool.submit(plan_route, origin, destination)
+        direct_geo = fut_geo.result()
+        transit_plan = fut_plan.result()
     direct_coords = (direct_geo.get("geometry") or {}).get("coordinates") or []
     direct_intermediate = find_intermediate_stops(direct_coords, origin, destination)
     direct_dist_km = estimate_road_distance_km(
@@ -1087,8 +1138,6 @@ def find_best_route(
         float(destination["lat"]), float(destination["lon"]),
         osrm_distance_km=direct_geo.get("distance_km"),
     )
-
-    transit_plan = plan_route(origin, destination)
     transit_option = {
         "id": "public_transit",
         "label": "Bus + Auto",

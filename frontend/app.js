@@ -19,7 +19,6 @@
     if (h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0') return 'http://localhost:8000/api';
     return 'https://16.178.142.31.sslip.io/api';
   })();
-  var VOICE_API_URL = 'http://127.0.0.1:8001/api/voice/text';
 
   var OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   var LOCAL_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -132,9 +131,44 @@
       findRoute: 'Get Directions',
       clear: 'Clear',
       corridorPresets: 'Quick corridors',
-      replayAudio: 'Listen in Telugu / English',
+      replayAudio: 'Listen in Telugu / Hindi / English',
+      stopAudio: '⏹ Stop',
       saveRoute: '⭐ Save Route',
       shareWhatsapp: 'Share on WhatsApp',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500m',
+      downloadOfflinePack: 'Download Offline Pack',
+      adminAuditLog: 'Admin Audit Log',
+      replayTour: 'Replay Tour',
+      alightAlert500m: 'You are within 500m of your destination stop. Prepare to get down.',
+      fareBreakdownTitle: 'Fare Breakdown',
+      estimatedBadge: 'Estimated',
+      gwNearestHospital: 'Nearest Hospital in Current View',
+      start108: 'Start 108 Corridor',
+      resetLabel: 'Reset',
+      tabOverview: 'Overview',
+      tabNearby: 'Nearby',
+      tabTransit: 'Transit',
+      subAttractions: 'Attractions',
+      subFood: 'Food',
+      exitStreetView: '✕ Exit Street View',
+      svMoveBack: '⬇ Move Back',
+      svMoveForward: '⬆ Move Forward',
+      tourTitle: '🎓 VaaniMarg Tour',
+      tourStepOf: 'Step {{n}} of {{total}}',
+      tourBack: 'Back',
+      tourNext: 'Next',
+      tourDone: 'Done',
+      tour1Title: '1. Voice Search (11 Languages)',
+      tour1Body: 'Tap the microphone and speak in Telugu, Hindi, or English—even local village names.',
+      tour2Title: '2. Multi-Modal Routes & GTFS',
+      tour2Body: 'View Bus, Shared Auto, Walk, Bike, and Car segments with exact fares and APSRTC times.',
+      tour3Title: '3. Offline Pack & 500m Alert',
+      tour3Body: 'Download maps & timetables for offline travel and get a 500m voice alert before your stop.',
+      tour4Title: '4. Instant Language & SMS Share',
+      tour4Body: 'Switch between 11 Indian languages anytime and share live trip coordinates via WhatsApp or SMS.',
+      busShort: 'Bus',
+      autoShort: 'Auto',
       stepsTitle: 'Turn-by-turn steps',
       mapDetails: 'Map details',
       traffic: 'Traffic',
@@ -256,9 +290,44 @@
       findRoute: 'మార్గం వెతకండి',
       clear: 'క్లియర్',
       corridorPresets: 'త్వరిత మార్గాలు',
-      replayAudio: 'తెలుగు / ఇంగ్లీష్‌లో వినండి',
+      replayAudio: 'తెలుగు / హిందీ / ఇంగ్లీష్‌లో వినండి',
+      stopAudio: '⏹ ఆపండి',
       saveRoute: '⭐ మార్గం సేవ్ చేయండి',
       shareWhatsapp: 'WhatsApp లో షేర్',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500m',
+      downloadOfflinePack: 'ఆఫ్‌లైన్ ప్యాక్ డౌన్‌లోడ్',
+      adminAuditLog: 'అడ్మిన్ ఆడిట్ లాగ్',
+      replayTour: 'టూర్ మళ్లీ చూడండి',
+      alightAlert500m: 'మీరు గమ్యస్థానానికి 500 మీటర్ల దూరంలో ఉన్నారు. దిగడానికి సిద్ధంగా ఉండండి.',
+      fareBreakdownTitle: 'ఛార్జీల వివరాలు',
+      estimatedBadge: 'అంచనా',
+      gwNearestHospital: 'ప్రస్తుత వీక్షణలో సమీప ఆసుపత్రి',
+      start108: '108 కారిడార్ ప్రారంభించండి',
+      resetLabel: 'రీసెట్',
+      tabOverview: 'అవలోకనం',
+      tabNearby: 'సమీపంలో',
+      tabTransit: 'రవాణా',
+      subAttractions: 'ఆకర్షణలు',
+      subFood: 'ఆహారం',
+      exitStreetView: '✕ స్ట్రీట్ వ్యూ మూయండి',
+      svMoveBack: '⬇ వెనక్కి',
+      svMoveForward: '⬆ ముందుకు',
+      tourTitle: '🎓 VaaniMarg టూర్',
+      tourStepOf: 'దశ {{n}} / {{total}}',
+      tourBack: 'వెనక్కి',
+      tourNext: 'తరువాత',
+      tourDone: 'పూర్తయింది',
+      tour1Title: '1. వాయిస్ సెర్చ్ (11 భాషలు)',
+      tour1Body: 'మైక్ నొక్కి తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో మీ గ్రామం లేదా స్టాప్ పేరు చెప్పండి.',
+      tour2Title: '2. బస్సు + షేర్డ్ ఆటో మార్గాలు',
+      tour2Body: 'బస్సు, షేర్డ్ ఆటో, నడక మార్గాలతో ఖచ్చితమైన ఛార్జీలు & APSRTC సమయాలు చూడండి.',
+      tour3Title: '3. ఆఫ్‌లైన్ ప్యాక్ & 500మీ అలర్ట్',
+      tour3Body: 'ఆఫ్‌లైన్ మ్యాప్‌లు డౌన్‌లోడ్ చేసుకోండి మరియు స్టాప్ రాకముందే 500మీ వాయిస్ అలర్ట్ పొందండి.',
+      tour4Title: '4. భాష మార్పు & SMS షేర్',
+      tour4Body: 'ఎప్పుడైనా భాష మార్చుకోండి మరియు WhatsApp లేదా SMS ద్వారా ప్రయాణ వివరాలు పంపండి.',
+      busShort: 'బస్సు',
+      autoShort: 'ఆటో',
       stepsTitle: 'దశల వారీ మార్గదర్శకం',
       mapDetails: 'మ్యాప్ వివరాలు',
       traffic: 'ట్రాఫిక్',
@@ -319,6 +388,165 @@
       streetviewBar: 'స్ట్రీట్ వ్యూ — రోడ్డుపై నొక్కి ఫోటోలు చూడండి',
       alertsBar: 'హెచ్చరికలు — రాత్రి 19:30 కటాఫ్ & లైవ్ వాతావరణం',
       aqiBar: 'గాలి నాణ్యత — లైవ్ Open-Meteo PM2.5 & AQI'
+    },
+    hi: {
+      searchPlaceholder: 'बस स्टैंड, ऑटो स्टैंड, स्थान खोजें...',
+      askVaaniMarg: 'VaaniMarg से पूछें',
+      modeTransit: 'ट्रांज़िट',
+      catAll: 'सभी स्थान',
+      catAuto: 'ऑटो स्टैंड',
+      catBusStands: 'बस स्टैंड',
+      catTrafficSignals: 'ट्रैफ़िक सिग्नल',
+      catColleges: 'कॉलेज',
+      catHotels: 'होटल',
+      catParks: 'पार्क',
+      catRestaurants: 'रेस्तरां',
+      catHospitals: 'अस्पताल',
+      catTemples: 'मंदिर',
+      catAtms: 'एटीएम',
+      catSchoolsColleges: 'स्कूल और कॉलेज',
+      catPetrol: 'पेट्रोल पंप',
+      catParking: 'पार्किंग',
+      catPublicServices: 'सार्वजनिक सेवाएं',
+      saved: 'सहेजे गए',
+      recents: 'हाल ही के',
+      yourContributions: 'आपके योगदान',
+      locationSharing: 'लोकेशन शेयरिंग',
+      yourTimeline: 'आपकी टाइमलाइन',
+      yourData: 'आपका डेटा',
+      personalization: 'पर्सनलाइज़ेशन',
+      shareEmbed: 'मैप शेयर / एम्बेड',
+      printMap: 'प्रिंट / PDF',
+      addMissingPlace: 'स्थान / ऑटो स्टैंड जोड़ें',
+      addBusiness: 'व्यापार / ऑटो स्टैंड जोड़ें',
+      editMap: 'मैप संपादित करें',
+      tipsTricks: 'सुझाव',
+      getHelp: 'सहायता',
+      consumerInfo: 'उपभोक्ता जानकारी',
+      languageLabel: 'भाषा',
+      searchSettings: 'खोज सेटिंग्स',
+      mapsHistory: 'मैप इतिहास',
+      signOut: 'साइन आउट',
+      busAuto: 'बस + ऑटो',
+      privateAuto: 'प्राइवेट ऑटो',
+      cabRoad: 'कैब / सड़क',
+      cabMode: 'कैब',
+      carMode: 'कार',
+      bikeMode: 'बाइक',
+      walkMode: 'पैदल',
+      driving: 'ड्राइविंग',
+      walking: 'पैदल',
+      originPlaceholder: 'प्रारंभिक स्थान चुनें…',
+      destPlaceholder: 'गंतव्य चुनें…',
+      findRoute: 'दिशा-निर्देश प्राप्त करें',
+      clear: 'साफ़ करें',
+      corridorPresets: 'त्वरित मार्ग',
+      replayAudio: 'आवाज़ में सुनें',
+      stopAudio: '⏹ रोकें',
+      saveRoute: '⭐ मार्ग सहेजें',
+      shareWhatsapp: 'WhatsApp पर शेयर करें',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500m',
+      downloadOfflinePack: 'ऑफ़लाइन पैक डाउनलोड करें',
+      adminAuditLog: 'एडमिन ऑडिट लॉग',
+      replayTour: 'टूर फिर से देखें',
+      alightAlert500m: 'आप अपने गंतव्य स्टॉप से 500 मीटर के भीतर हैं। उतरने के लिए तैयार रहें।',
+      fareBreakdownTitle: 'किराया विवरण',
+      estimatedBadge: 'अनुमानित',
+      gwNearestHospital: 'वर्तमान दृश्य में निकटतम अस्पताल',
+      start108: '108 कॉरिडोर शुरू करें',
+      resetLabel: 'रीसेट',
+      tabOverview: 'विवरण',
+      tabNearby: 'आस-पास',
+      tabTransit: 'ट्रांज़िट',
+      subAttractions: 'दर्शनीय स्थल',
+      subFood: 'भोजन',
+      exitStreetView: '✕ स्ट्रीट व्यू बंद करें',
+      svMoveBack: '⬇ पीछे जाएं',
+      svMoveForward: '⬆ आगे बढ़ें',
+      tourTitle: '🎓 VaaniMarg टूर',
+      tourStepOf: 'चरण {{n}} / {{total}}',
+      tourBack: 'पीछे',
+      tourNext: 'अगला',
+      tourDone: 'पूर्ण',
+      tour1Title: '1. वॉइस सर्च (11 भाषाएं)',
+      tour1Body: 'माइक दबाएं और तेलुगु, हिंदी या अंग्रेज़ी में अपने गांव या स्टॉप का नाम बोलें।',
+      tour2Title: '2. मल्टी-मॉडल मार्ग और GTFS',
+      tour2Body: 'बस, शेयर ऑटो और पैदल मार्ग सटीक किराए और APSRTC समय के साथ देखें।',
+      tour3Title: '3. ऑफ़लाइन पैक और 500मी अलर्ट',
+      tour3Body: 'ऑफ़लाइन यात्रा के लिए मैप और समय-सारणी डाउनलोड करें और स्टॉप से 500मी पहले वॉइस अलर्ट पाएं।',
+      tour4Title: '4. भाषा बदलें और SMS शेयर',
+      tour4Body: 'कभी भी 11 भारतीय भाषाओं में स्विच करें और WhatsApp या SMS से यात्रा विवरण भेजें।',
+      busShort: 'बस',
+      autoShort: 'ऑटो',
+      stepsTitle: 'चरण-दर-चरण निर्देश',
+      mapDetails: 'मैप विवरण',
+      traffic: 'ट्रैफ़िक',
+      biking: 'बाइकिंग',
+      terrain: 'टेरेन',
+      streetView: 'स्ट्रीट व्यू',
+      alerts: 'अलर्ट',
+      airQuality: 'वायु गुणवत्ता',
+      greenwaveConsole: 'आपातकालीन ग्रीन वेव',
+      mapTools: 'मैप टूल्स',
+      travelTime: 'यात्रा समय',
+      measure: 'दूरी मापें',
+      mapType: 'मैप प्रकार',
+      defaultMap: 'डिफ़ॉल्ट',
+      satellite: 'सैटेलाइट',
+      globeView: 'ग्लोब व्यू',
+      labels: 'लेबल',
+      layers: 'लेयर्स',
+      ctxSetStart: 'प्रारंभ के रूप में सेट करें',
+      ctxSetDest: 'गंतव्य के रूप में सेट करें',
+      measureFromHere: 'दूरी मापें',
+      ctxAddStand: 'यहाँ ऑटो स्टैंड जोड़ें',
+      sheetCategory: 'श्रेणी',
+      sheetCoords: 'निर्देशांक',
+      sheetDistrict: 'ज़िला',
+      sheetSource: 'डेटा स्रोत',
+      sheetDirections: 'यहाँ के लिए मार्ग',
+      sheetClose: 'बंद करें',
+      guestMode: 'गेस्ट मोड',
+      signedInAs: 'साइन इन:',
+      useGps: 'मेरा स्थान',
+      chooseOnMap: 'मैप पर चुनें',
+      yourCurrentLocation: 'सटीक GPS',
+      tapAnywhereOnMap: 'मैप पर कहीं भी टैप करें',
+      recent: 'हाल ही का',
+      searching: 'खोज रहा है…',
+      routeLoading: 'सबसे अच्छा मार्ग खोज रहे हैं…',
+      routeError: 'मार्ग नहीं मिला। कृपया पुनः प्रयास करें।',
+      pickDestination: 'पहले गंतव्य चुनें',
+      showingRoadRoute: 'सीधा सड़क मार्ग दिखाया जा रहा है',
+      eveningCutoff: 'शाम की अंतिम सेवा 19:30',
+      minShort: 'मिनट',
+      stepsLabel: 'चरण',
+      availableOptions: 'यात्रा विकल्प',
+      modeDirections: 'दिशा-निर्देश',
+      signInToSave: 'मार्ग सहेजने के लिए कृपया Google से साइन इन करें।',
+      toastRouteSaved: 'मार्ग सहेजा गया',
+      toastSignedIn: '{{email}} के रूप में साइन इन किया गया',
+      toastSignedOut: 'साइन आउट किया गया',
+      gpsUnavailable: 'इस ब्राउज़र में GPS उपलब्ध नहीं है',
+      gpsDenied: 'लोकेशन अनुमति अस्वीकृत — मैप केंद्र का उपयोग किया जा रहा है',
+      signalSimulated: 'सिम्युलेटेड कॉरिडोर सिग्नल',
+      signalStatic: 'स्थिर OSM स्थान',
+      topMatch: 'शीर्ष मिलान',
+      nearbyHub: 'पास का हब',
+      recentSearchesHeader: 'हाल की खोजें',
+      nearbyHubsHeader: 'पास के हब और स्थान',
+      freeWalk: '₹0 • मुफ़्त',
+      estFuelCar: 'अनुमानित ईंधन · ~₹8/km',
+      estFuelBike: 'अनुमानित ईंधन · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h गति',
+      transitBar: 'ट्रांज़िट — विवरण के लिए स्टेशनों पर क्लिक करें',
+      trafficBar: 'ट्रैफ़िक और 108 ग्रीन-वेव — सिग्नल पर क्लिक करें',
+      bikingBar: 'बाइकिंग — दोपहिया और साइकिल लेन',
+      terrainBar: 'टेरेन — स्थलाकृतिक ऊंचाई मैप',
+      streetviewBar: 'स्ट्रीट व्यू — फ़ोटो के लिए सड़क पर क्लिक करें',
+      alertsBar: 'अलर्ट — 19:30 कटऑफ़ और मौसम',
+      aqiBar: 'वायु गुणवत्ता — लाइव Open-Meteo PM2.5 & AQI'
     }
   };
 
@@ -356,240 +584,12 @@
     measureLayer: null,
     travelTimeLayer: null,
     streetViewLayer: null,
-<<<<<<< Updated upstream
-    greenWave: { running: false, coords: [], marker: null, line: null, signals: [], startedAt: 0, lastTick: 0, progress: 0 },
-    signalMarkers: {},
-    voiceSessionId: 'vaani-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-    activeVoiceRec: null,
-    voiceRecRunning: false
-=======
     greenWave: { running: false, coords: [], marker: null, line: null, signals: [], startedAt: 0, lastTick: 0, progress: 0, signalStates: {} },
     signalMarkers: {},
     buildingCache: new Map(),
     trafficSignalCache: new Map(),
     trafficSignalEntries: {}
->>>>>>> Stashed changes
   };
-
-  // Canonical mapping of language variants to registry codes.
-  // Supports all 22 Eighth Schedule languages + English.
-  var LANG_ALIASES = {
-    en: 'en', english: 'en',
-    te: 'te', 'te-in': 'te', telugu: 'te', '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41': 'te',
-    hi: 'hi', 'hi-in': 'hi', hindi: 'hi', '\u0939\u093f\u0928\u094d\u0926\u0940': 'hi',
-    bn: 'bn', 'bn-in': 'bn', bengali: 'bn', '\u09ac\u09be\u0982\u09b2\u09be': 'bn',
-    gu: 'gu', 'gu-in': 'gu', gujarati: 'gu', '\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0': 'gu',
-    kn: 'kn', 'kn-in': 'kn', kannada: 'kn', '\u0c95\u0ca8\u0ccd\u0ca8\u0ca1': 'kn',
-    ml: 'ml', 'ml-in': 'ml', malayalam: 'ml', '\u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02': 'ml',
-    mr: 'mr', 'mr-in': 'mr', marathi: 'mr', '\u092e\u0930\u093e\u0920\u0940': 'mr',
-    ta: 'ta', 'ta-in': 'ta', tamil: 'ta', '\u0ba4\u0bae\u0bbf\u0bb4\u0bcd': 'ta',
-    ur: 'ur', 'ur-in': 'ur', urdu: 'ur', '\u0627\u0631\u062f\u0648': 'ur',
-    pa: 'pa', 'pa-in': 'pa', punjabi: 'pa', '\u0a2a\u0a70\u0a1c\u0a3e\u0a2c\u0a40': 'pa',
-    or: 'or', 'or-in': 'or', odia: 'or', '\u0b13\u0b21\u0b3c\u0b3f\u0b06': 'or',
-    as: 'as', 'as-in': 'as', assamese: 'as', '\u0985\u09b8\u09ae\u09c0\u09af\u09bc\u09be': 'as',
-    brx: 'brx', 'brx-in': 'brx', bodo: 'brx',
-    doi: 'doi', 'doi-in': 'doi', dogri: 'doi',
-    kok: 'kok', 'kok-in': 'kok', konkani: 'kok',
-    ks: 'ks', 'ks-in': 'ks', kashmiri: 'ks',
-    mai: 'mai', 'mai-in': 'mai', maithili: 'mai',
-    mni: 'mni', 'mni-in': 'mni', manipuri: 'mni',
-    ne: 'ne', 'ne-in': 'ne', nepali: 'ne',
-    sa: 'sa', 'sa-in': 'sa', sanskrit: 'sa',
-    sat: 'sat', 'sat-in': 'sat', santali: 'sat',
-    sd: 'sd', 'sd-in': 'sd', sindhi: 'sd',
-  };
-
-  function normalizeLangCode(lang) {
-    var raw = String(lang == null ? '' : lang).replace(/^["']+|["']+$/g, '').trim().toLowerCase();
-    return LANG_ALIASES[raw] || 'en';
-  }
-
-  // BCP-47 locale tags for browser Web Speech API (SpeechRecognition & SpeechSynthesis).
-  // Browser support varies; unsupported locales fall back gracefully.
-  var SPEECH_LOCALE_MAP = {
-    en: 'en-IN',
-    te: 'te-IN',
-    hi: 'hi-IN',
-    bn: 'bn-IN',
-    gu: 'gu-IN',
-    kn: 'kn-IN',
-    ml: 'ml-IN',
-    mr: 'mr-IN',
-    ta: 'ta-IN',
-    ur: 'ur-IN',
-    pa: 'pa-IN',
-    or: 'or-IN',
-    as: 'as-IN',
-    brx: 'brx-IN',
-    doi: 'doi-IN',
-    kok: 'kok-IN',
-    ks: 'ks-IN',
-    mai: 'mai-IN',
-    mni: 'mni-IN',
-    ne: 'ne-IN',
-    sa: 'sa-IN',
-    sat: 'sat-IN',
-    sd: 'sd-IN',
-  };
-
-  function getSpeechLocale(lang) {
-    var code = normalizeLangCode(lang != null ? lang : state.lang);
-    return SPEECH_LOCALE_MAP[code] || 'en-IN';
-  }
-
-  function formatSpeechError(errCode, locale) {
-    if (errCode === 'language-not-supported') {
-      return 'Speech recognition for ' + locale + ' is not supported in this browser.';
-    }
-    if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-      return 'Microphone permission was denied. Please allow microphone access.';
-    }
-    if (errCode === 'no-speech') {
-      return 'No speech detected for ' + locale + '. Please try again.';
-    }
-    if (errCode === 'audio-capture') {
-      return 'No microphone was found. Please check your audio device.';
-    }
-    if (errCode === 'network') {
-      return 'Speech recognition network error. Please try again.';
-    }
-    return 'Speech recognition failed (' + (errCode || 'unknown') + ') for ' + locale + '.';
-  }
-
-  // -----------------------------------------------------------------------
-  // Shared, robust Web Speech recognition manager.
-  //
-  // Used by both voice interfaces (main search pill and Ask VaaniMarg modal).
-  // Guarantees:
-  //  - at most one active SpeechRecognition instance (state.activeVoiceRec);
-  //  - an explicit running state (state.voiceRecRunning);
-  //  - interim transcripts are shown as temporary text and never submitted;
-  //  - only completed final transcripts are submitted, once per session;
-  //  - onend never auto-restarts recognition (no infinite restart loops);
-  //  - permission/language/audio-capture errors are not retried;
-  //  - clicking the mic while listening stops the current session.
-  // -----------------------------------------------------------------------
-  function startVoiceRecognition(opts) {
-    var btn = opts.btn;
-    var inputEl = opts.inputEl;
-    var onInterim = opts.onInterim;
-    var onFinal = opts.onFinal;
-    var onError = opts.onError;
-    var locale = opts.locale;
-
-    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Rec) {
-      var msg = 'Voice input is not supported in this browser.';
-      if (onError) onError(msg);
-      else showToast(msg);
-      return null;
-    }
-
-    // Toggle-to-stop: if a recognition is already running, stop it and return
-    // so the user can start a fresh session on the next click.
-    if (state.activeVoiceRec) {
-      try { state.activeVoiceRec.stop(); } catch (e) {}
-      if (state.activeVoiceRec) {
-        state.activeVoiceRec = null;
-        state.voiceRecRunning = false;
-      }
-      if (btn) btn.classList.remove('mic-listening');
-      return null;
-    }
-
-    var rec = null;
-    try {
-      rec = new Rec();
-      rec.continuous = false;
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      rec.lang = locale;
-
-      var finalSubmitted = false;
-      state.activeVoiceRec = rec;
-      state.voiceRecRunning = true;
-
-      function cleanup() {
-        if (btn) btn.classList.remove('mic-listening');
-        if (state.activeVoiceRec === rec) {
-          state.activeVoiceRec = null;
-          state.voiceRecRunning = false;
-        }
-      }
-
-      rec.onstart = function () {
-        if (btn) btn.classList.add('mic-listening');
-      };
-
-      rec.onend = function () {
-        cleanup();
-        // Never automatically restart recognition here.
-      };
-
-      rec.onerror = function (ev) {
-        cleanup();
-        var errCode = ev && ev.error ? ev.error : 'unknown';
-        if (errCode === 'aborted') return;
-        var errText = formatSpeechError(errCode, locale);
-        if (onError) onError(errText, errCode);
-        else showToast(errText);
-        // No automatic retry after permission-denied, service-not-allowed,
-        // language-not-supported or audio-capture errors.
-      };
-
-      rec.onresult = function (ev) {
-        if (!ev || !ev.results) return;
-
-        var interimText = '';
-        var finalText = '';
-        for (var i = ev.resultIndex; i < ev.results.length; i++) {
-          var result = ev.results[i];
-          if (!result) continue;
-          var alt = result[0];
-          var t = alt ? alt.transcript : '';
-          if (result.isFinal) finalText += t;
-          else interimText += t;
-        }
-
-        // Display interim speech as temporary text; never submit it.
-        if (interimText) {
-          if (inputEl) inputEl.value = interimText;
-          if (onInterim) onInterim(interimText);
-        }
-
-        // Submit only completed final transcripts, once per session.
-        if (finalText && !finalSubmitted) {
-          finalSubmitted = true;
-          if (inputEl) inputEl.value = finalText;
-          if (onFinal) onFinal(finalText);
-        }
-      };
-
-      rec.start();
-      return rec;
-    } catch (err) {
-      if (btn) btn.classList.remove('mic-listening');
-      state.activeVoiceRec = null;
-      state.voiceRecRunning = false;
-      var startErr = 'Could not start speech recognition for ' + locale + '.';
-      if (onError) onError(startErr, 'start-failed');
-      else showToast(startErr);
-      return null;
-    }
-  }
-
-  function stopSpeech() {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  }
-
-  function speakText(text, lang) {
-    if (!text || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = getSpeechLocale(lang != null ? lang : state.lang);
-    u.rate = (state.prefs && state.prefs.ttsRate) || 0.9;
-    window.speechSynthesis.speak(u);
-  }
 
   function t(key) {
     return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
@@ -648,8 +648,21 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
 
+  var LANG_LOCALES = {
+    en: 'en-IN', te: 'te-IN', hi: 'hi-IN', ta: 'ta-IN', kn: 'kn-IN',
+    ml: 'ml-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN', pa: 'pa-IN', ur: 'ur-IN'
+  };
+  var LANG_NATIVE = {
+    en: 'EN', te: 'తెలుగు', hi: 'हिन्दी', ta: 'தமிழ்', kn: 'ಕನ್ನಡ',
+    ml: 'മലയാളം', mr: 'मराठी', bn: 'বাংলা', gu: 'ગુજરાતી', pa: 'ਪੰਜਾਬੀ', ur: 'اُردُو'
+  };
+  function getSpeechLocale(code) {
+    var c = (code || state.lang || 'en').split('-')[0].toLowerCase();
+    return LANG_LOCALES[c] || 'en-IN';
+  }
+
   function applyI18n() {
-    document.documentElement.lang = state.lang === 'te' ? 'te-IN' : 'en';
+    document.documentElement.lang = getSpeechLocale(state.lang);
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
       var k = el.getAttribute('data-i18n');
       if (k) el.textContent = t(k);
@@ -658,21 +671,11 @@
       var k = el.getAttribute('data-i18n-placeholder');
       if (k) el.placeholder = t(k);
     });
-    if (els.langEn) {
-      els.langEn.className = state.lang === 'en'
-        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-white transition'
-        : 'px-2.5 py-1 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition';
-    }
-    if (els.langTe) {
-      els.langTe.className = state.lang === 'te'
-        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-white transition'
-        : 'px-2.5 py-1 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition';
-    }
-    if (els.langSelect) {
-      els.langSelect.value = state.lang;
+    if (els.languageSelect && els.languageSelect.value !== state.lang) {
+      els.languageSelect.value = LANG_LOCALES[state.lang] ? state.lang : 'en';
     }
     var badge = document.getElementById('drawerLangBadge');
-    if (badge) badge.textContent = state.lang === 'te' ? 'తెలుగు' : 'EN';
+    if (badge) badge.textContent = LANG_NATIVE[state.lang] || state.lang.toUpperCase();
     updateAccountStatus();
     updateActiveLayerBar();
   }
@@ -964,13 +967,6 @@
     if (type === 'satellite') {
       state.tileLayers.sat.addTo(map);
     } else {
-<<<<<<< Updated upstream
-      if (navigator.onLine === false) {
-        state.tileLayers.offline.addTo(map);
-      } else {
-        state.tileLayers.osm.addTo(map);
-      }
-=======
       state.tileLayers.offline.addTo(map);
       if (navigator.onLine !== false) state.tileLayers.voyager.addTo(map);
     }
@@ -978,7 +974,6 @@
     if (mapEl) mapEl.classList.toggle('vm-map-muted', type === 'default');
     if (type === 'default') {
       fetchDefaultBuildings();
->>>>>>> Stashed changes
     }
     if (state.labelsEnabled) {
       if (!map.hasLayer(state.tileLayers.labels)) state.tileLayers.labels.addTo(map);
@@ -1438,13 +1433,17 @@
       state.layerGroups.bus.addLayer(m);
     });
 
-    if (z >= 14) {
-      (data.auto_stands || []).forEach(function (f) {
-        var m = L.marker([f.lat, f.lon], { icon: labeledPoiIcon(f, 'auto_stand') });
-        m.on('click', function () { openFloatingCard(f, m); });
-        state.layerGroups.auto.addLayer(m);
-      });
-    }
+    var autoStands = data.auto_stands || [];
+    var autoCap = z < 11 ? 8 : (z <= 13 ? 16 : autoStands.length);
+    var autoShown = 0;
+    autoStands.forEach(function (f) {
+      if (autoShown >= autoCap) return;
+      if (z < 14 && !hasSpace(f)) return;
+      autoShown++;
+      var m = L.marker([f.lat, f.lon], { icon: labeledPoiIcon(f, 'auto_stand') });
+      m.on('click', function () { openFloatingCard(f, m); });
+      state.layerGroups.auto.addLayer(m);
+    });
 
     // Traffic signal pins are owned exclusively by trafficSignalsLayer (/api/signals)
     var landmarks = data.landmarks || [];
@@ -1642,7 +1641,28 @@
       raw.sort(function (a, b) { return b._score - a._score; });
       if (raw.length) raw[0].badge = t('topMatch');
       return raw;
-    } catch (e) { return []; }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return [];
+      // Offline fallback: search cached stops in state.stops or IndexedDB bundle
+      var ql2 = q.toLowerCase();
+      var localStops = (state.stops || []).slice();
+      if (!localStops.length && window.VaaniOffline) {
+        try {
+          var b = await window.VaaniOffline.loadBundle();
+          if (b && Array.isArray(b.stops)) localStops = b.stops;
+        } catch (e2) {}
+      }
+      return localStops.filter(function (s) {
+        var hay = [s.name || '', (s.aliases || []).join(' '), s.district || ''].join(' ').toLowerCase();
+        return hay.indexOf(ql2) >= 0;
+      }).slice(0, 10).map(function (s) {
+        return {
+          name: s.name, lat: s.lat, lon: s.lon, category: s.type || 'bus_stop',
+          district: s.district || '', state: s.state || 'Andhra Pradesh',
+          source: 'offline_cache', place_id: s.stop_id || s.name
+        };
+      });
+    }
   }
 
   function saveRecentSearch(place) {
@@ -1788,10 +1808,12 @@
     maybeAutoRoute();
   }
 
+  var _autoRouteTimer = null;
   function maybeAutoRoute() {
     if (state.origin && state.destination && state.origin.lat != null && state.destination.lat != null) {
       openDirectionsPanel();
-      setTimeout(planRoute, 200);
+      clearTimeout(_autoRouteTimer);
+      _autoRouteTimer = setTimeout(planRoute, 200);
     }
   }
 
@@ -1928,35 +1950,40 @@
     };
   }
 
-  async function planRoute() {
-    if (!state.destination && els.destInput && els.destInput.value.trim().length >= 2) {
-      var dh = await searchPlaces(els.destInput.value.trim());
-      if (dh.length) { state.destination = dh[0]; els.destInput.value = dh[0].name; }
-    }
-    if (!state.origin && els.originInput && els.originInput.value.trim().length >= 2) {
-      var oh = await searchPlaces(els.originInput.value.trim());
-      if (oh.length) { state.origin = oh[0]; els.originInput.value = oh[0].name; }
-    }
-    if (!state.destination) { showToast(t('pickDestination')); return; }
-    if (!state.origin && map) {
-      var c = map.getCenter();
-      state.origin = { name: 'Map Center', lat: c.lat, lon: c.lng };
-      if (els.originInput) els.originInput.value = state.origin.name;
+  async function planRoute(precomputedData) {
+    clearTimeout(_autoRouteTimer);
+    if (!precomputedData) {
+      if (!state.destination && els.destInput && els.destInput.value.trim().length >= 2) {
+        var dh = await searchPlaces(els.destInput.value.trim());
+        if (dh.length) { state.destination = dh[0]; els.destInput.value = dh[0].name; }
+      }
+      if (!state.origin && els.originInput && els.originInput.value.trim().length >= 2) {
+        var oh = await searchPlaces(els.originInput.value.trim());
+        if (oh.length) { state.origin = oh[0]; els.originInput.value = oh[0].name; }
+      }
+      if (!state.destination) { showToast(t('pickDestination')); return; }
+      if (!state.origin && map) {
+        var c = map.getCenter();
+        state.origin = { name: 'Map Center', lat: c.lat, lon: c.lng };
+        if (els.originInput) els.originInput.value = state.origin.name;
+      }
     }
 
     openDirectionsPanel();
     var sumEl = document.getElementById('nav-summary');
     if (sumEl) { sumEl.hidden = false; sumEl.innerHTML = '<span class="text-zinc-500">' + escapeHtml(t('routeLoading')) + '</span>'; }
 
-    var data = null, usedFallback = false;
-    if (state.travelMode === 'transit' || state.travelMode === 'private_auto') {
+    var data = precomputedData || null, usedFallback = false;
+    if (data) {
+      usedFallback = false;
+    } else if (state.travelMode === 'transit' || state.travelMode === 'private_auto') {
       try {
         var r1 = await fetch(API_BASE + '/navigate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             utterance: state.origin.name + ' to ' + state.destination.name,
-            language: state.lang === 'te' ? 'te-IN' : 'en-IN',
+            language: getSpeechLocale(state.lang),
             origin_lat: state.origin.lat, origin_lon: state.origin.lon,
             dest_lat: state.destination.lat, dest_lon: state.destination.lon,
             route_mode: state.travelMode
@@ -2031,14 +2058,37 @@
     }
 
     if (!data) {
-      if (sumEl) sumEl.innerHTML = '<span class="text-red-700">' + escapeHtml(t('routeError')) + '</span>';
-      return;
+      // Offline routing fallback using cached bundle / Haversine so offline travel stays < 5s
+      var distOffline = Math.max(0.4, Math.round(haversineKm([state.origin.lat, state.origin.lon], [state.destination.lat, state.destination.lon]) * 125) / 100);
+      var isWalkOnly = state.travelMode === 'walking' || distOffline < 0.8;
+      var offDur = isWalkOnly ? Math.max(2, Math.round((distOffline / 5) * 60)) : Math.max(4, Math.round((distOffline / 26) * 60));
+      var offFare = isWalkOnly ? 0 : (state.travelMode === 'private_auto' ? Math.max(30, Math.round(30 + Math.max(0, distOffline - 2) * 15)) : Math.max(10, Math.round(10 + Math.max(0, distOffline - 3) * 1.6)));
+      var offMode = isWalkOnly ? 'walk' : (state.travelMode === 'private_auto' ? 'private_auto' : 'rtc_bus');
+      var offGeom = [[state.origin.lat, state.origin.lon], [state.destination.lat, state.destination.lon]];
+      usedFallback = true;
+      data = {
+        status: 'ok',
+        id: 'offline_fallback',
+        icon: isWalkOnly ? '🚶' : '🚌',
+        label: t('availableOptions') + ' (Offline)',
+        distance_km: distOffline,
+        duration_mins: offDur,
+        total_duration_mins: offDur,
+        total_fare_inr: offFare,
+        geometry: offGeom,
+        legs: [{
+          mode: offMode,
+          from: state.origin,
+          to: state.destination,
+          distance_km: distOffline,
+          duration_mins: offDur,
+          fare_inr: offFare,
+          geometry: offGeom,
+          steps: [{ instruction: state.origin.name + ' → ' + state.destination.name, distance_m: Math.round(distOffline * 1000) }]
+        }]
+      };
     }
 
-<<<<<<< Updated upstream
-    applyRouteResult(data, usedFallback);
-  }
-=======
     clearNavigation();
     var alternatives = Array.isArray(data.alternatives) && data.alternatives.length ? data.alternatives : null;
     var defaultIdx = 0;
@@ -2049,19 +2099,11 @@
       var paIdx = alternatives.findIndex(function (a) { return a.id === 'private_auto'; });
       if (paIdx >= 0) defaultIdx = paIdx;
     }
->>>>>>> Stashed changes
 
-  function renderRouteOption(optData, usedFallback) {
-    if (state.navLayer) state.navLayer.clearLayers();
-    var sumEl = document.getElementById('nav-summary');
-    var legs = optData.legs || [];
-    if (!legs.length && optData.geometry) {
-      if (optData.geometry.type === 'Point' && Array.isArray(optData.geometry.coordinates) && optData.geometry.coordinates.length >= 2) {
-        var ptLon = optData.geometry.coordinates[0];
-        var ptLat = optData.geometry.coordinates[1];
-        L.marker([ptLat, ptLon], { icon: pinIcon('B', '#B91C1C'), zIndexOffset: 900 }).addTo(state.navLayer);
-        if (map) map.flyTo([ptLat, ptLon], 13);
-      } else {
+    function renderActiveOption(optData) {
+      if (state.navLayer) state.navLayer.clearLayers();
+      var legs = optData.legs || [];
+      if (!legs.length && optData.geometry) {
         legs = [{
           mode: state.travelMode === 'walking' ? 'walk' : (state.travelMode === 'private_auto' ? 'private_auto' : 'direct_road'),
           geometry: optData.geometry, steps: optData.steps || [],
@@ -2069,29 +2111,7 @@
           from: state.origin, to: state.destination
         }];
       }
-    }
 
-<<<<<<< Updated upstream
-    var allCoords = [], allSteps = [];
-    legs.forEach(function (leg, li) {
-      var isRtc = leg.mode === 'rtc_bus';
-      var isAuto = leg.mode === 'shared_auto' || leg.mode === 'private_auto';
-      var isWalk = leg.mode === 'walk';
-      var color = isRtc ? '#18181B' : (isAuto ? '#3F3F46' : (isWalk ? '#71717A' : '#18181B'));
-      var dash = isAuto ? '10,8' : (isWalk ? '4,6' : null);
-      var coords = Array.isArray(leg.geometry)
-        ? leg.geometry
-        : (leg.geometry && leg.geometry.coordinates ? leg.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }) : []);
-      if (coords.length > 1) {
-        L.polyline(coords, { color: color, weight: isRtc ? 5 : 4, opacity: 0.9, dashArray: dash }).addTo(state.navLayer);
-        allCoords = allCoords.concat(coords);
-      }
-      (leg.steps || []).forEach(function (s) {
-        allSteps.push({
-          icon: isRtc ? '🚌' : (isAuto ? '🛺' : (isWalk ? '🚶' : '🚕')),
-          instruction: s.instruction || s.road_name || 'Continue',
-          meta: Math.round(s.distance_m || 0) + ' m'
-=======
       var allCoords = [], allSteps = [], legBadges = [];
       legs.forEach(function (leg, li) {
         var isRtc = leg.mode === 'rtc_bus';
@@ -2100,10 +2120,12 @@
         var isBike = leg.mode === 'bike';
         var isCar = leg.mode === 'car';
         var color = isRtc ? '#2563EB' : (isAuto ? '#D97706' : (isWalk ? '#52525B' : (isBike ? '#4F46E5' : (isCar ? '#2563EB' : '#18181B'))));
-        var dash = isAuto ? '10,8' : (isWalk ? '4, 8' : null);
-        if (isRtc) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2563EB] text-white">🚌 APSRTC Bus</span>');
-        else if (isAuto) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#D97706] text-white">🛺 ' + (leg.mode === 'private_auto' ? 'Private Auto' : '7-Seater Auto') + '</span>');
-        else if (isWalk) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-700 text-white">🚶 ' + escapeHtml(t('walkMode')) + '</span>');
+        var dash = isAuto ? '8, 6' : (isWalk ? '4, 8' : null);
+        var legDur = leg.duration_mins != null ? (Math.max(1, Math.round(leg.duration_mins)) + ' min') : '';
+        var legFare = leg.fare_inr ? (' · ₹' + leg.fare_inr) : '';
+        if (isRtc) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2563EB] text-white">🚌 ' + escapeHtml(t('busShort') + ' ' + legDur + legFare) + '</span>');
+        else if (isAuto) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#D97706] text-white">🛺 ' + escapeHtml((leg.mode === 'private_auto' ? t('privateAuto') : t('autoShort')) + ' ' + legDur + legFare) + '</span>');
+        else if (isWalk) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-700 text-white">🚶 ' + escapeHtml(t('walkMode') + (legDur ? ' ' + legDur : '')) + '</span>');
         else if (isBike) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#4F46E5] text-white">🏍️ ' + escapeHtml(t('bikeMode')) + '</span>');
         else if (isCar) legBadges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2563EB] text-white">🚗 ' + escapeHtml(t('carMode')) + '</span>');
         var coords = Array.isArray(leg.geometry)
@@ -2119,71 +2141,26 @@
             instruction: s.instruction || s.road_name || 'Continue',
             meta: Math.round(s.distance_m || 0) + ' m'
           });
->>>>>>> Stashed changes
         });
+        if (li === 0 && leg.from && leg.from.lat != null) {
+          L.marker([leg.from.lat, leg.from.lon], { icon: pinIcon('A', '#18181B'), zIndexOffset: 900 }).addTo(state.navLayer);
+        }
+        if (li === legs.length - 1 && leg.to && leg.to.lat != null) {
+          L.marker([leg.to.lat, leg.to.lon], { icon: pinIcon('B', '#B91C1C'), zIndexOffset: 900 }).addTo(state.navLayer);
+        }
       });
-      if (li === 0 && leg.from && leg.from.lat != null) {
-        L.marker([leg.from.lat, leg.from.lon], { icon: pinIcon('A', '#18181B'), zIndexOffset: 900 }).addTo(state.navLayer);
-      }
-      if (li === legs.length - 1 && leg.to && leg.to.lat != null) {
-        L.marker([leg.to.lat, leg.to.lon], { icon: pinIcon('B', '#B91C1C'), zIndexOffset: 900 }).addTo(state.navLayer);
-      }
-    });
 
-    var interStops = optData.intermediate_stops || [];
-    interStops.forEach(function (st) {
-      if (st.lat != null && st.lon != null) {
-        L.circleMarker([st.lat, st.lon], {
-          radius: 4, color: '#18181B', weight: 1.5, fillColor: '#FFFFFF', fillOpacity: 1
-        }).bindTooltip(escapeHtml(st.stop_name + ' (' + st.distance_from_start_km + ' km)')).addTo(state.navLayer);
-      }
-    });
+      var interStops = optData.intermediate_stops || [];
+      interStops.forEach(function (st) {
+        if (st.lat != null && st.lon != null) {
+          L.circleMarker([st.lat, st.lon], {
+            radius: 4, color: '#18181B', weight: 1.5, fillColor: '#FFFFFF', fillOpacity: 1
+          }).bindTooltip(escapeHtml(st.stop_name + ' (' + st.distance_from_start_km + ' km)')).addTo(state.navLayer);
+        }
+      });
 
-    if (allCoords.length > 1 && map) map.fitBounds(L.latLngBounds(allCoords), { padding: [60, 60] });
+      if (allCoords.length > 1 && map) map.fitBounds(L.latLngBounds(allCoords), { padding: [60, 60] });
 
-<<<<<<< Updated upstream
-    var distLabel = optData.distance_km != null ? formatDist(optData.distance_km) + ' · ' : '';
-    var fareLabel = optData.total_fare_inr != null ? '₹' + optData.total_fare_inr + ' · ' : '';
-    var durVal = optData.total_duration_mins != null ? optData.total_duration_mins : (optData.duration_mins || 0);
-    var html = '';
-    if (!usedFallback) {
-      html = '<div class="font-bold text-zinc-900">' + escapeHtml((optData.icon || '🚌') + ' ' + (optData.label || t('availableOptions'))) + '</div>' +
-        '<div class="text-base font-bold text-zinc-900 mt-0.5">' + fareLabel + distLabel + durVal + ' ' + escapeHtml(t('minShort')) + '</div>' +
-        (optData.spoken_instruction_en ? '<div class="text-zinc-600 mt-1">' + escapeHtml(state.lang === 'te' ? (optData.spoken_instruction_te || optData.spoken_instruction_en) : optData.spoken_instruction_en) + '</div>' : '');
-      if (optData.cutoff_warning) html += '<div class="mt-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-2.5 py-1.5">⚠️ ' + escapeHtml(t('eveningCutoff')) + '</div>';
-    } else {
-      html = '<div class="font-bold text-zinc-900">🧭 ' + escapeHtml(t('modeDirections')) + '</div>' +
-        '<div class="text-base font-bold text-zinc-900 mt-0.5">' + fareLabel + distLabel + (optData.duration_mins || 0) + ' ' + escapeHtml(t('minShort')) + '</div>';
-      if (usedFallback && state.travelMode === 'transit') {
-        html += '<div class="mt-2 bg-zinc-100 border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-1.5">ℹ️ ' + escapeHtml(t('showingRoadRoute')) + '</div>';
-      }
-    }
-    if (sumEl) { sumEl.hidden = false; sumEl.innerHTML = html; }
-
-    // Boarding -> Intermediate Stops -> Dropping Card
-    var stopsCard = document.getElementById('routeStopsCard');
-    if (stopsCard) {
-      var bp = optData.boarding_point || (legs[0] && legs[0].from);
-      var dp = optData.dropping_point || (legs[legs.length - 1] && legs[legs.length - 1].to);
-      var th = optData.transfer_hub;
-      if (bp || dp || interStops.length) {
-        var sHtml = '<div class="font-bold text-zinc-900 flex items-center justify-between"><span>🚏 Route Stops &amp; Corridor</span><span class="text-[10px] text-zinc-500 font-normal">' + interStops.length + ' stops</span></div>';
-        sHtml += '<div class="space-y-1.5 pl-2 border-l-2 border-zinc-200 ml-1">';
-        if (bp && bp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-zinc-900">🟢 Board: ' + escapeHtml(bp.name) + '</span><span class="text-zinc-400">0 km</span></div>';
-        interStops.slice(0, 8).forEach(function (st) {
-          sHtml += '<div class="flex justify-between gap-2 text-zinc-600"><span class="truncate">• ' + escapeHtml(st.stop_name) + '</span><span class="text-zinc-400 shrink-0">' + st.distance_from_start_km + ' km (+' + st.segment_distance_km + ')</span></div>';
-        });
-        if (interStops.length > 8) sHtml += '<div class="text-[10px] text-zinc-400">+ ' + (interStops.length - 8) + ' more intermediate stops along corridor</div>';
-        if (th && th.name && (!dp || th.name !== dp.name)) sHtml += '<div class="flex justify-between gap-2 text-zinc-800"><span class="font-semibold">🔄 Transfer: ' + escapeHtml(th.name) + '</span></div>';
-        if (dp && dp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-red-700">🏁 Drop: ' + escapeHtml(dp.name) + '</span><span class="text-zinc-400">' + (optData.distance_km || '') + ' km</span></div>';
-        sHtml += '</div>';
-        stopsCard.innerHTML = sHtml;
-        stopsCard.hidden = false;
-      } else {
-        stopsCard.hidden = true;
-      }
-    }
-=======
       var distLabel = optData.distance_km != null ? formatDist(optData.distance_km) : '';
       var fareVal = optData.total_fare_inr != null ? '₹' + optData.total_fare_inr : '₹—';
       var durVal = (optData.total_duration_mins || optData.duration_mins || 0) + ' ' + t('minShort');
@@ -2203,7 +2180,7 @@
           '</div>' +
           cutoffHtml +
           badgeStrip +
-          (optData.spoken_instruction_en ? '<div class="text-zinc-600 mt-2 text-[11.5px]">' + escapeHtml(state.lang === 'te' ? (optData.spoken_instruction_te || optData.spoken_instruction_en) : optData.spoken_instruction_en) + '</div>' : '');
+          (optData.spoken_instruction_en || optData.spoken_summary ? '<div class="text-zinc-600 mt-2 text-[11.5px]">' + escapeHtml(state.lang === 'te' ? (optData.spoken_instruction_te || optData.spoken_summary || optData.spoken_instruction_en) : (state.lang === 'hi' ? (optData.spoken_instruction_hi || optData.spoken_summary || optData.spoken_instruction_en) : optData.spoken_instruction_en)) + '</div>' : '');
       } else {
         html = '<div class="flex items-center justify-between gap-2">' +
           '<div class="font-bold text-[#18181B] text-xs">' + escapeHtml((optData.icon || '🧭') + ' ' + (optData.label || t('modeDirections'))) + '</div>' +
@@ -2231,56 +2208,31 @@
           if (rep) rep.click();
         };
       }
->>>>>>> Stashed changes
 
-    // Transparent Fare Breakdown Card
-    var fbc = document.getElementById('fareBreakdownCard');
-    var fbb = document.getElementById('fareBreakdownBody');
-    var fbadge = document.getElementById('fareTypeBadge');
-    var ftitle = document.getElementById('fareCardTitle');
-    var fb = optData.fare_breakdown;
-    if (fbc && fbb && fb && Array.isArray(fb.legs_breakdown) && fb.legs_breakdown.length) {
-      if (ftitle) ftitle.textContent = 'Fare Breakdown · ₹' + fb.total_estimated_fare_inr;
-      if (fbadge) {
-        var isOfficial = fb.fare_type === 'operator_verified';
-        fbadge.textContent = isOfficial ? 'Official Fare' : 'Estimated Fare';
-        fbadge.className = isOfficial
-          ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold'
-          : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold';
+      // Boarding -> Intermediate Stops -> Dropping Card
+      var stopsCard = document.getElementById('routeStopsCard');
+      if (stopsCard) {
+        var bp = optData.boarding_point || (legs[0] && legs[0].from);
+        var dp = optData.dropping_point || (legs[legs.length - 1] && legs[legs.length - 1].to);
+        var th = optData.transfer_hub;
+        if (bp || dp || interStops.length) {
+          var sHtml = '<div class="font-bold text-zinc-900 flex items-center justify-between"><span>🚏 Route Stops &amp; Corridor</span><span class="text-[10px] text-zinc-500 font-normal">' + interStops.length + ' stops</span></div>';
+          sHtml += '<div class="space-y-1.5 pl-2 border-l-2 border-zinc-200 ml-1">';
+          if (bp && bp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-zinc-900">🟢 Board: ' + escapeHtml(bp.name) + '</span><span class="text-zinc-400">0 km</span></div>';
+          interStops.slice(0, 8).forEach(function (st) {
+            sHtml += '<div class="flex justify-between gap-2 text-zinc-600"><span class="truncate">• ' + escapeHtml(st.stop_name) + '</span><span class="text-zinc-400 shrink-0">' + st.distance_from_start_km + ' km (+' + st.segment_distance_km + ')</span></div>';
+          });
+          if (interStops.length > 8) sHtml += '<div class="text-[10px] text-zinc-400">+ ' + (interStops.length - 8) + ' more intermediate stops along corridor</div>';
+          if (th && th.name && (!dp || th.name !== dp.name)) sHtml += '<div class="flex justify-between gap-2 text-zinc-800"><span class="font-semibold">🔄 Transfer: ' + escapeHtml(th.name) + '</span></div>';
+          if (dp && dp.name) sHtml += '<div class="flex justify-between gap-2"><span class="font-semibold text-red-700">🏁 Drop: ' + escapeHtml(dp.name) + '</span><span class="text-zinc-400">' + (optData.distance_km || '') + ' km</span></div>';
+          sHtml += '</div>';
+          stopsCard.innerHTML = sHtml;
+          stopsCard.hidden = false;
+        } else {
+          stopsCard.hidden = true;
+        }
       }
-      var fbHtml = fb.legs_breakdown.map(function (lb) {
-        return '<div class="border border-zinc-100 rounded-lg p-2 bg-slate-50 space-y-1">' +
-          '<div class="flex justify-between font-semibold text-zinc-900"><span>' + escapeHtml(lb.mode_label) + ' (' + lb.distance_km + ' km)</span><span>₹' + lb.subtotal_inr + '</span></div>' +
-          '<div class="grid grid-cols-3 gap-1 text-[10px] text-zinc-600">' +
-          '<span>Base: ₹' + lb.base_fare_inr + '</span>' +
-          '<span>Dist: ₹' + lb.distance_charge_inr + '</span>' +
-          '<span>Extra: ₹' + lb.extra_charges_inr + '</span>' +
-          '</div>' +
-          '<div class="text-[10px] text-zinc-500">' + escapeHtml(lb.rate_card_note || '') + '</div>' +
-          '</div>';
-      }).join('');
-      fbHtml += '<div class="text-[10px] text-zinc-500 pt-1">' + escapeHtml(fb.pricing_disclaimer || '') + '</div>';
-      fbb.innerHTML = fbHtml;
-      fbc.hidden = false;
-    } else if (fbc) {
-      fbc.hidden = true;
-    }
 
-<<<<<<< Updated upstream
-    var stepsEl = document.getElementById('steps-list');
-    var detEl = document.getElementById('stepsDetails');
-    var cntEl = document.getElementById('stepsCount');
-    if (stepsEl && detEl && allSteps.length) {
-      detEl.hidden = false;
-      stepsEl.hidden = false;
-      if (cntEl) cntEl.textContent = allSteps.length + ' ' + t('stepsLabel');
-      stepsEl.innerHTML = allSteps.map(function (s) {
-        return '<li class="pt-1.5 flex items-start gap-2"><span>' + s.icon + '</span><span class="flex-1">' + escapeHtml(s.instruction) + '</span><span class="text-zinc-400 shrink-0">' + escapeHtml(s.meta) + '</span></li>';
-      }).join('');
-    } else if (detEl) {
-      detEl.hidden = true;
-    }
-=======
       // Transparent Fare Breakdown Card
       var fbc = document.getElementById('fareBreakdownCard');
       var fbb = document.getElementById('fareBreakdownBody');
@@ -2313,27 +2265,34 @@
       } else if (fbc) {
         fbc.hidden = true;
       }
->>>>>>> Stashed changes
 
-    var repBtn = document.getElementById('replayAudio');
-    if (repBtn) {
-      var origLabel = state.origin ? state.origin.name : 'Current location';
-      var destLabel = state.destination ? state.destination.name : '';
-      var teT = optData.spoken_instruction_te || '';
-      var enT = optData.spoken_instruction_en || ('Route from ' + origLabel + ' to ' + destLabel + ', ' + durVal + ' minutes.');
-      repBtn.setAttribute('data-te-text', teT || enT);
-      repBtn.setAttribute('data-en-text', enT);
-      repBtn.hidden = false;
-    }
-  }
+      var stepsEl = document.getElementById('steps-list');
+      var detEl = document.getElementById('stepsDetails');
+      var cntEl = document.getElementById('stepsCount');
+      if (stepsEl && detEl && allSteps.length) {
+        detEl.hidden = false;
+        stepsEl.hidden = false;
+        if (cntEl) cntEl.textContent = allSteps.length + ' ' + t('stepsLabel');
+        stepsEl.innerHTML = allSteps.map(function (s) {
+          return '<li class="pt-1.5 flex items-start gap-2"><span>' + s.icon + '</span><span class="flex-1">' + escapeHtml(s.instruction) + '</span><span class="text-zinc-400 shrink-0">' + escapeHtml(s.meta) + '</span></li>';
+        }).join('');
+      } else if (detEl) {
+        detEl.hidden = true;
+      }
 
-  function applyRouteResult(data, usedFallback) {
-    clearNavigation();
-    var alternatives = Array.isArray(data.alternatives) && data.alternatives.length ? data.alternatives : null;
-    var defaultIdx = 0;
-    if (alternatives && state.travelMode === 'driving') {
-      var cabIdx = alternatives.findIndex(function (a) { return a.id === 'cab_taxi'; });
-      if (cabIdx >= 0) defaultIdx = cabIdx;
+      var repBtn = document.getElementById('replayAudio');
+      if (repBtn) {
+        var teT = optData.spoken_instruction_te || optData.spoken_summary || '';
+        var hiT = optData.spoken_instruction_hi || optData.spoken_summary || '';
+        var enT = optData.spoken_instruction_en || ('Route from ' + state.origin.name + ' to ' + state.destination.name + ', ' + (optData.total_duration_mins || optData.duration_mins || 0) + ' minutes.');
+        repBtn.setAttribute('data-te-text', teT || enT);
+        repBtn.setAttribute('data-hi-text', hiT || enT);
+        repBtn.setAttribute('data-en-text', enT);
+        repBtn.setAttribute('data-spoken-steps', JSON.stringify(optData.spoken_steps || []));
+        repBtn.setAttribute('data-audio-b64', optData.tts_audio_base64 || '');
+        repBtn.textContent = '🔊 ' + t('replayAudio');
+        repBtn.hidden = false;
+      }
     }
 
     var altEl = document.getElementById('routeAltPills');
@@ -2368,49 +2327,63 @@
             b.className = 'alt-pill text-left p-2 rounded-xl border text-[11px] transition ' +
               (act ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-50');
           });
-<<<<<<< Updated upstream
-          renderRouteOption(alternatives[selIdx], usedFallback);
-=======
           renderActiveOption(chosen);
->>>>>>> Stashed changes
         });
       });
-      renderRouteOption(alternatives[defaultIdx], usedFallback);
+      renderActiveOption(alternatives[defaultIdx]);
     } else {
-      renderRouteOption(data, usedFallback);
+      renderActiveOption(data);
     }
 
     var actRow = document.getElementById('navActionsRow');
     var waBtn = document.getElementById('navWhatsappBtn');
+    var smsBtn = document.getElementById('navSmsBtn');
+    var simBtn = document.getElementById('simAlightBtn');
     var saveBtn = document.getElementById('navSaveBtn');
-    var origName = state.origin ? state.origin.name : '';
-    var destName = state.destination ? state.destination.name : '';
-    var routeLabel = origName ? (origName + ' → ' + destName) : destName;
+    var routeLabel = state.origin.name + ' → ' + state.destination.name;
+    var fareTxt = '₹' + (data.total_fare_inr || 0);
+    var etaTxt = (data.total_duration_mins || data.duration_mins || 0) + ' min';
+    var legSummary = (data.legs || []).map(function (lg) {
+      var mName = lg.mode === 'rtc_bus' ? ('Bus' + (lg.route_name ? ' (' + lg.route_name + ')' : ''))
+        : (lg.mode === 'shared_auto' ? 'Shared Auto'
+        : (lg.mode === 'private_auto' ? 'Private Auto'
+        : (lg.mode === 'walk' ? 'Walk' : lg.mode)));
+      return mName + (lg.fare_inr ? ' ₹' + lg.fare_inr : '');
+    }).join(' + ');
+    var curPt = state.userLatLng || [state.origin.lat, state.origin.lon];
+    var coordLink = 'https://maps.google.com/?q=' + Number(curPt[0]).toFixed(5) + ',' + Number(curPt[1]).toFixed(5);
+    var destLink = 'https://maps.google.com/?q=' + Number(state.destination.lat).toFixed(5) + ',' + Number(state.destination.lon).toFixed(5);
+    var shareMsg = 'VaaniMarg · ' + routeLabel + (legSummary ? ' · [' + legSummary + ']' : '') + ' · ETA ' + etaTxt + ' · ' + fareTxt + ' · Loc: ' + coordLink + ' · Dest: ' + destLink;
     if (actRow) actRow.hidden = false;
-    if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent('VaaniMarg · ' + routeLabel + ' · ' + (data.total_duration_mins || data.duration_mins || 0) + ' min');
+    if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareMsg);
+    if (smsBtn) smsBtn.href = 'sms:?body=' + encodeURIComponent(shareMsg);
+    if (simBtn) {
+      simBtn.onclick = function () {
+        triggerAlightAlert(state.destination, 350);
+      };
+    }
+    startAlightWatch(state.destination);
     if (saveBtn) {
       saveBtn.onclick = function () {
         if (!state.googleUser) { showToast(t('signInToSave')); return; }
         saveRouteToBackend({
           route_id: 'nav-' + Date.now(), route_name: routeLabel,
-          from: origName, to: destName,
+          from: state.origin.name, to: state.destination.name,
           fare_inr: data.total_fare_inr || 0, duration_mins: data.total_duration_mins || data.duration_mins || 0
         }).then(function () { showToast(t('toastRouteSaved')); });
       };
     }
 
     // Record in Timeline
-    if (destName) {
-      var tl = state.timeline || [];
-      tl.unshift({
-        name: routeLabel, from: origName, to: destName,
-        distance_km: Number(data.distance_km || 0), fare_inr: Number(data.total_fare_inr || 0),
-        at: new Date().toISOString()
-      });
-      if (tl.length > 30) tl = tl.slice(0, 30);
-      state.timeline = tl;
-      saveStorage(STORAGE_KEYS.timeline, tl);
-    }
+    var tl = state.timeline || [];
+    tl.unshift({
+      name: routeLabel, from: state.origin.name, to: state.destination.name,
+      distance_km: Number(data.distance_km || 0), fare_inr: Number(data.total_fare_inr || 0),
+      at: new Date().toISOString()
+    });
+    if (tl.length > 30) tl = tl.slice(0, 30);
+    state.timeline = tl;
+    saveStorage(STORAGE_KEYS.timeline, tl);
   }
 
   // =====================================================================
@@ -2761,219 +2734,52 @@
   }
 
   function closeFeatureModal() {
-    if (state.activeVoiceRec) {
-      try { state.activeVoiceRec.abort(); } catch (e) {}
-      state.activeVoiceRec = null;
-    }
     document.getElementById('featureModal').hidden = true;
-  }
-
-  function bindSpeakControls(text, lang) {
-    var playBtn = document.getElementById('aiSpeakPlay');
-    var stopBtn = document.getElementById('aiSpeakStop');
-    if (playBtn) playBtn.onclick = function () { speakText(text, lang); };
-    if (stopBtn) stopBtn.onclick = stopSpeech;
   }
 
   function openAskVaaniMargModal() {
     var html =
-      '<p class="text-zinc-600">Ask in English, Telugu, Hindi, Marathi, Tamil, Kannada, Malayalam, Bengali, Gujarati, Punjabi or Odia (e.g. <em>"Kakinada to Palasa"</em> or <em>"मुंबई से पुणे जाना"</em>).</p>' +
+      '<p class="text-zinc-600">Ask in English or Telugu (e.g. <em>"Samalkot station to Aditya College"</em> or <em>"Kakinada to Peddapuram"</em>).</p>' +
       '<div class="flex gap-2">' +
-      '<input id="aiAskInput" type="text" placeholder="How do I reach Palasa from Kakinada?" class="flex-1 px-3 py-2 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-zinc-900" />' +
-      '<button id="aiAskMic" type="button" class="w-9 h-9 rounded-xl border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center shrink-0" title="Voice input">🎤</button>' +
+      '<input id="aiAskInput" type="text" placeholder="How do I reach Aditya College from Samalkot?" class="flex-1 px-3 py-2 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-zinc-900" />' +
       '<button id="aiAskSubmit" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Ask</button>' +
       '</div>' +
       '<div class="flex flex-wrap gap-1.5">' +
-      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Kakinada to Palasa</button>' +
       '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Samalkot to Aditya College</button>' +
+      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Kakinada to Peddapuram</button>' +
       '</div>' +
       '<div id="aiAskResult" class="bg-slate-50 border border-zinc-200 rounded-xl p-3 text-xs hidden"></div>';
     openFeatureModal('✨ ' + t('askVaaniMarg'), html);
     var inp = document.getElementById('aiAskInput');
-    var submitBtn = document.getElementById('aiAskSubmit');
-    var micBtn = document.getElementById('aiAskMic');
     var resBox = document.getElementById('aiAskResult');
-
     async function runAsk() {
       var q = inp.value.trim();
-      if (!q) {
-        resBox.classList.remove('hidden');
-        resBox.innerHTML = '<span class="text-zinc-600">Please enter or speak a navigation request.</span>';
-        inp.focus();
-        return;
-      }
+      if (!q) return;
       resBox.classList.remove('hidden');
       resBox.innerHTML = '⏳ Thinking…';
-      if (submitBtn) submitBtn.disabled = true;
       try {
-        var r = await fetch(VOICE_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text: q,
-            language: normalizeLangCode(state.lang),
-            session_id: state.voiceSessionId
-          })
+        var r = await fetch(API_BASE + '/navigate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ utterance: q, language: state.lang, route_mode: 'transit' })
         });
-        var d = null;
-        try { d = await r.json(); } catch (jsonErr) { d = null; }
-        if (!r.ok || !d) {
-          var errMsg = (d && d.detail) ? String(d.detail) : ('Voice assistant error (' + r.status + ')');
-          throw new Error(errMsg);
-        }
-
-        var respLang = d.language || state.lang;
-        var spokenText = d.tts_text || d.tts_text_en || d.message || '';
-        var speechBtns =
-          '<div class="flex flex-wrap items-center gap-1.5 mt-2">' +
-          '<button id="aiSpeakPlay" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">▶ Play</button>' +
-          '<button id="aiSpeakStop" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">⏹ Stop</button>' +
-          '</div>';
-
-        if (!d.ok || d.needs_clarification) {
-          resBox.innerHTML =
-            '<div class="font-semibold text-amber-800 mb-1">' + (d.needs_clarification ? 'Clarification needed' : 'Unable to complete request') + '</div>' +
-            '<p class="text-zinc-700">' + escapeHtml(spokenText || 'Could not resolve your request.') + '</p>' +
-            speechBtns;
-          bindSpeakControls(spokenText, respLang);
-          speakText(spokenText, respLang);
-          return;
-        }
-
-        if (d.action === 'navigate_to_destination') {
-          var dData = d.data || {};
-          var destObj = dData.destination || null;
-          var originObj = dData.origin || null;
-          var routeObj = (dData.route && typeof dData.route === 'object') ? dData.route : {};
-          var legs = Array.isArray(dData.legs) && dData.legs.length ? dData.legs : (Array.isArray(routeObj.legs) ? routeObj.legs : []);
-          var geom = dData.geometry || routeObj.geometry || null;
-          var hasLegCoords = legs.some(function (l) {
-            return (Array.isArray(l.geometry) && l.geometry.length > 1) ||
-              (l.geometry && Array.isArray(l.geometry.coordinates) && l.geometry.coordinates.length > 1);
-          });
-          var hasGeomCoords = Boolean(geom && Array.isArray(geom.coordinates) && geom.coordinates.length > 0);
-          var hasValidRoute = Boolean(destObj && destObj.name && (hasLegCoords || hasGeomCoords));
-
-          if (!hasValidRoute) {
-            resBox.innerHTML =
-              '<div class="font-semibold text-red-700 mb-1">No valid route returned</div>' +
-              '<p class="text-zinc-700">' + escapeHtml(spokenText || 'The assistant could not produce a valid map route.') + '</p>' +
-              speechBtns;
-            bindSpeakControls(spokenText, respLang);
-            speakText(spokenText, respLang);
-            return;
-          }
-
-          var distKm = dData.distance_km != null ? dData.distance_km : routeObj.distance_km;
-          var durMins = dData.duration_mins != null ? dData.duration_mins : routeObj.duration_mins;
-          var fareInr = routeObj.total_fare_inr;
-          var mappedData = {
-            origin: originObj,
-            destination: destObj,
-            legs: legs,
-            geometry: geom,
-            geometry_source: routeObj.geometry_source || null,
-            distance_km: distKm,
-            total_duration_mins: durMins,
-            duration_mins: durMins,
-            total_fare_inr: fareInr,
-            fare_breakdown: routeObj.fare_breakdown || null,
-            boarding_point: routeObj.boarding_point || null,
-            transfer_hub: routeObj.transfer_hub || null,
-            dropping_point: routeObj.dropping_point || null,
-            intermediate_stops: routeObj.intermediate_stops || [],
-            alternatives: Array.isArray(routeObj.alternatives) ? routeObj.alternatives : [],
-            spoken_instruction_en: routeObj.spoken_instruction_en || d.tts_text_en || spokenText,
-            spoken_instruction_te: routeObj.spoken_instruction_te || (respLang === 'te' ? spokenText : ''),
-            is_single_point: Boolean(dData.is_single_point || routeObj.is_single_point)
-          };
-
-          state.origin = originObj;
-          state.destination = destObj;
-          if (els.originInput) els.originInput.value = originObj && originObj.name ? originObj.name : '';
-          if (els.destInput) els.destInput.value = destObj.name || '';
-          openDirectionsPanel();
-          applyRouteResult(mappedData, false);
-
-          var origLabel = originObj && originObj.name ? originObj.name : 'Current location';
-          var routeHeader = originObj && originObj.name ? (origLabel + ' → ' + destObj.name) : destObj.name;
-          var metaParts = [];
-          if (fareInr != null && fareInr > 0) metaParts.push('₹' + fareInr);
-          if (distKm != null) metaParts.push(formatDist(distKm));
-          if (durMins != null) metaParts.push(durMins + ' ' + t('minShort'));
-
-          resBox.innerHTML =
-            '<div class="font-bold text-zinc-900">' + escapeHtml(routeHeader) + '</div>' +
-            (metaParts.length ? '<div class="text-[11px] font-semibold text-zinc-700 mt-0.5">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '') +
-            '<p class="text-zinc-700 mt-1.5">' + escapeHtml(spokenText) + '</p>' +
-            '<div class="flex flex-wrap items-center gap-1.5 mt-2">' +
-            '<button id="aiShowOnMap" type="button" class="px-3 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">Show on Map</button>' +
-            '<button id="aiSpeakPlay" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">▶ Play</button>' +
-            '<button id="aiSpeakStop" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-[11px] font-semibold">⏹ Stop</button>' +
-            '</div>';
-          var showBtn = document.getElementById('aiShowOnMap');
-          if (showBtn) showBtn.onclick = function () { closeFeatureModal(); };
-          bindSpeakControls(spokenText, respLang);
-          speakText(spokenText, respLang);
-          return;
-        }
-
-        if (d.action === 'stop_navigation') {
-          clearNavigation();
-        } else if (d.action === 'change_response_language' && d.language) {
-          var nextLang = normalizeLangCode(d.language);
-          state.lang = nextLang;
-          saveStorage(STORAGE_KEYS.lang, nextLang);
-          applyI18n();
-        }
-
-        var extraHtml = '';
-        if (d.action === 'search_nearby_place' && d.data && Array.isArray(d.data.places) && d.data.places.length) {
-          extraHtml = '<ul class="mt-1.5 space-y-1 text-[11px] text-zinc-700">' +
-            d.data.places.slice(0, 5).map(function (p) {
-              return '<li>• ' + escapeHtml(p.name || 'Place') + '</li>';
-            }).join('') +
-            '</ul>';
-        }
-        resBox.innerHTML =
-          '<p class="text-zinc-800 font-medium">' + escapeHtml(spokenText || 'Done.') + '</p>' +
-          extraHtml +
-          speechBtns;
-        bindSpeakControls(spokenText, respLang);
-        speakText(spokenText, respLang);
+        var d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Could not resolve');
+        var msg = state.lang === 'te' ? (d.spoken_instruction_te || d.spoken_instruction_en) : d.spoken_instruction_en;
+        resBox.innerHTML = '<div class="font-bold text-zinc-900 mb-1">₹' + (d.total_fare_inr || 0) + ' · ' + (d.total_duration_mins || 0) + ' min</div>' +
+          '<p class="text-zinc-700 mb-2">' + escapeHtml(msg) + '</p>' +
+          (d.origin && d.destination ? '<button id="aiShowOnMap" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">Show on Map</button>' : '');
+        var showBtn = document.getElementById('aiShowOnMap');
+        if (showBtn) showBtn.onclick = function () {
+          closeFeatureModal();
+          state.origin = d.origin; state.destination = d.destination;
+          if (els.originInput) els.originInput.value = d.origin.name;
+          if (els.destInput) els.destInput.value = d.destination.name;
+          planRoute();
+        };
       } catch (e) {
-        var msg = (e && e.name === 'TypeError')
-          ? 'Voice assistant backend is unavailable (http://127.0.0.1:8001). Please ensure the voice service is running.'
-          : (e && e.message ? e.message : 'Request failed');
-        resBox.innerHTML = '<span class="text-red-700">' + escapeHtml(msg) + '</span>';
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        resBox.innerHTML = '<span class="text-red-700">' + escapeHtml(e.message) + '</span>';
       }
     }
-
-    if (micBtn) {
-      micBtn.onclick = function () {
-        startVoiceRecognition({
-          btn: micBtn,
-          inputEl: inp,
-          locale: getSpeechLocale(state.lang),
-          onInterim: function (text) {
-            inp.value = text;
-            resBox.classList.remove('hidden');
-          },
-          onFinal: function (text) {
-            inp.value = text;
-            runAsk();
-          },
-          onError: function (errText, errCode) {
-            resBox.classList.remove('hidden');
-            resBox.innerHTML = '<span class="text-red-700">' + escapeHtml(errText) + '</span>';
-            showToast(errText);
-          }
-        });
-      };
-    }
-
     document.getElementById('aiAskSubmit').onclick = runAsk;
     inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runAsk(); });
     Array.prototype.forEach.call(document.querySelectorAll('.ai-sample'), function (b) {
@@ -2985,6 +2791,8 @@
     var c = customLatLng || (map ? map.getCenter() : { lat: CORRIDOR_CENTER[0], lng: CORRIDOR_CENTER[1] });
     var lat = c.lat, lon = c.lng != null ? c.lng : c.lon;
     var isBiz = modeType === 'business';
+    var savedJwt = '';
+    try { savedJwt = localStorage.getItem('vaanimarg_jwt') || ''; } catch (e) {}
     var html =
       '<div class="space-y-2.5">' +
       '<div class="text-[11px] text-zinc-500">Pin: ' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '</div>' +
@@ -2996,15 +2804,23 @@
       '<input id="csFare" type="number" value="15" placeholder="Fare ₹" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
       '<input id="csCutoff" type="text" value="19:30" placeholder="Cutoff (19:30)" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
       '</div>' +
+      '<div class="p-2 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1.5">' +
+      '<div class="text-[10px] font-semibold text-zinc-600">Contributor / Admin JWT (RBAC protected)</div>' +
+      '<input id="csJwt" type="password" value="' + escapeHtml(savedJwt) + '" placeholder="Bearer JWT token (optional if signed in)" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-[11px] bg-white" />' +
+      '</div>' +
       '<button id="csSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Submit Contribution</button>' +
       '<div id="csMsg" class="text-[11px] text-zinc-600"></div></div>';
     openFeatureModal(isBiz ? '🏪 ' + t('addBusiness') : '➕ ' + t('addMissingPlace'), html);
     document.getElementById('csSubmitBtn').onclick = async function () {
       var name = document.getElementById('csName').value.trim();
       if (!name) return;
+      var tok = (document.getElementById('csJwt').value || '').trim();
+      if (tok) { try { localStorage.setItem('vaanimarg_jwt', tok); } catch (e) {} }
+      var headers = { 'Content-Type': 'application/json' };
+      if (tok) headers.Authorization = 'Bearer ' + tok;
       try {
         var r = await fetch(API_BASE + '/crowdsource', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: headers,
           body: JSON.stringify({
             name: name, lat: lat, lon: lon,
             type: document.getElementById('csType').value,
@@ -3012,7 +2828,11 @@
             cutoff_time: document.getElementById('csCutoff').value || '19:30'
           })
         });
-        if (!r.ok) throw new Error('Failed');
+        if (!r.ok) {
+          var errD = await r.json().catch(function () { return {}; });
+          document.getElementById('csMsg').textContent = r.status + ': ' + (errD.detail || 'Contributor or Admin role required.');
+          return;
+        }
         var contribs = state.contributions || [];
         contribs.unshift({ name: name, lat: lat, lon: lon, type: document.getElementById('csType').value, at: new Date().toISOString() });
         state.contributions = contribs;
@@ -3026,8 +2846,150 @@
     };
   }
 
+  var _alightWatchId = null;
+  var _alightTriggeredFor = null;
+
+  async function triggerAlightAlert(dest, distM) {
+    var banner = document.getElementById('alightBanner');
+    var bannerTxt = document.getElementById('alightBannerText');
+    var msg = t('alightAlert500m') + ' (' + Math.round(distM) + 'm)';
+    if (banner && bannerTxt) {
+      bannerTxt.textContent = msg;
+      banner.hidden = false;
+    }
+    var playedOfflineChime = false;
+    if (window.VaaniOffline) {
+      try {
+        var bundle = await window.VaaniOffline.loadBundle();
+        if (bundle && bundle.chime_wav_base64) {
+          var chime = new Audio('data:audio/wav;base64,' + bundle.chime_wav_base64);
+          chime.play().catch(function () {});
+          playedOfflineChime = true;
+        }
+      } catch (e) {}
+    }
+    if (!playedOfflineChime) {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          var ctx = new Ctx();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          setTimeout(function () { osc.stop(); ctx.close().catch(function () {}); }, 250);
+        }
+      } catch (e) {}
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        var u = new SpeechSynthesisUtterance(t('alightAlert500m'));
+        u.lang = getSpeechLocale(state.lang);
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  }
+
+  function startAlightWatch(dest) {
+    if (_alightWatchId != null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(_alightWatchId);
+      _alightWatchId = null;
+    }
+    _alightTriggeredFor = null;
+    var banner = document.getElementById('alightBanner');
+    if (banner) banner.hidden = true;
+    if (!dest || dest.lat == null || !navigator.geolocation) return;
+    _alightWatchId = navigator.geolocation.watchPosition(function (pos) {
+      var dM = haversineKm([pos.coords.latitude, pos.coords.longitude], [dest.lat, dest.lon]) * 1000.0;
+      if (dM <= 500 && _alightTriggeredFor !== dest.name) {
+        _alightTriggeredFor = dest.name;
+        triggerAlightAlert(dest, dM);
+      }
+    }, function () {}, { enableHighAccuracy: true, maximumAge: 5000 });
+  }
+
+  function openOnboardingTour() {
+    var steps = [
+      { icon: '🎤', title: t('tour1Title'), body: t('tour1Body') },
+      { icon: '🚌', title: t('tour2Title'), body: t('tour2Body') },
+      { icon: '📥', title: t('tour3Title'), body: t('tour3Body') },
+      { icon: '🌐', title: t('tour4Title'), body: t('tour4Body') }
+    ];
+    var idx = 0;
+    function renderTour() {
+      var s = steps[idx];
+      var stepLabel = t('tourStepOf').replace('{{n}}', String(idx + 1)).replace('{{total}}', String(steps.length));
+      var html = '<div class="space-y-3">' +
+        '<div class="text-3xl text-center">' + s.icon + '</div>' +
+        '<div class="text-sm font-bold text-zinc-900 text-center">' + escapeHtml(s.title) + '</div>' +
+        '<p class="text-xs text-zinc-600 text-center leading-relaxed">' + escapeHtml(s.body) + '</p>' +
+        '<div class="flex items-center justify-between pt-2">' +
+        '<span class="text-[11px] text-zinc-600">' + escapeHtml(stepLabel) + '</span>' +
+        '<div class="flex gap-2">' +
+        (idx > 0 ? '<button id="tourPrev" type="button" class="px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold">' + escapeHtml(t('tourBack')) + '</button>' : '') +
+        '<button id="tourNext" type="button" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-semibold">' + escapeHtml(idx === steps.length - 1 ? t('tourDone') : t('tourNext')) + '</button>' +
+        '</div></div></div>';
+      openFeatureModal(t('tourTitle'), html);
+      var p = document.getElementById('tourPrev');
+      if (p) p.onclick = function () { idx--; renderTour(); };
+      var n = document.getElementById('tourNext');
+      if (n) n.onclick = function () { if (idx < steps.length - 1) { idx++; renderTour(); } else closeFeatureModal(); };
+    }
+    renderTour();
+  }
+
   function handleDrawerMenu(action) {
     closeDrawer();
+    if (action === 'offline_pack') {
+      openFeatureModal('📥 ' + t('downloadOfflinePack'), '<div id="offlinePackStatus" class="text-xs text-zinc-600">Downloading offline bundle & visible map tiles…</div>');
+      if (window.VaaniOffline && map) {
+        window.VaaniOffline.downloadOfflinePack(API_BASE, map.getBounds()).then(function (info) {
+          var el = document.getElementById('offlinePackStatus');
+          if (el) {
+            el.innerHTML = '<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">' +
+              '<div class="font-bold">✅ Offline Pack Ready</div>' +
+              '<div>Stops cached: ' + info.stopsCount + ' · APSRTC GTFS routes: ' + info.routesCount + '</div>' +
+              '<div>Map tiles cached: ' + info.cachedTiles + '</div></div>';
+          }
+        }).catch(function () {
+          var el = document.getElementById('offlinePackStatus');
+          if (el) el.textContent = 'Offline download failed — check connection.';
+        });
+      }
+      return;
+    }
+    if (action === 'replay_tour') {
+      openOnboardingTour();
+      return;
+    }
+    if (action === 'admin_audit') {
+      var tok = localStorage.getItem('vaanimarg_jwt') || '';
+      var body = '<div class="space-y-2.5">' +
+        '<input id="adminJwtInput" type="password" value="' + escapeHtml(tok) + '" placeholder="Paste Admin JWT Bearer token…" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+        '<button id="loadAuditBtn" type="button" class="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Load Audit Logs</button>' +
+        '<div id="auditLogList" class="space-y-1.5 max-h-60 overflow-y-auto text-[11px] text-zinc-600"></div></div>';
+      openFeatureModal('🛡️ ' + t('adminAuditLog'), body);
+      document.getElementById('loadAuditBtn').onclick = async function () {
+        var tkn = document.getElementById('adminJwtInput').value.trim();
+        localStorage.setItem('vaanimarg_jwt', tkn);
+        var listEl = document.getElementById('auditLogList');
+        listEl.textContent = 'Loading…';
+        try {
+          var r = await fetch(API_BASE + '/admin/audit-logs', { headers: { Authorization: 'Bearer ' + tkn } });
+          var d = await r.json();
+          if (!r.ok) { listEl.textContent = (r.status === 403 ? '403 Forbidden: Admin role required.' : (d.detail || 'Unauthorized')); return; }
+          listEl.innerHTML = (d.logs || []).map(function (l) {
+            return '<div class="p-2 rounded-lg border border-zinc-200 bg-slate-50"><strong>' + escapeHtml(l.action) + '</strong> · ' +
+              escapeHtml(l.user_email) + ' (' + escapeHtml(l.role) + ')<div class="text-[10px] text-zinc-400">' + escapeHtml(l.target) + ' · ' + escapeHtml(l.timestamp) + '</div></div>';
+          }).join('') || 'No audit logs yet.';
+        } catch (e) { listEl.textContent = 'Failed to fetch audit logs.'; }
+      };
+      return;
+    }
     if (action === 'saved') {
       var saved = (state.googleUser && state.googleUser.saved_routes) || [];
       var html = saved.length
@@ -3498,12 +3460,11 @@
       destInput: document.getElementById('destInput'),
       destClear: document.getElementById('destClear'),
       destSuggest: document.getElementById('destSuggest'),
-      langEn: document.getElementById('langEn'),
-      langTe: document.getElementById('langTe'),
-      langSelect: document.getElementById('langSelect')
+      languageSelect: document.getElementById('languageSelect')
     };
 
-    state.lang = normalizeLangCode(loadStorage(STORAGE_KEYS.lang, 'en'));
+    var savedLang = localStorage.getItem(STORAGE_KEYS.lang) || 'en';
+    state.lang = LANG_LOCALES[savedLang] ? savedLang : 'en';
     state.googleUser = loadStorage(STORAGE_KEYS.user, null);
     state.recentSearches = loadStorage(STORAGE_KEYS.recents, []);
     state.contributions = loadStorage(STORAGE_KEYS.contributions, []);
@@ -3526,6 +3487,135 @@
     document.getElementById('directionsOpenBtn').onclick = openDirectionsPanel;
     document.getElementById('directionsCloseBtn').onclick = closeDirectionsPanel;
 
+    // Voice mic on main search pill -> /api/voice/process with fallback to /api/navigate + Web Speech TTS
+    function speakVoiceReply(txt, langCode, audioB64, mimeType) {
+      if (audioB64) {
+        try {
+          var audio = new Audio('data:' + (mimeType || 'audio/wav') + ';base64,' + audioB64);
+          audio.play().catch(function () {});
+          return;
+        } catch (e) {}
+      }
+      if (txt && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(txt);
+        u.lang = getSpeechLocale(langCode || state.lang);
+        u.rate = state.prefs.ttsRate || 0.9;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    document.getElementById('mainVoiceBtn').onclick = function () {
+      if (!Rec) { showToast('Voice input not supported in this browser'); return; }
+      var rec = new Rec();
+      rec.lang = getSpeechLocale(state.lang);
+      var btn = document.getElementById('mainVoiceBtn');
+      rec.onstart = function () { btn.classList.add('mic-listening'); };
+      rec.onend = function () { btn.classList.remove('mic-listening'); };
+      rec.onresult = async function (ev) {
+        var text = ev.results[0][0].transcript;
+        document.getElementById('mainSearchInput').value = text;
+        document.getElementById('mainSearchClear').hidden = false;
+
+        var refOrigin = state.origin && state.origin.lat != null
+          ? [state.origin.lat, state.origin.lon]
+          : (state.userLatLng || (map ? [map.getCenter().lat, map.getCenter().lng] : null));
+        var payload = {
+          text: text,
+          language: state.lang,
+          route_mode: (state.travelMode === 'transit' || state.travelMode === 'private_auto' || state.travelMode === 'driving') ? state.travelMode : 'transit'
+        };
+        if (refOrigin) {
+          payload.origin_lat = refOrigin[0];
+          payload.origin_lon = refOrigin[1];
+        }
+
+        try {
+          var mmRes = await fetch(API_BASE + '/navigate/multimodal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              utterance: text,
+              language: state.lang,
+              origin_lat: refOrigin ? refOrigin[0] : null,
+              origin_lon: refOrigin ? refOrigin[1] : null
+            })
+          });
+          if (mmRes.ok) {
+            var md = await mmRes.json();
+            if (md.legs && md.legs.length) {
+              if (md.origin) { state.origin = md.origin; if (els.originInput) els.originInput.value = md.origin.name || ''; }
+              if (md.destination) { state.destination = md.destination; if (els.destInput) els.destInput.value = md.destination.name || ''; }
+              await planRoute(md);
+              speakVoiceReply(md.spoken_summary || md.spoken_instruction_en, md.language || state.lang, md.tts_audio_base64, 'audio/wav');
+              return;
+            }
+            if (md.destination && md.destination.lat != null) {
+              if (map) map.flyTo([md.destination.lat, md.destination.lon], 17);
+              openBottomSheet(md.destination);
+              speakVoiceReply(md.spoken_summary, md.language || state.lang, md.tts_audio_base64, 'audio/wav');
+              return;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          var vRes = await fetch(API_BASE + '/voice/process', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (vRes.ok) {
+            var vd = await vRes.json();
+            if (vd.route && Array.isArray(vd.route.legs) && vd.route.legs.length) {
+              if (vd.origin) { state.origin = vd.origin; if (els.originInput) els.originInput.value = vd.origin.name || ''; }
+              if (vd.destination) { state.destination = vd.destination; if (els.destInput) els.destInput.value = vd.destination.name || ''; }
+              await planRoute(vd.route);
+              speakVoiceReply(vd.spoken_response, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type);
+              return;
+            }
+            if (vd.destination && vd.destination.lat != null) {
+              if (map) map.flyTo([vd.destination.lat, vd.destination.lon], 17);
+              openBottomSheet(vd.destination);
+              speakVoiceReply(vd.spoken_response, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type);
+              return;
+            }
+          }
+        } catch (e) {}
+
+        // Fallback to /api/navigate then places search
+        try {
+          var nRes = await fetch(API_BASE + '/navigate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              utterance: text,
+              language: getSpeechLocale(state.lang),
+              origin_lat: refOrigin ? refOrigin[0] : null,
+              origin_lon: refOrigin ? refOrigin[1] : null,
+              route_mode: payload.route_mode
+            })
+          });
+          if (nRes.ok) {
+            var nd = await nRes.json();
+            if (nd.legs && nd.legs.length) {
+              if (nd.origin) { state.origin = nd.origin; if (els.originInput) els.originInput.value = nd.origin.name || ''; }
+              if (nd.destination) { state.destination = nd.destination; if (els.destInput) els.destInput.value = nd.destination.name || ''; }
+              await planRoute(nd);
+              speakVoiceReply(state.lang === 'te' ? (nd.spoken_instruction_te || nd.spoken_instruction_en) : nd.spoken_instruction_en, state.lang);
+              return;
+            }
+          }
+        } catch (e) {}
+
+        searchPlaces(text).then(function (hits) {
+          if (hits.length) { map.flyTo([hits[0].lat, hits[0].lon], 17); openBottomSheet(hits[0]); }
+        });
+      };
+      rec.start();
+    };
+
     // Category chips
     document.getElementById('drawerAskAi').onclick = function () { closeDrawer(); openAskVaaniMargModal(); };
     Array.prototype.forEach.call(document.querySelectorAll('.cat-chip'), function (b) {
@@ -3540,22 +3630,13 @@
       b.onclick = function () { handleDrawerMenu(b.getAttribute('data-menu')); };
     });
 
-    // Language & Google Profile
-    function setActiveLanguage(lang) {
-      if (state.activeVoiceRec) {
-        try { state.activeVoiceRec.abort(); } catch (e) {}
-        state.activeVoiceRec = null;
-        state.voiceRecRunning = false;
-      }
-      state.lang = normalizeLangCode(lang);
-      saveStorage(STORAGE_KEYS.lang, state.lang);
-      applyI18n();
-    }
-    els.langEn.onclick = function () { setActiveLanguage('en'); };
-    els.langTe.onclick = function () { setActiveLanguage('te'); };
-    if (els.langSelect) {
-      els.langSelect.value = state.lang;
-      els.langSelect.onchange = function () { setActiveLanguage(els.langSelect.value); };
+    // Language dropdown & Google Profile
+    if (els.languageSelect) {
+      els.languageSelect.onchange = function () {
+        state.lang = LANG_LOCALES[els.languageSelect.value] ? els.languageSelect.value : 'en';
+        saveStorage(STORAGE_KEYS.lang, state.lang);
+        applyI18n();
+      };
     }
     document.getElementById('googleProfile').onclick = function () {
       var m = document.getElementById('googleMenu');
@@ -3592,10 +3673,48 @@
       els.originInput.value = ''; els.destInput.value = '';
       clearNavigation();
     };
+    var activeAudioEl = null;
     document.getElementById('replayAudio').onclick = function () {
       var btn = document.getElementById('replayAudio');
-      var txt = state.lang === 'te' ? btn.getAttribute('data-te-text') : btn.getAttribute('data-en-text');
-      speakText(txt, state.lang);
+      var isSpeaking = ('speechSynthesis' in window && window.speechSynthesis.speaking) || (activeAudioEl && !activeAudioEl.paused);
+      if (isSpeaking) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+        btn.textContent = '🔊 ' + t('replayAudio');
+        return;
+      }
+      var b64 = btn.getAttribute('data-audio-b64');
+      if (b64) {
+        try {
+          activeAudioEl = new Audio('data:audio/wav;base64,' + b64);
+          btn.textContent = t('stopAudio');
+          activeAudioEl.onended = function () { activeAudioEl = null; btn.textContent = '🔊 ' + t('replayAudio'); };
+          activeAudioEl.play().catch(function () { activeAudioEl = null; btn.textContent = '🔊 ' + t('replayAudio'); });
+          return;
+        } catch (e) { activeAudioEl = null; }
+      }
+      var stepsJson = btn.getAttribute('data-spoken-steps');
+      var stepList = [];
+      try { stepList = stepsJson ? JSON.parse(stepsJson) : []; } catch (e) { stepList = []; }
+      var fallbackTxt = state.lang === 'te'
+        ? btn.getAttribute('data-te-text')
+        : (state.lang === 'hi' ? btn.getAttribute('data-hi-text') : btn.getAttribute('data-en-text'));
+      if (!stepList.length && fallbackTxt) stepList = [fallbackTxt];
+      if (stepList.length && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        btn.textContent = t('stopAudio');
+        var i = 0;
+        function speakNext() {
+          if (i >= stepList.length) { btn.textContent = '🔊 ' + t('replayAudio'); return; }
+          var u = new SpeechSynthesisUtterance(stepList[i++]);
+          u.lang = getSpeechLocale(state.lang);
+          u.rate = state.prefs.ttsRate || 0.9;
+          u.onend = speakNext;
+          u.onerror = function () { btn.textContent = '🔊 ' + t('replayAudio'); };
+          window.speechSynthesis.speak(u);
+        }
+        speakNext();
+      }
     };
     Array.prototype.forEach.call(document.querySelectorAll('.preset-btn'), function (b) {
       b.onclick = function () {

@@ -10,6 +10,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r /code/backend/requirements.txt
 
 COPY backend/app /code/app
+COPY voice_assistant /code/voice_assistant
 COPY data /code/data
 
 EXPOSE 8000

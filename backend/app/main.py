@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import asyncio
+import base64
+import io
 import json
 import logging
 import math
@@ -7,15 +10,34 @@ import os
 import re
 import secrets
 import sqlite3
+import struct
+import wave
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Query, Security, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Security, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
+
+from .auth import (
+    authenticate_user,
+    client_ip,
+    ensure_auth_db,
+    get_audit_logs,
+    get_current_user,
+    log_audit,
+    register_user,
+    require_roles,
+)
+from .bhashini_ors import bhashini_asr, bhashini_tts, ors_segment_route
+from .gtfs_service import ensure_gtfs_seeded, get_next_buses, list_gtfs_routes
 
 from .fare_engine import build_fare_breakdown
 from .places_service import (
@@ -27,6 +49,7 @@ from .places_service import (
 )
 from .resolver import db_place_count, resolve_utterance, search_places_db
 from .router_engine import DATA_DIR, find_best_route, find_intermediate_stops, load_routes, load_stops, plan_route
+from .voice_router import voice_router
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BASE_DIR / ".env")
@@ -105,11 +128,16 @@ app = FastAPI(
     version="0.1.0",
     description="Voice-first rural and pan-India transit guidance API.",
 )
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 logger = logging.getLogger("vaanimarg")
 
 
 @app.on_event("startup")
 def _log_places_db_startup() -> None:
+    ensure_auth_db()
+    ensure_gtfs_seeded()
     total = db_place_count()
     logger.warning("VaaniMarg india_places.db connected: path=%s exists=%s total_places=%d", PLACES_DB, PLACES_DB.exists(), total)
     print(f"[VaaniMarg Startup] india_places.db path={PLACES_DB} exists={PLACES_DB.exists()} total_places={total}", flush=True)
@@ -121,6 +149,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(voice_router)
 
 
 def _expected_api_key() -> str:
@@ -185,20 +214,31 @@ class DirectionsRequest(BaseModel):
 
 
 class CrowdsourceRequest(BaseModel):
-    name: str = Field(..., min_length=2)
-    lat: float
-    lon: float
+    name: str = Field(..., min_length=2, max_length=120)
+    lat: float = Field(..., ge=-90, le=90)
+    lon: float = Field(..., ge=-180, le=180)
     aliases: list[str] = Field(default_factory=list)
-    type: str = "bus_stop"
-    district: str = ""
-    state: str = "Andhra Pradesh"
+    type: str = Field(default="bus_stop", max_length=40)
+    district: str = Field(default="", max_length=80)
+    state: str = Field(default="Andhra Pradesh", max_length=80)
     connects_to_stop_id: str | None = None
-    mode: str = "shared_auto"
-    fare_inr: int = 15
-    duration_mins: int = 10
-    distance_km: float = 2.0
-    cutoff_time: str = "19:30"
-    notes: str = ""
+    mode: str = Field(default="shared_auto", max_length=32)
+    fare_inr: int = Field(default=15, ge=0, le=5000)
+    duration_mins: int = Field(default=10, ge=1, le=600)
+    distance_km: float = Field(default=2.0, ge=0.0, le=1000.0)
+    cutoff_time: str = Field(default="19:30", max_length=10)
+    notes: str = Field(default="", max_length=300)
+
+
+class GoogleAuthRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=160)
+    name: str = Field(default="", max_length=120)
+    picture: str | None = Field(default=None, max_length=500)
+
+
+class SaveRouteRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=160)
+    route_summary: dict[str, Any]
 
 
 def _stops_file() -> Path:
@@ -705,8 +745,9 @@ async def directions(req: DirectionsRequest) -> dict[str, Any]:
     profile = "foot" if req.mode == "walking" else "driving"
     url = f"{OSRM_BASE}/route/v1/{profile}/{coords}"
     params = {"overview": "full", "geometries": "geojson", "steps": "true", "alternatives": "true"}
+    data: dict[str, Any] | None = None
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
+        async with httpx.AsyncClient(timeout=6.0) as client:
             response = await client.get(url, params=params, headers={"User-Agent": USER_AGENT})
             if response.status_code != 200 and profile != "driving":
                 profile = "driving"
@@ -714,39 +755,48 @@ async def directions(req: DirectionsRequest) -> dict[str, Any]:
                 response = await client.get(url, params=params, headers={"User-Agent": USER_AGENT})
             response.raise_for_status()
             data = response.json()
-    except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"OSRM routing failed: {exc}") from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=502, detail="OSRM returned an invalid response.") from exc
+    except (httpx.HTTPError, ValueError, OSError):
+        data = None
 
-    if data.get("code") != "Ok" or not data.get("routes"):
-        raise HTTPException(
-            status_code=502,
-            detail=f"OSRM could not find a route: {data.get('code', 'unknown error')}",
-        )
+    if not data or data.get("code") != "Ok" or not data.get("routes"):
+        # Safe local Haversine fallback so offline/unreachable OSRM never crashes
+        raw_coords = [[req.origin_lon, req.origin_lat], [req.dest_lon, req.dest_lat]]
+        geometry = [[round(req.origin_lat, 6), round(req.origin_lon, 6)], [round(req.dest_lat, 6), round(req.dest_lon, 6)]]
+        dist_km = round(max(0.1, _haversine_km(req.origin_lat, req.origin_lon, req.dest_lat, req.dest_lon) * 1.25), 2)
+        speed = 5.0 if req.mode == "walking" else 28.0
+        dur_mins = round(max(1.0, (dist_km / speed) * 60.0), 1)
+        steps = [{
+            "instruction": "Proceed along route to destination",
+            "distance_m": round(dist_km * 1000.0, 1),
+            "duration_s": round(dur_mins * 60.0, 1),
+            "maneuver_location": geometry[0],
+            "maneuver_type": "depart",
+            "modifier": "",
+            "road_name": "",
+        }]
+    else:
+        route = data["routes"][0]
+        raw_coords = (route.get("geometry") or {}).get("coordinates") or []
+        geometry = [[round(lat, 6), round(lon, 6)] for lon, lat in raw_coords]
+        dist_km = round(float(route.get("distance", 0.0)) / 1000.0, 2)
+        dur_mins = round(float(route.get("duration", 0.0)) / 60.0, 1)
 
-    route = data["routes"][0]
-    raw_coords = (route.get("geometry") or {}).get("coordinates") or []
-    geometry = [[round(lat, 6), round(lon, 6)] for lon, lat in raw_coords]
-    dist_km = round(float(route.get("distance", 0.0)) / 1000.0, 2)
-    dur_mins = round(float(route.get("duration", 0.0)) / 60.0, 1)
-
-    steps: list[dict[str, Any]] = []
-    for leg in route.get("legs", []):
-        for step in leg.get("steps", []):
-            maneuver = step.get("maneuver") or {}
-            location = maneuver.get("location") or [0.0, 0.0]
-            steps.append(
-                {
-                    "instruction": _osrm_instruction(step),
-                    "distance_m": round(float(step.get("distance", 0.0)), 1),
-                    "duration_s": round(float(step.get("duration", 0.0)), 1),
-                    "maneuver_location": [round(float(location[1]), 6), round(float(location[0]), 6)],
-                    "maneuver_type": maneuver.get("type", ""),
-                    "modifier": maneuver.get("modifier", ""),
-                    "road_name": step.get("name", ""),
-                }
-            )
+        steps = []
+        for leg in route.get("legs", []):
+            for step in leg.get("steps", []):
+                maneuver = step.get("maneuver") or {}
+                location = maneuver.get("location") or [0.0, 0.0]
+                steps.append(
+                    {
+                        "instruction": _osrm_instruction(step),
+                        "distance_m": round(float(step.get("distance", 0.0)), 1),
+                        "duration_s": round(float(step.get("duration", 0.0)), 1),
+                        "maneuver_location": [round(float(location[1]), 6), round(float(location[0]), 6)],
+                        "maneuver_type": maneuver.get("type", ""),
+                        "modifier": maneuver.get("modifier", ""),
+                        "road_name": step.get("name", ""),
+                    }
+                )
 
     fare_mode = "walk" if req.mode == "walking" else "cab_taxi"
     fare_breakdown = build_fare_breakdown([{
@@ -1237,24 +1287,24 @@ def map_features(
 
 
 @app.post("/api/auth/google")
-def auth_google(req: dict[str, Any]) -> dict[str, Any]:
+def auth_google(req: GoogleAuthRequest) -> dict[str, Any]:
     """Sync a signed-in Google profile with the backend. No API key required (browser caller)."""
-    email = (req or {}).get("email")
-    name = (req or {}).get("name", "")
-    picture = (req or {}).get("picture")
-    if not email or "@" not in str(email):
+    email = req.email.strip()
+    name = req.name.strip()
+    picture = req.picture
+    if "@" not in email:
         raise HTTPException(status_code=400, detail="A valid email is required.")
 
     users = _load_users()
-    key = str(email).lower()
+    key = email.lower()
     existing = users.get(key) or {}
     saved_routes = list(existing.get("saved_routes") or [])
     profile = {
-        "email": str(email),
-        "name": str(name),
+        "email": email,
+        "name": name,
         "picture": picture,
         "saved_routes": saved_routes,
-        "synced_at": __import__("datetime").datetime.utcnow().isoformat() + "Z",
+        "synced_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
     users[key] = profile
     _save_users(users)
@@ -1267,17 +1317,17 @@ def auth_google(req: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.post("/api/users/save-route")
-def save_user_route(req: dict[str, Any]) -> dict[str, Any]:
+def save_user_route(req: SaveRouteRequest) -> dict[str, Any]:
     """Persist a route summary under the signed-in Google email."""
-    email = (req or {}).get("email")
-    route_summary = (req or {}).get("route_summary")
-    if not email or "@" not in str(email):
+    email = req.email.strip()
+    route_summary = req.route_summary
+    if "@" not in email:
         raise HTTPException(status_code=400, detail="A valid email is required.")
-    if not route_summary or not isinstance(route_summary, dict):
+    if not route_summary:
         raise HTTPException(status_code=400, detail="route_summary is required.")
 
     users = _load_users()
-    key = str(email).lower()
+    key = email.lower()
     profile = users.get(key, {"email": key, "name": "", "picture": None})
     saved = list(profile.get("saved_routes", []) or [])
     route_id = route_summary.get("route_id")
@@ -1285,7 +1335,7 @@ def save_user_route(req: dict[str, Any]) -> dict[str, Any]:
         saved = [r for r in saved if r.get("route_id") != route_id]
     saved.append(route_summary)
     profile["saved_routes"] = saved
-    profile["synced_at"] = __import__("datetime").datetime.utcnow().isoformat() + "Z"
+    profile["synced_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     users[key] = profile
     _save_users(users)
 
@@ -1379,7 +1429,8 @@ def ambulance_preempt(req: AmbulancePreemptRequest) -> dict[str, Any]:
 
 
 @app.post("/api/navigate")
-def navigate(req: NavigateRequest) -> dict[str, Any]:
+@limiter.limit("60/minute")
+def navigate(request: Request, req: NavigateRequest) -> dict[str, Any]:
     resolved = resolve_utterance(
         req.utterance,
         origin_lat=req.origin_lat,
@@ -1422,6 +1473,314 @@ def navigate(req: NavigateRequest) -> dict[str, Any]:
     plan["resolved"] = resolved
     plan["route_mode"] = req.route_mode
     return plan
+
+
+class VoiceTTSRequest(BaseModel):
+    text: str = Field(..., min_length=1)
+    language: str = Field(default="te")
+    gender: str = Field(default="female")
+
+
+class MultimodalNavigateRequest(BaseModel):
+    utterance: str = Field(..., min_length=1)
+    language: str = Field(default="te")
+    origin_lat: float | None = Field(default=None, ge=-90, le=90)
+    origin_lon: float | None = Field(default=None, ge=-180, le=180)
+    dest_lat: float | None = Field(default=None, ge=-90, le=90)
+    dest_lon: float | None = Field(default=None, ge=-180, le=180)
+
+
+@app.post("/api/voice/asr")
+async def voice_asr_endpoint(
+    file: UploadFile = File(...),
+    language: str = Form("te"),
+) -> dict[str, Any]:
+    """Transcribe Telugu ('te') or Hindi ('hi') audio via Bhashini Dhruva ASR."""
+    audio_bytes = await file.read()
+    return await bhashini_asr(audio_bytes, source_lang=language)
+
+
+@app.post("/api/voice/tts")
+async def voice_tts_endpoint(req: VoiceTTSRequest) -> dict[str, Any]:
+    """Synthesize Telugu ('te') or Hindi ('hi') speech via Bhashini Dhruva TTS."""
+    return await bhashini_tts(req.text, source_lang=req.language, gender=req.gender)
+
+
+def _localize_segment_instruction(seg: dict[str, Any], lang: str) -> str:
+    mode = seg.get("mode", "walk")
+    fr = (seg.get("from") or {}).get("name", "Origin")
+    to = (seg.get("to") or {}).get("name", "Destination")
+    dur = int(round(float(seg.get("duration_mins", 1))))
+    fare = int(round(float(seg.get("fare_inr", 0))))
+    if lang == "te":
+        if mode == "walk":
+            return f"{fr} నుండి {to} వరకు సుమారు {dur} నిమిషాలు నడవండి."
+        if mode == "rtc_bus":
+            return f"{fr} వద్ద RTC బస్సు ఎక్కి {to} వరకు వెళ్ళండి (సుమారు {dur} నిమిషాలు, ₹{fare})."
+        if mode == "shared_auto":
+            return f"{fr} నుండి {to} వరకు షేర్డ్ ఆటో తీసుకోండి (సుమారు {dur} నిమిషాలు, ₹{fare})."
+        return f"{fr} నుండి {to} వరకు వెళ్ళండి ({dur} నిమిషాలు)."
+    if lang == "hi":
+        if mode == "walk":
+            return f"{fr} से {to} तक लगभग {dur} मिनट पैदल चलें।"
+        if mode == "rtc_bus":
+            return f"{fr} से RTC बस लें और {to} तक जाएं (लगभग {dur} मिनट, ₹{fare})।"
+        if mode == "shared_auto":
+            return f"{fr} से {to} तक शेयर ऑटो लें (लगभग {dur} मिनट, ₹{fare})।"
+        return f"{fr} से {to} तक जाएं ({dur} मिनट)।"
+    if mode == "walk":
+        return f"Walk from {fr} to {to} (~{dur} min)."
+    if mode == "rtc_bus":
+        return f"Take RTC Bus from {fr} to {to} (~{dur} min, ₹{fare})."
+    if mode == "shared_auto":
+        return f"Take Shared Auto from {fr} to {to} (~{dur} min, ₹{fare})."
+    return f"Travel from {fr} to {to} (~{dur} min)."
+
+
+@app.post("/api/navigate/multimodal")
+@limiter.limit("45/minute")
+async def navigate_multimodal(request: Request, req: MultimodalNavigateRequest) -> dict[str, Any]:
+    """Full Bhashini + OpenRouteService multimodal voice navigation pipeline."""
+    lang = (req.language or "te").strip().lower().split("-")[0]
+    resolved = resolve_utterance(
+        req.utterance,
+        origin_lat=req.origin_lat,
+        origin_lon=req.origin_lon,
+        dest_lat=req.dest_lat,
+        dest_lon=req.dest_lon,
+    )
+    origin = resolved.get("origin")
+    destination = resolved.get("destination")
+
+    if not destination and not origin:
+        raise HTTPException(status_code=404, detail="Could not resolve any place from the utterance.")
+
+    # Single destination lookup when origin is not given (use default corridor hub or return point)
+    if destination and not origin:
+        if req.origin_lat is not None and req.origin_lon is not None:
+            origin = {
+                "name": "Current Location",
+                "lat": req.origin_lat,
+                "lon": req.origin_lon,
+                "source": "gps",
+                "category": "gps",
+            }
+        else:
+            return {
+                "status": "ok",
+                "query": req.utterance,
+                "language": lang,
+                "origin": None,
+                "destination": destination,
+                "resolved": resolved,
+                "total_fare_inr": 0,
+                "total_duration_mins": 0,
+                "segments": [],
+                "legs": [],
+                "spoken_steps": [
+                    f"{destination['name']} స్థానం గుర్తించబడింది."
+                    if lang == "te"
+                    else (
+                        f"{destination['name']} स्थान मिल गया है।"
+                        if lang == "hi"
+                        else f"Located {destination['name']}."
+                    )
+                ],
+                "spoken_summary": (
+                    f"{destination['name']} స్థానం గుర్తించబడింది."
+                    if lang == "te"
+                    else (
+                        f"{destination['name']} स्थान मिल गया है।"
+                        if lang == "hi"
+                        else f"Located {destination['name']}."
+                    )
+                ),
+                "tts_audio_base64": None,
+            }
+
+    plan = find_best_route(origin, destination, route_mode="transit")
+    base_legs = list(plan.get("legs") or [])
+    segments: list[dict[str, Any]] = []
+
+    # Prepare concurrent ORS/OSRM segment fetches via asyncio.gather for < 3s latency
+    walk_start_task = None
+    first_from: dict[str, Any] = {}
+    if base_legs:
+        first_from = base_legs[0].get("from") or {}
+        if first_from.get("lat") is not None and first_from.get("lon") is not None:
+            walk_start_m = _haversine_km(
+                float(origin["lat"]), float(origin["lon"]),
+                float(first_from["lat"]), float(first_from["lon"]),
+            ) * 1000.0
+            if walk_start_m > 80.0:
+                walk_start_task = ors_segment_route(
+                    float(origin["lat"]), float(origin["lon"]),
+                    float(first_from["lat"]), float(first_from["lon"]),
+                    profile="foot-walking",
+                )
+
+    leg_tasks: dict[int, Any] = {}
+    for idx, leg in enumerate(base_legs):
+        mode = leg.get("mode", "direct_road")
+        fr = leg.get("from") or origin
+        to = leg.get("to") or destination
+        if not leg.get("geometry") and fr.get("lat") is not None and to.get("lat") is not None:
+            prof = "foot-walking" if mode == "walk" else "driving-car"
+            leg_tasks[idx] = ors_segment_route(
+                float(fr["lat"]), float(fr["lon"]),
+                float(to["lat"]), float(to["lon"]),
+                profile=prof,
+            )
+
+    walk_end_task = None
+    last_to: dict[str, Any] = {}
+    if base_legs:
+        last_to = base_legs[-1].get("to") or {}
+        if last_to.get("lat") is not None and last_to.get("lon") is not None:
+            walk_end_m = _haversine_km(
+                float(last_to["lat"]), float(last_to["lon"]),
+                float(destination["lat"]), float(destination["lon"]),
+            ) * 1000.0
+            if walk_end_m > 80.0:
+                walk_end_task = ors_segment_route(
+                    float(last_to["lat"]), float(last_to["lon"]),
+                    float(destination["lat"]), float(destination["lon"]),
+                    profile="foot-walking",
+                )
+
+    # Execute all needed ORS/OSRM fetches concurrently
+    coros: list[Any] = []
+    keys: list[tuple[str, int]] = []
+    if walk_start_task is not None:
+        coros.append(walk_start_task)
+        keys.append(("walk_start", -1))
+    for idx, coro in leg_tasks.items():
+        coros.append(coro)
+        keys.append(("leg", idx))
+    if walk_end_task is not None:
+        coros.append(walk_end_task)
+        keys.append(("walk_end", -1))
+
+    resolved_segments: dict[tuple[str, int], dict[str, Any]] = {}
+    if coros:
+        results = await asyncio.gather(*coros)
+        for k, res in zip(keys, results):
+            resolved_segments[k] = res
+
+    if ("walk_start", -1) in resolved_segments:
+        w1 = resolved_segments[("walk_start", -1)]
+        segments.append({
+            "mode": "walk",
+            "from": origin,
+            "to": first_from,
+            "distance_km": round(w1["distance_m"] / 1000.0, 2),
+            "duration_mins": w1["duration_mins"],
+            "fare_inr": 0,
+            "geometry": w1["geometry"],
+            "steps": w1["steps"],
+            "provider": w1["provider"],
+        })
+
+    for idx, leg in enumerate(base_legs):
+        mode = leg.get("mode", "direct_road")
+        fr = leg.get("from") or origin
+        to = leg.get("to") or destination
+        geom = leg.get("geometry")
+        steps = leg.get("steps") or []
+        dur_mins = float(leg.get("duration_mins") or 0.0)
+        dist_km = float(leg.get("distance_km") or 0.0)
+        provider = "curated_corridor"
+
+        if ("leg", idx) in resolved_segments:
+            ors_res = resolved_segments[("leg", idx)]
+            geom = ors_res["geometry"]
+            steps = ors_res["steps"]
+            if dur_mins <= 0:
+                dur_mins = ors_res["duration_mins"]
+            if dist_km <= 0:
+                dist_km = round(ors_res["distance_m"] / 1000.0, 2)
+            provider = ors_res["provider"]
+
+        segments.append({
+            "mode": mode,
+            "operator": leg.get("operator", ""),
+            "route_name": leg.get("route_name", ""),
+            "from": fr,
+            "to": to,
+            "distance_km": round(dist_km, 2),
+            "duration_mins": round(dur_mins, 1),
+            "fare_inr": leg.get("fare_inr", 0),
+            "geometry": geom,
+            "steps": steps,
+            "provider": provider,
+        })
+
+    if ("walk_end", -1) in resolved_segments:
+        w2 = resolved_segments[("walk_end", -1)]
+        segments.append({
+            "mode": "walk",
+            "from": last_to,
+            "to": destination,
+            "distance_km": round(w2["distance_m"] / 1000.0, 2),
+            "duration_mins": w2["duration_mins"],
+            "fare_inr": 0,
+            "geometry": w2["geometry"],
+            "steps": w2["steps"],
+            "provider": w2["provider"],
+        })
+
+    # Fallback single segment if base_legs was empty
+    if not segments:
+        ors_fb = await ors_segment_route(
+            float(origin["lat"]), float(origin["lon"]),
+            float(destination["lat"]), float(destination["lon"]),
+            profile="driving-car",
+        )
+        segments.append({
+            "mode": "direct_road",
+            "from": origin,
+            "to": destination,
+            "distance_km": round(ors_fb["distance_m"] / 1000.0, 2),
+            "duration_mins": ors_fb["duration_mins"],
+            "fare_inr": plan.get("total_fare_inr", 0),
+            "geometry": ors_fb["geometry"],
+            "steps": ors_fb["steps"],
+            "provider": ors_fb["provider"],
+        })
+
+    total_fare = sum(int(round(float(s.get("fare_inr", 0)))) for s in segments) or int(plan.get("total_fare_inr", 0))
+    total_dur = round(sum(float(s.get("duration_mins", 0)) for s in segments), 1)
+    total_dist = round(sum(float(s.get("distance_km", 0)) for s in segments), 2)
+
+    spoken_steps = [_localize_segment_instruction(s, lang) for s in segments]
+    if lang == "te":
+        spoken_summary = " ".join(spoken_steps) + f" మొత్తం ఛార్జీ ₹{total_fare}, సుమారు {int(round(total_dur))} నిమిషాలు."
+    elif lang == "hi":
+        spoken_summary = " ".join(spoken_steps) + f" कुल किराया ₹{total_fare}, लगभग {int(round(total_dur))} मिनट।"
+    else:
+        spoken_summary = " ".join(spoken_steps) + f" Total fare ₹{total_fare}, about {int(round(total_dur))} mins."
+
+    tts_res = await bhashini_tts(spoken_summary, source_lang=lang)
+    return {
+        **plan,
+        "status": "ok",
+        "query": req.utterance,
+        "language": lang,
+        "origin": origin,
+        "destination": destination,
+        "resolved": resolved,
+        "distance_km": total_dist,
+        "total_fare_inr": total_fare,
+        "total_duration_mins": total_dur,
+        "segments": segments,
+        "legs": segments,
+        "spoken_steps": spoken_steps,
+        "spoken_summary": spoken_summary,
+        "spoken_instruction_en": plan.get("spoken_instruction_en") or spoken_summary,
+        "spoken_instruction_te": plan.get("spoken_instruction_te") or (spoken_summary if lang == "te" else plan.get("spoken_instruction_te", "")),
+        "spoken_instruction_hi": spoken_summary if lang == "hi" else "",
+        "tts_audio_base64": tts_res.get("audio_base64"),
+    }
 
 
 @app.post("/api/call-guide")
@@ -1484,8 +1843,148 @@ def call_guide(req: CallGuideRequest, _: str = Depends(verify_vaanimarg_key)) ->
     }
 
 
+class AuthRegisterRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=120)
+    password: str = Field(..., min_length=6, max_length=128)
+    name: str = Field(..., min_length=1, max_length=80)
+    role: str = Field(default="traveller", pattern="^(traveller|contributor|admin)$")
+
+
+class AuthLoginRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=120)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class VerifyStopRequest(BaseModel):
+    stop_id: str = Field(..., min_length=1, max_length=100)
+    verified: bool = Field(default=True)
+
+
+@app.post("/api/auth/register")
+@limiter.limit("20/minute")
+def auth_register(request: Request, req: AuthRegisterRequest) -> dict[str, Any]:
+    res = register_user(email=req.email, password=req.password, name=req.name, role=req.role)
+    log_audit(res["user"]["email"], res["user"]["role"], "register", res["user"]["email"], client_ip(request))
+    return res
+
+
+@app.post("/api/auth/login")
+@limiter.limit("30/minute")
+def auth_login(request: Request, req: AuthLoginRequest) -> dict[str, Any]:
+    res = authenticate_user(email=req.email, password=req.password)
+    log_audit(res["user"]["email"], res["user"]["role"], "login", res["user"]["email"], client_ip(request))
+    return res
+
+
+@app.get("/api/auth/me")
+def auth_me(user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    return {"status": "ok", "user": user}
+
+
+@app.get("/api/gtfs/routes")
+def gtfs_routes() -> dict[str, Any]:
+    routes = list_gtfs_routes()
+    return {"status": "ok", "count": len(routes), "routes": routes}
+
+
+@app.get("/api/gtfs/next-buses")
+def gtfs_next_buses(
+    from_stop: str = Query(..., min_length=1),
+    to_stop: str | None = Query(default=None),
+    limit: int = Query(5, ge=1, le=20),
+    at_time: str | None = Query(default=None),
+) -> dict[str, Any]:
+    return get_next_buses(from_stop=from_stop, to_stop=to_stop, limit=limit, at_time=at_time)
+
+
+def _build_offline_chime_wav_b64() -> str:
+    """Generate a compact valid PCM WAV alert chime (base64) for offline 500m alight alerts."""
+    buf = io.BytesIO()
+    sr = 8000
+    dur_s = 0.25
+    n_samples = int(sr * dur_s)
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for i in range(n_samples):
+            val = int(12000 * math.sin(2.0 * math.pi * 880.0 * i / sr) * max(0.0, 1.0 - i / n_samples))
+            frames.extend(struct.pack("<h", val))
+        wf.writeframes(bytes(frames))
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+_OFFLINE_CHIME_B64 = _build_offline_chime_wav_b64()
+
+
+@app.get("/api/offline/bundle")
+def offline_bundle() -> dict[str, Any]:
+    stops_path = _stops_file()
+    routes_path = _routes_file()
+    stops = json.loads(stops_path.read_text(encoding="utf-8")) if stops_path.exists() else []
+    routes = json.loads(routes_path.read_text(encoding="utf-8")) if routes_path.exists() else []
+    gtfs = list_gtfs_routes()
+    voice_prompts = {
+        "en": {
+            "alight_500m": "You are within 500 meters of your destination stop. Please prepare to get down.",
+            "offline_ready": "Offline map pack and APSRTC timetables are ready.",
+        },
+        "te": {
+            "alight_500m": "మీరు గమ్యస్థానానికి 500 మీటర్ల దూరంలో ఉన్నారు. దయచేసి దిగడానికి సిద్ధంగా ఉండండి.",
+            "offline_ready": "ఆఫ్‌లైన్ మ్యాప్ ప్యాక్ మరియు APSRTC టైమ్‌టేబుల్స్ సిద్ధంగా ఉన్నాయి.",
+        },
+        "hi": {
+            "alight_500m": "आप अपने गंतव्य स्टॉप से 500 मीटर की दूरी पर हैं। कृपया उतरने के लिए तैयार रहें।",
+            "offline_ready": "ऑफ़लाइन मैप पैक और APSRTC समय-सारणी तैयार हैं।",
+        },
+    }
+    return {
+        "status": "ok",
+        "stops": stops,
+        "routes": routes,
+        "gtfs_routes": gtfs,
+        "voice_prompts": voice_prompts,
+        "chime_wav_base64": _OFFLINE_CHIME_B64,
+    }
+
+
+@app.get("/api/admin/audit-logs")
+def admin_audit_logs(
+    limit: int = Query(100, ge=1, le=500),
+    user: dict[str, Any] = Depends(require_roles("admin")),
+) -> dict[str, Any]:
+    return {"status": "ok", "requested_by": user["email"], "logs": get_audit_logs(limit=limit)}
+
+
+@app.post("/api/admin/verify-stop")
+def admin_verify_stop(
+    request: Request,
+    req: VerifyStopRequest,
+    user: dict[str, Any] = Depends(require_roles("admin")),
+) -> dict[str, Any]:
+    stops_path = _stops_file()
+    stops = json.loads(stops_path.read_text(encoding="utf-8")) if stops_path.exists() else []
+    found = None
+    for s in stops:
+        if s.get("stop_id") == req.stop_id:
+            s["verified"] = req.verified
+            found = s
+            break
+    if not found:
+        raise HTTPException(status_code=404, detail=f"Stop '{req.stop_id}' not found.")
+    stops_path.write_text(json.dumps(stops, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    log_audit(user["email"], user["role"], "verify_stop", req.stop_id, client_ip(request))
+    return {"status": "ok", "stop": found}
+
+
 @app.post("/api/crowdsource")
-def crowdsource(req: CrowdsourceRequest) -> dict[str, Any]:
+@limiter.limit("20/minute")
+def crowdsource(
+    request: Request,
+    req: CrowdsourceRequest,
+    user: dict[str, Any] = Depends(require_roles("contributor", "admin")),
+) -> dict[str, Any]:
     stops_path = _stops_file()
     routes_path = _routes_file()
     stops = json.loads(stops_path.read_text(encoding="utf-8")) if stops_path.exists() else []
@@ -1540,6 +2039,7 @@ def crowdsource(req: CrowdsourceRequest) -> dict[str, Any]:
 
     stops_path.write_text(json.dumps(stops, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     routes_path.write_text(json.dumps(routes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    log_audit(user["email"], user["role"], "crowdsource_stop", stop_id, client_ip(request))
 
     return {
         "status": "ok",

@@ -24,13 +24,16 @@ DB_PATH = DATA_DIR / "india_master" / "india_places.db"
 STOPS_PATH = DATA_DIR / "stops.json"
 
 NOISE_RE = re.compile(
-    r"\b(ela|yela|eppadi|how|to|go|navigate|take|me|directions|reach|vellali|velthanu|cheppu|please|nundi|undi|from|ki|ku|to|"
-    r"lo|daggara|near|station|stand|bus|railway|college|gate|route|meeku|naku|oka|the|a|an|"
-    r"nenu|నేను|వెళ్ళాలి|వెళ్లాలి|వెల్లాలి|వెళ్ళు|ఎలా|ఏలా|లే|లొ|రూట్|మార్గం)\b",
+    r"(?:\b(?:ela|yela|eppadi|how|to|go|navigate|take|me|directions|reach|vellali|velthanu|cheppu|please|nundi|undi|from|ki|ku|"
+    r"lo|daggara|near|station|stand|bus|railway|college|gate|route|junction|stop|meeku|naku|oka|the|a|an|"
+    r"nenu|mujhe|se|ko|tak|jana|jaana|hai|kaise|jaye|jaaye|chalo)\b|"
+    r"(?:^|\s)(?:నేను|వెళ్ళాలి|వెళ్లాలి|వెల్లాలి|వెళ్ళు|ఎలా|ఏలా|లే|లొ|రూట్|మార్గం|"
+    r"ఆసుపత్రి|బస్|స్టాండ్|రైల్వే|స్టేషన్|"
+    r"मुझे|से|को|तक|जाना|है|कैसे|जाएं|बस|स्टैंड|रेलवे|स्टेशन|जंक्शन|सरकारी|अस्पताल)(?=\s|$))",
     re.IGNORECASE,
 )
 SPLIT_RE = re.compile(
-    r"\s+(?:nundi|నundi|నుండి|ఉంది|Undi|from|to|ki|కి|ku|కు|->|→|=>)\s+|,|/|\|",
+    r"\s+(?:nundi|నundi|నుండి|ఉంది|Undi|from|to|ki|కి|ku|కు|se|से|ko|को|tak|तक|->|→|=>)\s+|,|/|\|",
     re.IGNORECASE,
 )
 
@@ -39,6 +42,8 @@ _COMMAND_ONLY_WORDS = {
     "please", "kindly", "find", "locate", "show", "how", "towards", "the", "a", "an",
     "ela", "yela", "vellali", "velthanu", "povachu", "nundi", "undi", "ki", "ku",
     "naku", "nenu", "నాకు", "నేను", "వెళ్ళాలి", "వెళ్లాలి", "వెల్లాలి", "వెళ్ళు", "ఎలా", "ఏలా",
+    "mujhe", "se", "ko", "tak", "jana", "jaana", "hai", "kaise", "jaye", "jaaye",
+    "मुझे", "से", "को", "तक", "जाना", "है", "कैसे", "जाएं",
 }
 
 _COMMAND_PREFIX_DEST_RE = re.compile(
@@ -150,13 +155,13 @@ def split_utterance(utterance: str) -> tuple[str | None, str | None]:
     if len(parts) == 1 and parts[0] != raw:
         return None, (None if _is_command_phrase(parts[0]) else parts[0])
 
-    # Fallback for "X nundi Y" / "X to Y" without clean split
-    m = re.search(r"(.+?)\s+(?:nundi|undi|from)\s+(.+)", raw, flags=re.IGNORECASE)
+    # Fallback for "X nundi Y" / "X to Y" / "X se Y" without clean split
+    m = re.search(r"(.+?)\s+(?:nundi|undi|from|se|से)\s+(.+)", raw, flags=re.IGNORECASE)
     if m:
         if _is_command_phrase(m.group(1)):
             return None, m.group(2)
         return m.group(1), m.group(2)
-    m = re.search(r"(.+?)\s+(?:ki|ku|to)\s+(.+)", raw, flags=re.IGNORECASE)
+    m = re.search(r"(.+?)\s+(?:ki|ku|to|ko|को|tak|तक)\s+(.+)", raw, flags=re.IGNORECASE)
     if m:
         if _is_command_phrase(m.group(1)):
             return None, m.group(2)
@@ -456,7 +461,102 @@ def resolve_place(
         if top.score >= 55:
             return top
 
+    # Stage 5: Phonetic Indic -> Latin transliteration fallback (Devanagari / Telugu)
+    if re.search(r"[\u0900-\u097F\u0C00-\u0C7F]", q):
+        latin_q = clean_place_text(_transliterate_indic(q))
+        if latin_q and latin_q != q:
+            c2 = resolve_curated_stop(latin_q, stops, min_score=78.0)
+            if c2 and c2.score >= 86.0:
+                return c2
+            d2 = search_places_db(latin_q, limit=5)
+            # Also try schwa-collapsed token variants (e.g. jaggamapeta -> jaggampeta, samalakota -> samalkot)
+            if (not d2 or d2[0].score < 85.0) and len(latin_q) >= 6:
+                compact = re.sub(r"([bcdfghjklmnpqrstvwxyz])a([bcdfghjklmnpqrstvwxyz])", r"\1\2", latin_q)
+                if compact != latin_q:
+                    d2_alt = search_places_db(compact, limit=5)
+                    if d2_alt and (not d2 or d2_alt[0].score > d2[0].score):
+                        d2 = d2_alt
+            if d2 and d2[0].score >= 55:
+                return c2 if (c2 and c2.score >= d2[0].score - 5) else d2[0]
+            if c2:
+                return c2
+
     return curated or (db_hits[0] if db_hits else None)
+
+
+_DEV_CONSONANTS = {
+    "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n",
+    "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n",
+    "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
+    "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+    "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
+    "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh",
+    "ष": "sh", "स": "s", "ह": "h", "ळ": "l", "ड़": "d", "ढ़": "dh",
+}
+_DEV_VOWELS = {
+    "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo",
+    "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऋ": "ri", "ऑ": "o", "ॲ": "e",
+}
+_DEV_MATRAS = {
+    "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u",
+    "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॉ": "o", "ॅ": "e", "ृ": "ri",
+    "ं": "n", "ँ": "n", "ः": "h", "्": "", "़": "",
+}
+_TEL_CONSONANTS = {
+    "క": "k", "ఖ": "kh", "గ": "g", "ఘ": "gh", "ఙ": "n",
+    "చ": "ch", "ఛ": "chh", "జ": "j", "ఝ": "jh", "ఞ": "n",
+    "ట": "t", "ఠ": "th", "డ": "d", "ఢ": "dh", "ణ": "n",
+    "త": "t", "థ": "th", "ద": "d", "ధ": "dh", "న": "n",
+    "ప": "p", "ఫ": "ph", "బ": "b", "భ": "bh", "మ": "m",
+    "య": "y", "ర": "r", "ల": "l", "వ": "v", "శ": "sh",
+    "ష": "sh", "స": "s", "హ": "h", "ళ": "l",
+}
+_TEL_VOWELS = {
+    "అ": "a", "ఆ": "aa", "ఇ": "i", "ఈ": "ee", "ఉ": "u", "ఊ": "oo",
+    "ఎ": "e", "ఏ": "e", "ఐ": "ai", "ఒ": "o", "ఓ": "o", "ఔ": "au",
+}
+_TEL_MATRAS = {
+    "ా": "a", "ి": "i", "ీ": "i", "ు": "u", "ూ": "u",
+    "ె": "e", "ే": "e", "ై": "ai", "ొ": "o", "ో": "o", "ౌ": "au",
+    "ం": "m", "ః": "h", "్": "",
+}
+
+
+def _transliterate_indic(text: str) -> str:
+    """Lightweight phonetic Devanagari/Telugu -> Latin transliteration for village/landmark lookup."""
+    out: list[str] = []
+    n = len(text)
+    i = 0
+    _NASALS = {"ं", "ँ", "ः", "ం", "ః"}
+    while i < n:
+        ch = text[i]
+        if ch in _DEV_CONSONANTS or ch in _TEL_CONSONANTS:
+            base = _DEV_CONSONANTS.get(ch) or _TEL_CONSONANTS.get(ch, "")
+            nxt = text[i + 1] if i + 1 < n else ""
+            if nxt in _NASALS:
+                nasal = _DEV_MATRAS.get(nxt) if nxt in _DEV_MATRAS else _TEL_MATRAS.get(nxt, "n")
+                out.append(base + "a" + nasal)
+                i += 2
+            elif nxt in _DEV_MATRAS or nxt in _TEL_MATRAS:
+                matra = _DEV_MATRAS.get(nxt) if nxt in _DEV_MATRAS else _TEL_MATRAS.get(nxt, "")
+                out.append(base + matra)
+                i += 2
+                if i < n and text[i] in ("ं", "ँ", "ం"):
+                    out.append("n")
+                    i += 1
+            else:
+                out.append(base + ("a" if i + 1 < n and text[i + 1].strip() else ""))
+                i += 1
+        elif ch in _DEV_VOWELS or ch in _TEL_VOWELS:
+            out.append(_DEV_VOWELS.get(ch) or _TEL_VOWELS.get(ch, ""))
+            i += 1
+        elif ch in _DEV_MATRAS or ch in _TEL_MATRAS:
+            out.append(_DEV_MATRAS.get(ch) if ch in _DEV_MATRAS else _TEL_MATRAS.get(ch, ""))
+            i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
 
 
 def _gemini_parse_utterance(utterance: str) -> dict[str, str] | None:
