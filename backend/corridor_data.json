@@ -1,0 +1,159 @@
+{
+  "nodes": [
+    {
+      "id": "rjy_rtc",
+      "name": "Rajahmundry RTC Complex",
+      "type": "bus_station",
+      "lat": 17.0012,
+      "lon": 81.7895,
+      "aliases": ["RTC Complex", "Rajahmundry Bus Stand", "రాజమండ్రి ఆర్టీసీ కాంప్లెక్స్", "బస్ స్టాండ్"]
+    },
+    {
+      "id": "lalacheruvu",
+      "name": "Lalacheruvu",
+      "type": "highway_stop",
+      "lat": 17.0185,
+      "lon": 81.8050,
+      "aliases": ["Lalacheruvu", "లాలాచెరువు", "Lala Cheruvu Junction"]
+    },
+    {
+      "id": "divancheruvu",
+      "name": "Divancheruvu",
+      "type": "highway_stop",
+      "lat": 17.0432,
+      "lon": 81.8388,
+      "aliases": ["Diwancheruvu", "Divancheruvu", "దివాన్ చెరువు"]
+    },
+    {
+      "id": "rajanagaram",
+      "name": "Rajanagaram Junction",
+      "type": "transfer_hub",
+      "lat": 17.0816,
+      "lon": 81.8975,
+      "aliases": ["Rajanagaram", "రాజానగరం", "Rajanagaram Center"]
+    },
+    {
+      "id": "gandepalli",
+      "name": "Gandepalli",
+      "type": "highway_stop",
+      "lat": 17.1080,
+      "lon": 81.9615,
+      "aliases": ["Gandepalli", "గండేపల్లి"]
+    },
+    {
+      "id": "rameswarampeta",
+      "name": "Rameswarampeta",
+      "type": "highway_stop",
+      "lat": 17.0942,
+      "lon": 82.0460,
+      "aliases": ["Ramesampeta", "Rameswarampeta", "రామేశంపేట"]
+    },
+    {
+      "id": "surampalem_stop",
+      "name": "Surampalem Bus Stop (ADB Road)",
+      "type": "transfer_hub",
+      "lat": 17.0890,
+      "lon": 82.0655,
+      "aliases": ["Surampalem", "సురంపాలెం", "Aditya Main Gate", "ADB Road Stop"]
+    },
+    {
+      "id": "aditya_uni",
+      "name": "Aditya University Main Block",
+      "type": "campus_poi",
+      "lat": 17.0893,
+      "lon": 82.0671,
+      "aliases": ["Aditya University", "ఆదిత్య యూనివర్సిటీ", "Aditya College", "Hackathon Venue"]
+    },
+    {
+      "id": "aditya_aec",
+      "name": "Aditya Engineering College / Buses Ground",
+      "type": "campus_poi",
+      "lat": 17.0897,
+      "lon": 82.0678,
+      "aliases": ["AEC", "Aditya Engineering College", "ఆదిత్య ఇంజనీరింగ్ కాలేజ్", "Buses Ground"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "rjy_rtc",
+      "to": "lalacheruvu",
+      "mode": "rtc_bus",
+      "route_label": "APSRTC Rajahmundry–Kakinada (via ADB Rd)",
+      "time_min": 8,
+      "fare_inr": 10,
+      "frequency_min": 15
+    },
+    {
+      "from": "lalacheruvu",
+      "to": "divancheruvu",
+      "mode": "rtc_bus",
+      "route_label": "APSRTC Rajahmundry–Kakinada (via ADB Rd)",
+      "time_min": 10,
+      "fare_inr": 10,
+      "frequency_min": 15
+    },
+    {
+      "from": "divancheruvu",
+      "to": "rajanagaram",
+      "mode": "rtc_bus",
+      "route_label": "APSRTC Rajahmundry–Kakinada (via ADB Rd)",
+      "time_min": 12,
+      "fare_inr": 15,
+      "frequency_min": 15
+    },
+    {
+      "from": "rajanagaram",
+      "to": "gandepalli",
+      "mode": "rtc_bus",
+      "route_label": "APSRTC Rajahmundry–Kakinada (via ADB Rd)",
+      "time_min": 10,
+      "fare_inr": 10,
+      "frequency_min": 15
+    },
+    {
+      "from": "gandepalli",
+      "to": "rameswarampeta",
+      "mode": "rtc_bus",
+      "route_label": "APSRTC Rajahmundry–Kakinada (via ADB Rd)",
+      "time_min": 12,
+      "fare_inr": 10,
+      "frequency_min": 15
+    },
+    {
+      "from": "rameswarampeta",
+      "to": "surampalem_stop",
+      "mode": "rtc_bus",
+      "route_label": "APSRTC Rajahmundry–Kakinada (via ADB Rd)",
+      "time_min": 6,
+      "fare_inr": 5,
+      "frequency_min": 15
+    },
+    {
+      "from": "rajanagaram",
+      "to": "surampalem_stop",
+      "mode": "shared_auto",
+      "route_label": "Shared Auto (Rajanagaram → Surampalem)",
+      "time_min": 25,
+      "fare_inr": 30,
+      "frequency_min": 10
+    },
+    {
+      "from": "surampalem_stop",
+      "to": "aditya_uni",
+      "mode": "walk",
+      "route_label": "Walk from ADB Road Gate to Aditya University",
+      "time_min": 5,
+      "fare_inr": 0,
+      "frequency_min": 0
+    },
+    {
+      "from": "surampalem_stop",
+      "to": "aditya_aec",
+      "mode": "shared_auto",
+      "route_label": "Campus Shuttle / Local Auto from Main Gate",
+      "time_min": 3,
+      "fare_inr": 10,
+      "frequency_min": 5
+    }
+  ]
+}

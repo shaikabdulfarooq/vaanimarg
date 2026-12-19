@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaaniMarg — Vernacular Transit Navigator</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+    #map { height: 100vh; width: 100vw; }
+
+    /* Top Search & Voice Bar */
+    .panel {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 1000; background: #fff; padding: 10px 12px; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: flex; gap: 8px;
+      width: min(92vw, 580px); box-sizing: border-box;
+    }
+    .panel select { padding: 8px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
+    .panel input { flex: 1; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+    .panel button { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    #micBtn { background: #dc2626; color: #fff; }
+    #goBtn { background: #1d4ed8; color: #fff; }
+
+    /* Bottom-Left Route Summary Card */
+    #infoCard {
+      position: fixed; bottom: 16px; left: 16px; z-index: 1000;
+      background: #fff; padding: 14px 16px; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2); width: min(90vw, 420px);
+      display: none; box-sizing: border-box;
+    }
+
+    /* Bottom-Right Color Legend */
+    .legend {
+      position: fixed; bottom: 16px; right: 16px; z-index: 1000;
+      background: rgba(255, 255, 255, 0.96); padding: 10px 14px; border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: 13px; line-height: 1.6;
+    }
+    .legend-title { font-weight: 700; margin-bottom: 4px; color: #111827; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; color: #374151; }
+    .swatch { display: inline-block; width: 24px; height: 0; }
+    .swatch-bus { border-top: 5px solid #1d4ed8; }
+    .swatch-auto { border-top: 5px solid #f59e0b; }
+    .swatch-walk { border-top: 4px dashed #16a34a; }
+
+    /* Custom Map Pins */
+    .pin {
+      width: 28px; height: 28px; border-radius: 50%; color: #fff;
+      font-weight: 700; font-size: 13px; display: flex; align-items: center;
+      justify-content: center; border: 2.5px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+    .pin-origin { background: #16a34a; }
+    .pin-transfer { background: #7c3aed; font-size: 15px; }
+    .pin-dest { background: #dc2626; }
+
+    /* Clean Permanent Labels */
+    .stop-tooltip {
+      background: #111827; color: #fff; border: none; border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .stop-tooltip::before { border-top-color: #111827 !important; }
+    .transfer-tooltip {
+      background: #5b21b6; color: #fff; border: none; border-radius: 6px;
+      padding: 5px 9px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 2px 10px rgba(91,33,182,0.35);
+    }
+    .transfer-tooltip::before { border-top-color: #5b21b6 !important; }
+
+    .bus-badge {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .steps-list {
+      margin: 8px 0; padding: 0; list-style: none; font-size: 13px;
+      border-top: 1px solid #e5e7eb; padding-top: 8px;
+    }
+    .steps-list li { margin-bottom: 5px; color: #374151; }
+    .pin-bus {
+      background: #2563eb; font-size: 16px; width: 32px; height: 32px;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    /* Midpoint Transit Mode Pills (Bus / Auto / Walk) */
+    .mode-pill {
+      background: #fff; color: #111827; border: 2px solid #1d4ed8;
+      border-radius: 16px; padding: 2px 8px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mode-pill.shared_auto { border-color: #f59e0b; background: #fffbeb; }
+    .mode-pill.walk { border-color: #16a34a; background: #f0fdf4; }
+    .mode-pill.rtc_bus { border-color: #1d4ed8; background: #eff6ff; }
+    .gtfs-box {
+      position: fixed; top: 16px; right: 16px; z-index: 1000;
+      background: rgba(255,255,255,0.97); padding: 10px 12px; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2); width: 250px; font-size: 12.5px;
+    }
+    .gtfs-box select, .gtfs-box button {
+      width: 100%; margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+      border: 1px solid #d1d5db; font-size: 12.5px; box-sizing: border-box;
+    }
+    .gtfs-box button { background: #1d4ed8; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .stand-pin {
+      background: #f59e0b; color: #111; border: 2px solid #fff; border-radius: 50%;
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <select id="langSelect">
+      <option value="te-IN">తెలుగు (TE)</option>
+      <option value="hi-IN">हिन्दी (HI)</option>
+      <option value="en-IN">English (EN)</option>
+    </select>
+    <input id="queryInput" type="text" placeholder="e.g., Rajanagaram nundi Aditya Engineering College ki ela vellali?" />
+    <button id="micBtn" title="Speak">🎤</button>
+    <button id="goBtn">Go</button>
+  </div>
+
+  <div id="infoCard">
+    <div id="summary" style="font-weight:700; margin-bottom:6px; color:#111827;"></div>
+    <div id="busStatus" class="bus-badge" style="display:none;"></div>
+    <ul id="stepsList" class="steps-list"></ul>
+    <div id="spokenText" style="font-size:14px; line-height:1.5; color:#1f2937; margin-top:6px;"></div>
+    <button id="replayBtn" style="margin-top:8px; padding:6px 10px; border-radius:6px; border:1px solid #ccc; background:#f9fafb; cursor:pointer;">🔊 Replay Audio</button>
+  </div>
+
+  <!-- Compact Bottom-Right Legend -->
+  <div class="legend">
+    <div class="legend-title">Transit Modes</div>
+    <div class="legend-item"><span class="swatch swatch-bus"></span> APSRTC Bus</div>
+    <div class="legend-item"><span class="swatch swatch-auto"></span> Shared Auto</div>
+    <div class="legend-item"><span class="swatch swatch-walk"></span> Walk</div>
+  </div>
+  <div class="gtfs-box">
+    <div style="font-weight:700; color:#111827;">🚌 APSRTC Timetable & Fares</div>
+    <div id="gtfsStats" style="color:#4b5563; font-size:11.5px;">Loading GTFS routes...</div>
+    <select id="gtfsOrigin"></select>
+    <select id="gtfsDest"></select>
+    <button id="checkBusBtn">Show Next Bus & Fare</button>
+    <div id="gtfsResults" style="margin-top:8px; max-height:160px; overflow-y:auto;"></div>
+  </div>
+  <div id="map"></div>
+
+  <script>
+    const map = L.map("map").setView([17.055, 81.93], 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const MODE_STYLES = {
+      rtc_bus: { color: "#1d4ed8", weight: 6, opacity: 0.9 },
+      shared_auto: { color: "#f59e0b", weight: 5, opacity: 0.9 },
+      walk: { color: "#16a34a", weight: 4, dashArray: "6, 8", opacity: 0.9 }
+    };
+
+    const MODE_NAMES = {
+      rtc_bus: "APSRTC Bus",
+      shared_auto: "Shared Auto",
+      walk: "Walk"
+    };
+
+    let routeLayer = L.layerGroup().addTo(map);
+
+    function createPinIcon(label, cssClass) {
+      return L.divIcon({
+        className: "",
+        html: `<div class="pin ${cssClass}">${label}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+    }
+
+    function drawRoute(routeData, busSchedule = null) {
+      routeLayer.clearLayers();
+      const allPoints = [];
+      const legs = routeData.legs || [];
+      if (legs.length === 0) return;
+
+      const modeIcons = { rtc_bus: "🚌", shared_auto: "🛺", walk: "🚶" };
+
+      // 1. Draw color-coded polylines + midpoint mode badge (🚌 / 🛺 / 🚶)
+      legs.forEach((leg) => {
+        const style = MODE_STYLES[leg.mode] || MODE_STYLES.rtc_bus;
+        L.polyline(leg.coords, style)
+          .bindPopup(`<b>${leg.route_label}</b><br/>₹${leg.fare_inr} • ~${leg.time_min} mins`)
+          .addTo(routeLayer);
+        allPoints.push(...leg.coords);
+
+        if (leg.coords.length >= 2) {
+          const mid = leg.coords[Math.floor(leg.coords.length / 2)];
+          const iconText = modeIcons[leg.mode] || "🚌";
+          const labelText = MODE_NAMES[leg.mode] || leg.mode;
+          const badgeIcon = L.divIcon({
+            className: "",
+            html: `<div class="mode-pill ${leg.mode}">${iconText} ${labelText}</div>`,
+            iconSize: [110, 26],
+            iconAnchor: [55, 13]
+          });
+          L.marker(mid, { icon: badgeIcon, interactive: false }).addTo(routeLayer);
+        }
+      });
+
+      // 2. Origin Marker (A)
+      const firstLeg = legs[0];
+      L.marker(firstLeg.coords[0], { icon: createPinIcon("A", "pin-origin") })
+        .bindTooltip(`Start: ${firstLeg.from}`, {
+          permanent: true, direction: "top", offset: [0, -14], className: "stop-tooltip"
+        })
+        .addTo(routeLayer);
+
+      // 3. Transfer Hub Markers (⇄)
+      for (let i = 0; i < legs.length - 1; i++) {
+        const currentLeg = legs[i];
+        const nextLeg = legs[i + 1];
+        const transferCoord = currentLeg.coords[currentLeg.coords.length - 1];
+        const nextModeName = MODE_NAMES[nextLeg.mode] || nextLeg.mode;
+        const actionText = nextLeg.mode === "walk"
+          ? `Get down here & Walk (${nextLeg.time_min} min)`
+          : `Get down here for ${nextModeName} (₹${nextLeg.fare_inr})`;
+
+        L.marker(transferCoord, { icon: createPinIcon("⇄", "pin-transfer") })
+          .bindTooltip(`${currentLeg.to}<br/>${actionText}`, {
+            permanent: true, direction: "top", offset: [0, -14], className: "transfer-tooltip"
+          })
+          .addTo(routeLayer);
+      }
+
+      // 4. Destination Marker (B)
+      const lastLeg = legs[legs.length - 1];
+      L.marker(lastLeg.coords[lastLeg.coords.length - 1], { icon: createPinIcon("B", "pin-dest") })
+        .bindTooltip(`End: ${lastLeg.to}`, {
+          permanent: true, direction: "bottom", offset: [0, 14], className: "stop-tooltip"
+        })
+        .addTo(routeLayer);
+
+      // 5. Live Pulsing Bus Pin (included in fitBounds so it stays on screen)
+      if (busSchedule && busSchedule.bus_coords) {
+        L.marker(busSchedule.bus_coords, {
+          icon: createPinIcon("🚌", "pin-bus"),
+          zIndexOffset: 1000
+        })
+          .bindTooltip(`${busSchedule.bus_no} (${busSchedule.eta_at_stop_min} min away)`, {
+            permanent: true, direction: "right", offset: [16, 0], className: "stop-tooltip"
+          })
+          .addTo(routeLayer);
+        allPoints.push(busSchedule.bus_coords);
+      }
+
+      if (allPoints.length > 0) {
+        map.fitBounds(L.latLngBounds(allPoints), { padding: [60, 60] });
+      }
+    }
+
+    let currentAudio = null;
+    let lastAudioBase64 = null;
+
+    function playAudioBase64(b64) {
+      if (!b64) return;
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
+      currentAudio = new Audio("data:audio/mp3;base64," + b64);
+      currentAudio.play().catch((err) => {
+        console.warn("Autoplay blocked; click Replay Audio:", err);
+      });
+    }
+    const UI_I18N = {
+      te: {
+        total: "మొత్తం ప్రయాణం", mins: "నిమిషాలు", arrivesIn: "లో వస్తుంది",
+        starts: "ప్రారంభం", nextBus: "తదుపరి బస్సు", replay: "🔊 మళ్ళీ వినండి",
+        finding: "ఉత్తమ మార్గం వెతుకుతున్నాము..."
+      },
+      hi: {
+        total: "कुल यात्रा", mins: "मिनट", arrivesIn: "में आएगी",
+        starts: "प्रस्थान", nextBus: "अगली बस", replay: "🔊 फिर से सुनें",
+        finding: "सबसे अच्छा रास्ता खोज रहे हैं..."
+      },
+      en: {
+        total: "Total Trip", mins: "mins", arrivesIn: "Arrives in",
+        starts: "Starts", nextBus: "Following bus", replay: "🔊 Replay Audio",
+        finding: "Finding best route..."
+      }
+    };
+
+    const STOP_I18N = {
+      "Rajahmundry RTC Complex": { te: "రాజమండ్రి ఆర్టీసీ కాంప్లెక్స్", hi: "राजामंड्री आरटीसी कॉम्प्लेक्स" },
+      "Lalacheruvu": { te: "లాలాచెరువు", hi: "लालाचेरुवु" },
+      "Divancheruvu": { te: "దివాన్ చెరువు", hi: "दिवांचेरुवु" },
+      "Rajanagaram Junction": { te: "రాజానగరం జంక్షన్", hi: "राजनगरम जंक्शन" },
+      "Gandepalli": { te: "గండేపల్లి", hi: "गंडेपल्ली" },
+      "Rameswarampeta": { te: "రామేశంపేట", hi: "रामेशमपेटा" },
+      "Surampalem Bus Stop (ADB Road)": { te: "సురంపాలెం బస్ స్టాప్", hi: "सुरमपालेम बस स्टॉप" },
+      "Aditya University Main Block": { te: "ఆదిత్య యూనివర్సిటీ", hi: "आदित्य यूनिवर्सिटी" },
+      "Aditya Engineering College / Buses Ground": { te: "ఆదిత్య ఇంజనీరింగ్ కాలేజ్", hi: "आदित्य इंजीनियरिंग कॉलेज" }
+    };
+
+    function locStop(name, lang) {
+      return (STOP_I18N[name] && STOP_I18N[name][lang]) || name;
+    }
+    async function askVaaniMarg(query) {
+      if (!query.trim()) return;
+      document.getElementById("summary").textContent = "Finding best route...";
+      document.getElementById("spokenText").textContent = "";
+      document.getElementById("infoCard").style.display = "block";
+
+      const selectedLang = document.getElementById("langSelect").value.slice(0, 2); // "te", "hi", or "en"
+      const res = await fetch("http://localhost:8000/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, language: selectedLang })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("summary").textContent = "Error: " + data.detail;
+        return;
+      }
+
+      drawRoute(data.route, data.bus_schedule);
+
+      // 1. Summary header
+      document.getElementById("summary").textContent =
+        `Total Trip: ~${data.route.total_time_min} mins • ₹${data.route.total_fare_inr}`;
+
+      // 2. Live Bus Schedule Banner
+      const busBox = document.getElementById("busStatus");
+      if (data.bus_schedule) {
+        const b = data.bus_schedule;
+        busBox.style.display = "block";
+        busBox.innerHTML =
+          `<b>🚌 ${b.bus_no}</b> — Arrives in <b>${b.eta_at_stop_min} mins</b> (${b.arrival_at_stop_time})<br/>` +
+          `📍 ${b.current_status}<br/>` +
+          `<span style="color:#4b5563;">Starts: ${b.terminal_start_time} • Following bus: ${b.following_bus_time}</span>`;
+      } else {
+        busBox.style.display = "none";
+      }
+
+      // 3. Clean Step-by-Step Leg Breakdown
+      const modeIcons = { rtc_bus: "🚌", shared_auto: "🛺", walk: "🚶" };
+      document.getElementById("stepsList").innerHTML = data.route.legs
+        .map((leg) =>
+          `<li>${modeIcons[leg.mode] || "•"} <b>${leg.from} → ${leg.to}</b> ` +
+          `(${leg.time_min}m, ₹${leg.fare_inr})</li>`
+        )
+        .join("");
+
+      // 4. Spoken Text + Audio
+      document.getElementById("spokenText").textContent = data.spoken_text;
+      lastAudioBase64 = data.audio_base64;
+      playAudioBase64(lastAudioBase64);
+    }
+
+    document.getElementById("goBtn").onclick = () => askVaaniMarg(document.getElementById("queryInput").value);
+    document.getElementById("queryInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") askVaaniMarg(e.target.value);
+    });
+    document.getElementById("replayBtn").onclick = () => playAudioBase64(lastAudioBase64);
+
+    // Browser Voice Input with clear status & error feedback
+    const micBtn = document.getElementById("micBtn");
+    micBtn.onclick = () => {
+      if (window.location.protocol === "file:") {
+        alert("Mic is blocked on file:// URLs! Serve frontend using: python -m http.server 5500 and open http://localhost:5500");
+        return;
+      }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("Speech recognition requires Google Chrome or Microsoft Edge.");
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = document.getElementById("langSelect").value;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        micBtn.textContent = "⏹️";
+        micBtn.style.background = "#16a34a";
+        document.getElementById("queryInput").placeholder = "Listening... speak now!";
+      };
+
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("queryInput").value = transcript;
+        askVaaniMarg(transcript);
+      };
+
+      rec.onerror = (e) => {
+        alert("Mic error: " + e.error + "\n(Check browser mic permission in the address bar)");
+      };
+
+      rec.onend = () => {
+        micBtn.textContent = "🎤";
+        micBtn.style.background = "#dc2626";
+        document.getElementById("queryInput").placeholder = "e.g., Rajanagaram nundi Aditya Engineering College ki ela vellali?";
+      };
+
+      rec.start();
+    };
+    // Load Auto Stands onto Map + Populate GTFS Timetable Dropdowns
+    async function initR2Layer() {
+      try {
+        // 1. Auto/Shared-Taxi Stands on Map
+        const standRes = await fetch("http://localhost:8000/stands");
+        const standData = await standRes.json();
+        standData.stands.forEach((st) => {
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="stand-pin" title="${st.name}">🛺</div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          });
+          L.marker([st.lat, st.lon], { icon })
+            .bindPopup(`<b>🛺 ${st.name}</b><br/>Routes: ${st.routes}<br/>Typical Fare: <b>${st.typical_fare}</b>`)
+            .addTo(map);
+        });
+
+        // 2. GTFS Routes & Stop Dropdowns
+        const sumRes = await fetch("http://localhost:8000/gtfs/summary");
+        const sumData = await sumRes.json();
+        document.getElementById("gtfsStats").textContent =
+          `${sumData.route_count} APSRTC routes • ${sumData.trip_count} GTFS trips`;
+
+        const origSel = document.getElementById("gtfsOrigin");
+        const destSel = document.getElementById("gtfsDest");
+        sumData.stops.forEach((s) => {
+          origSel.add(new Option(s, s));
+          destSel.add(new Option(s, s));
+        });
+        if (sumData.stops.includes("Rajamahendravaram")) origSel.value = "Rajamahendravaram";
+        if (sumData.stops.includes("Surampalem X Road")) destSel.value = "Surampalem X Road";
+      } catch (e) {
+        console.warn("R2 init error:", e);
+      }
+    }
+
+    document.getElementById("checkBusBtn").onclick = async () => {
+      const o = document.getElementById("gtfsOrigin").value;
+      const d = document.getElementById("gtfsDest").value;
+      const box = document.getElementById("gtfsResults");
+      box.textContent = "Checking GTFS...";
+      const res = await fetch(`http://localhost:8000/gtfs/next-bus?origin=${encodeURIComponent(o)}&dest=${encodeURIComponent(d)}`);
+      const data = await res.json();
+      if (!data.buses || data.buses.length === 0) {
+        box.innerHTML = "<span style='color:#dc2626;'>No direct bus found for this pair.</span>";
+        return;
+      }
+      box.innerHTML = data.buses.map((b) =>
+        `<div style="padding:5px 0; border-top:1px solid #e5e7eb;">
+          <b>${b.bus_no}</b> • <b>₹${b.fare_inr}</b><br/>
+          Dep: ${b.departure_time} → Arr: ${b.arrival_time} (${b.duration_min}m)<br/>
+          <span style="color:#1d4ed8;">Next in ${b.eta_wait_min} min</span>
+        </div>`
+      ).join("");
+    };
+
+    initR2Layer();
+  </script>
+</body>
+</html>
