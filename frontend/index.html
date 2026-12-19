@@ -31,9 +31,9 @@
       display: none; box-sizing: border-box;
     }
 
-    /* Bottom-Right Color Legend */
+    /* Top-Left Color Legend (avoids overlapping R3 box) */
     .legend {
-      position: fixed; bottom: 16px; right: 16px; z-index: 1000;
+      position: fixed; top: 16px; left: 60px; z-index: 1000;
       background: rgba(255, 255, 255, 0.96); padding: 10px 14px; border-radius: 10px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: 13px; line-height: 1.6;
     }
@@ -99,6 +99,8 @@
     .mode-pill.shared_auto { border-color: #f59e0b; background: #fffbeb; }
     .mode-pill.walk { border-color: #16a34a; background: #f0fdf4; }
     .mode-pill.rtc_bus { border-color: #1d4ed8; background: #eff6ff; }
+
+    /* Top-Right R2 GTFS Box */
     .gtfs-box {
       position: fixed; top: 16px; right: 16px; z-index: 1000;
       background: rgba(255,255,255,0.97); padding: 10px 12px; border-radius: 12px;
@@ -113,6 +115,30 @@
       background: #f59e0b; color: #111; border: 2px solid #fff; border-radius: 50%;
       width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
       font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    /* Bottom-Right R3 Offline & Safety Box */
+    .r3-bar {
+      position: fixed; bottom: 16px; right: 16px; z-index: 1000;
+      background: rgba(255,255,255,0.97); padding: 10px 12px; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.22); width: 250px; font-size: 12.5px;
+    }
+    .r3-bar button {
+      width: 100%; margin-top: 6px; padding: 7px 8px; border-radius: 7px;
+      border: none; font-weight: 600; cursor: pointer; font-size: 12.5px;
+    }
+    .btn-offline { background: #0f766e; color: #fff; }
+    .btn-sim { background: #d97706; color: #fff; }
+    .btn-sms { background: #2563eb; color: #fff; }
+    .alight-banner {
+      display: none; position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      z-index: 2000; background: #dc2626; color: #fff; padding: 12px 18px;
+      border-radius: 12px; font-weight: 700; box-shadow: 0 6px 20px rgba(220,38,38,0.45);
+      animation: pulseAlert 1s infinite;
+    }
+    @keyframes pulseAlert {
+      0%,100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.04); }
     }
   </style>
 </head>
@@ -136,13 +162,13 @@
     <button id="replayBtn" style="margin-top:8px; padding:6px 10px; border-radius:6px; border:1px solid #ccc; background:#f9fafb; cursor:pointer;">🔊 Replay Audio</button>
   </div>
 
-  <!-- Compact Bottom-Right Legend -->
   <div class="legend">
     <div class="legend-title">Transit Modes</div>
     <div class="legend-item"><span class="swatch swatch-bus"></span> APSRTC Bus</div>
     <div class="legend-item"><span class="swatch swatch-auto"></span> Shared Auto</div>
     <div class="legend-item"><span class="swatch swatch-walk"></span> Walk</div>
   </div>
+
   <div class="gtfs-box">
     <div style="font-weight:700; color:#111827;">🚌 APSRTC Timetable & Fares</div>
     <div id="gtfsStats" style="color:#4b5563; font-size:11.5px;">Loading GTFS routes...</div>
@@ -150,6 +176,44 @@
     <select id="gtfsDest"></select>
     <button id="checkBusBtn">Show Next Bus & Fare</button>
     <div id="gtfsResults" style="margin-top:8px; max-height:160px; overflow-y:auto;"></div>
+  </div>
+
+  <div id="alightBanner" class="alight-banner"></div>
+
+  <div class="r3-bar">
+    <div style="font-weight:700; color:#111827;">📡 Offline & Safety (R3)</div>
+    <div id="offlineStatus" style="font-size:11.5px; color:#4b5563; margin-top:2px;">Not downloaded yet</div>
+    <button id="downloadOfflineBtn" class="btn-offline">⬇️ Download Offline Pack</button>
+    <button id="simTripBtn" class="btn-sim">🔔 Start Trip / Test 500m Alert</button>
+    <button id="shareSmsBtn" class="btn-sms">📲 Share Live Trip via SMS</button>
+    <div id="liveDistInfo" style="font-size:11.5px; color:#111827; margin-top:6px;"></div>
+  </div>
+  <div id="smsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center;">
+    <div style="background:#fff; padding:16px; border-radius:12px; width:min(92vw, 380px); box-shadow:0 8px 28px rgba(0,0,0,0.3);">
+      <div style="font-weight:700; font-size:15px; margin-bottom:8px;">📲 Share Live Trip via SMS</div>
+      <input id="smsPhone" type="tel" placeholder="Family phone number (e.g., +91 9876543210)"
+        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; box-sizing:border-box; margin-bottom:8px;" />
+      <textarea id="smsPreview" rows="4" readonly
+        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; box-sizing:border-box; font-size:12.5px; background:#f9fafb;"></textarea>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button id="copySmsBtn" style="flex:1; padding:8px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">📋 Copy SMS</button>
+        <button id="openSmsAppBtn" style="flex:1; padding:8px; background:#2563eb; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">📱 Open SMS App</button>
+        <button id="closeSmsBtn" style="padding:8px 12px; background:#e5e7eb; color:#111; border:none; border-radius:8px; font-weight:600; cursor:pointer;">✕</button>
+      </div>
+    </div>
+  </div>
+  <div style="position:fixed; top:128px; left:60px; z-index:1000; background:rgba(255,255,255,0.97); padding:10px 12px; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.2); width:235px; font-size:12px;">
+    <div style="font-weight:700; color:#111827;">🔐 Security & Roles (R4)</div>
+    <div id="authStatus" style="color:#4b5563; margin:3px 0 6px;">Not logged in</div>
+    <div style="display:flex; gap:4px; margin-bottom:6px;">
+      <button onclick="quickLogin('traveller','traveller123')" style="flex:1; padding:5px; border:none; border-radius:6px; background:#6b7280; color:#fff; cursor:pointer; font-size:11px;">Traveller</button>
+      <button onclick="quickLogin('contributor','contrib123')" style="flex:1; padding:5px; border:none; border-radius:6px; background:#0284c7; color:#fff; cursor:pointer; font-size:11px;">Contrib</button>
+      <button onclick="quickLogin('admin','admin123')" style="flex:1; padding:5px; border:none; border-radius:6px; background:#7c3aed; color:#fff; cursor:pointer; font-size:11px;">Admin</button>
+    </div>
+    <button id="addStandTestBtn" style="width:100%; padding:6px; margin-top:4px; border:none; border-radius:6px; background:#0f766e; color:#fff; font-weight:600; cursor:pointer;">➕ Add Auto Stand (Contrib+)</button>
+    <button id="auditLogBtn" style="width:100%; padding:6px; margin-top:4px; border:none; border-radius:6px; background:#4338ca; color:#fff; font-weight:600; cursor:pointer;">📜 View Audit Logs (Admin)</button>
+    <button id="rateLimitTestBtn" style="width:100%; padding:6px; margin-top:4px; border:none; border-radius:6px; background:#dc2626; color:#fff; font-weight:600; cursor:pointer;">⚡ Test Rate Limit (429)</button>
+    <div id="r4Output" style="margin-top:6px; max-height:110px; overflow-y:auto; font-size:11px; color:#111827;"></div>
   </div>
   <div id="map"></div>
 
@@ -172,6 +236,12 @@
     };
 
     let routeLayer = L.layerGroup().addTo(map);
+    let currentRouteData = null;
+    let currentAudio = null;
+    let lastAudioBase64 = null;
+    let simTimer = null;
+    let liveDot = null;
+    let alertFired = false;
 
     function createPinIcon(label, cssClass) {
       return L.divIcon({
@@ -190,41 +260,40 @@
 
       const modeIcons = { rtc_bus: "🚌", shared_auto: "🛺", walk: "🚶" };
 
-      // 1. Draw color-coded polylines + midpoint mode badge (🚌 / 🛺 / 🚶)
       legs.forEach((leg) => {
+        const coords = leg.coords || leg.polyline || [];
+        if (coords.length < 2) return;
         const style = MODE_STYLES[leg.mode] || MODE_STYLES.rtc_bus;
-        L.polyline(leg.coords, style)
-          .bindPopup(`<b>${leg.route_label}</b><br/>₹${leg.fare_inr} • ~${leg.time_min} mins`)
+        L.polyline(coords, style)
+          .bindPopup(`<b>${leg.route_label || MODE_NAMES[leg.mode] || leg.mode}</b><br/>₹${leg.fare_inr} • ~${leg.time_min} mins`)
           .addTo(routeLayer);
-        allPoints.push(...leg.coords);
+        allPoints.push(...coords);
 
-        if (leg.coords.length >= 2) {
-          const mid = leg.coords[Math.floor(leg.coords.length / 2)];
-          const iconText = modeIcons[leg.mode] || "🚌";
-          const labelText = MODE_NAMES[leg.mode] || leg.mode;
-          const badgeIcon = L.divIcon({
-            className: "",
-            html: `<div class="mode-pill ${leg.mode}">${iconText} ${labelText}</div>`,
-            iconSize: [110, 26],
-            iconAnchor: [55, 13]
-          });
-          L.marker(mid, { icon: badgeIcon, interactive: false }).addTo(routeLayer);
-        }
+        const mid = coords[Math.floor(coords.length / 2)];
+        const iconText = modeIcons[leg.mode] || "🚌";
+        const labelText = MODE_NAMES[leg.mode] || leg.mode;
+        const badgeIcon = L.divIcon({
+          className: "",
+          html: `<div class="mode-pill ${leg.mode}">${iconText} ${labelText}</div>`,
+          iconSize: [110, 26],
+          iconAnchor: [55, 13]
+        });
+        L.marker(mid, { icon: badgeIcon, interactive: false }).addTo(routeLayer);
       });
 
-      // 2. Origin Marker (A)
       const firstLeg = legs[0];
-      L.marker(firstLeg.coords[0], { icon: createPinIcon("A", "pin-origin") })
+      const firstCoords = firstLeg.coords || firstLeg.polyline;
+      L.marker(firstCoords[0], { icon: createPinIcon("A", "pin-origin") })
         .bindTooltip(`Start: ${firstLeg.from}`, {
           permanent: true, direction: "top", offset: [0, -14], className: "stop-tooltip"
         })
         .addTo(routeLayer);
 
-      // 3. Transfer Hub Markers (⇄)
       for (let i = 0; i < legs.length - 1; i++) {
         const currentLeg = legs[i];
         const nextLeg = legs[i + 1];
-        const transferCoord = currentLeg.coords[currentLeg.coords.length - 1];
+        const curCoords = currentLeg.coords || currentLeg.polyline;
+        const transferCoord = curCoords[curCoords.length - 1];
         const nextModeName = MODE_NAMES[nextLeg.mode] || nextLeg.mode;
         const actionText = nextLeg.mode === "walk"
           ? `Get down here & Walk (${nextLeg.time_min} min)`
@@ -237,15 +306,14 @@
           .addTo(routeLayer);
       }
 
-      // 4. Destination Marker (B)
       const lastLeg = legs[legs.length - 1];
-      L.marker(lastLeg.coords[lastLeg.coords.length - 1], { icon: createPinIcon("B", "pin-dest") })
+      const lastCoords = lastLeg.coords || lastLeg.polyline;
+      L.marker(lastCoords[lastCoords.length - 1], { icon: createPinIcon("B", "pin-dest") })
         .bindTooltip(`End: ${lastLeg.to}`, {
           permanent: true, direction: "bottom", offset: [0, 14], className: "stop-tooltip"
         })
         .addTo(routeLayer);
 
-      // 5. Live Pulsing Bus Pin (included in fitBounds so it stays on screen)
       if (busSchedule && busSchedule.bus_coords) {
         L.marker(busSchedule.bus_coords, {
           icon: createPinIcon("🚌", "pin-bus"),
@@ -263,9 +331,6 @@
       }
     }
 
-    let currentAudio = null;
-    let lastAudioBase64 = null;
-
     function playAudioBase64(b64) {
       if (!b64) return;
       if (currentAudio) {
@@ -277,6 +342,7 @@
         console.warn("Autoplay blocked; click Replay Audio:", err);
       });
     }
+
     const UI_I18N = {
       te: {
         total: "మొత్తం ప్రయాణం", mins: "నిమిషాలు", arrivesIn: "లో వస్తుంది",
@@ -310,56 +376,63 @@
     function locStop(name, lang) {
       return (STOP_I18N[name] && STOP_I18N[name][lang]) || name;
     }
+
     async function askVaaniMarg(query) {
       if (!query.trim()) return;
-      document.getElementById("summary").textContent = "Finding best route...";
+      const selectedLang = document.getElementById("langSelect").value.slice(0, 2);
+      const t = UI_I18N[selectedLang] || UI_I18N.en;
+
+      document.getElementById("summary").textContent = t.finding;
       document.getElementById("spokenText").textContent = "";
       document.getElementById("infoCard").style.display = "block";
 
-      const selectedLang = document.getElementById("langSelect").value.slice(0, 2); // "te", "hi", or "en"
-      const res = await fetch("http://localhost:8000/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, language: selectedLang })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        document.getElementById("summary").textContent = "Error: " + data.detail;
-        return;
+      try {
+        const res = await fetch("http://localhost:8000/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, language: selectedLang })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          document.getElementById("summary").textContent = "Backend Error: " + (data.detail || res.status);
+          return;
+        }
+
+        drawRoute(data.route, data.bus_schedule);
+        currentRouteData = data.route;
+
+        document.getElementById("summary").textContent =
+          `${t.total}: ~${data.route.total_time_min} ${t.mins} • ₹${data.route.total_fare_inr}`;
+
+        const busBox = document.getElementById("busStatus");
+        if (data.bus_schedule) {
+          const b = data.bus_schedule;
+          busBox.style.display = "block";
+          const etaLine = selectedLang === "en"
+            ? `${t.arrivesIn} <b>${b.eta_at_stop_min} ${t.mins}</b> (${b.arrival_at_stop_time})`
+            : `<b>${b.eta_at_stop_min} ${t.mins}</b> ${t.arrivesIn} (${b.arrival_at_stop_time})`;
+          busBox.innerHTML =
+            `<b>🚌 ${b.bus_no}</b> — ${etaLine}<br/>` +
+            `<span style="color:#4b5563;">${t.starts}: ${b.terminal_start_time} • ${t.nextBus}: ${b.following_bus_time}</span>`;
+        } else {
+          busBox.style.display = "none";
+        }
+
+        const modeIcons = { rtc_bus: "🚌", shared_auto: "🛺", walk: "🚶" };
+        document.getElementById("stepsList").innerHTML = data.route.legs
+          .map((leg) =>
+            `<li>${modeIcons[leg.mode] || "•"} <b>${locStop(leg.from, selectedLang)} → ${locStop(leg.to, selectedLang)}</b> ` +
+            `(${leg.time_min} ${t.mins}, ₹${leg.fare_inr})</li>`
+          )
+          .join("");
+
+        document.getElementById("spokenText").textContent = data.spoken_text;
+        document.getElementById("replayBtn").textContent = t.replay;
+        lastAudioBase64 = data.audio_base64;
+        playAudioBase64(lastAudioBase64);
+      } catch (err) {
+        runOfflineRoute(query, selectedLang);
       }
-
-      drawRoute(data.route, data.bus_schedule);
-
-      // 1. Summary header
-      document.getElementById("summary").textContent =
-        `Total Trip: ~${data.route.total_time_min} mins • ₹${data.route.total_fare_inr}`;
-
-      // 2. Live Bus Schedule Banner
-      const busBox = document.getElementById("busStatus");
-      if (data.bus_schedule) {
-        const b = data.bus_schedule;
-        busBox.style.display = "block";
-        busBox.innerHTML =
-          `<b>🚌 ${b.bus_no}</b> — Arrives in <b>${b.eta_at_stop_min} mins</b> (${b.arrival_at_stop_time})<br/>` +
-          `📍 ${b.current_status}<br/>` +
-          `<span style="color:#4b5563;">Starts: ${b.terminal_start_time} • Following bus: ${b.following_bus_time}</span>`;
-      } else {
-        busBox.style.display = "none";
-      }
-
-      // 3. Clean Step-by-Step Leg Breakdown
-      const modeIcons = { rtc_bus: "🚌", shared_auto: "🛺", walk: "🚶" };
-      document.getElementById("stepsList").innerHTML = data.route.legs
-        .map((leg) =>
-          `<li>${modeIcons[leg.mode] || "•"} <b>${leg.from} → ${leg.to}</b> ` +
-          `(${leg.time_min}m, ₹${leg.fare_inr})</li>`
-        )
-        .join("");
-
-      // 4. Spoken Text + Audio
-      document.getElementById("spokenText").textContent = data.spoken_text;
-      lastAudioBase64 = data.audio_base64;
-      playAudioBase64(lastAudioBase64);
     }
 
     document.getElementById("goBtn").onclick = () => askVaaniMarg(document.getElementById("queryInput").value);
@@ -368,7 +441,7 @@
     });
     document.getElementById("replayBtn").onclick = () => playAudioBase64(lastAudioBase64);
 
-    // Browser Voice Input with clear status & error feedback
+    // Browser Voice Input
     const micBtn = document.getElementById("micBtn");
     micBtn.onclick = () => {
       if (window.location.protocol === "file:") {
@@ -410,10 +483,10 @@
 
       rec.start();
     };
-    // Load Auto Stands onto Map + Populate GTFS Timetable Dropdowns
+
+    // --- R2: Auto Stands & GTFS Timetable ---
     async function initR2Layer() {
       try {
-        // 1. Auto/Shared-Taxi Stands on Map
         const standRes = await fetch("http://localhost:8000/stands");
         const standData = await standRes.json();
         standData.stands.forEach((st) => {
@@ -428,7 +501,6 @@
             .addTo(map);
         });
 
-        // 2. GTFS Routes & Stop Dropdowns
         const sumRes = await fetch("http://localhost:8000/gtfs/summary");
         const sumData = await sumRes.json();
         document.getElementById("gtfsStats").textContent =
@@ -443,7 +515,7 @@
         if (sumData.stops.includes("Rajamahendravaram")) origSel.value = "Rajamahendravaram";
         if (sumData.stops.includes("Surampalem X Road")) destSel.value = "Surampalem X Road";
       } catch (e) {
-        console.warn("R2 init error:", e);
+        console.warn("R2 init error (possibly offline):", e);
       }
     }
 
@@ -452,22 +524,347 @@
       const d = document.getElementById("gtfsDest").value;
       const box = document.getElementById("gtfsResults");
       box.textContent = "Checking GTFS...";
-      const res = await fetch(`http://localhost:8000/gtfs/next-bus?origin=${encodeURIComponent(o)}&dest=${encodeURIComponent(d)}`);
-      const data = await res.json();
-      if (!data.buses || data.buses.length === 0) {
-        box.innerHTML = "<span style='color:#dc2626;'>No direct bus found for this pair.</span>";
-        return;
+      try {
+        const res = await fetch(`http://localhost:8000/gtfs/next-bus?origin=${encodeURIComponent(o)}&dest=${encodeURIComponent(d)}`);
+        const data = await res.json();
+        if (!data.buses || data.buses.length === 0) {
+          box.innerHTML = "<span style='color:#dc2626;'>No direct bus found for this pair.</span>";
+          return;
+        }
+        box.innerHTML = data.buses.map((b) =>
+          `<div style="padding:5px 0; border-top:1px solid #e5e7eb;">
+            <b>${b.bus_no}</b> • <b>₹${b.fare_inr}</b><br/>
+            Dep: ${b.departure_time} → Arr: ${b.arrival_time} (${b.duration_min}m)<br/>
+            <span style="color:#1d4ed8;">Next in ${b.eta_wait_min} min</span>
+          </div>`
+        ).join("");
+      } catch (e) {
+        box.innerHTML = "<span style='color:#0f766e;'>Offline mode active — use cached route search.</span>";
       }
-      box.innerHTML = data.buses.map((b) =>
-        `<div style="padding:5px 0; border-top:1px solid #e5e7eb;">
-          <b>${b.bus_no}</b> • <b>₹${b.fare_inr}</b><br/>
-          Dep: ${b.departure_time} → Arr: ${b.arrival_time} (${b.duration_min}m)<br/>
-          <span style="color:#1d4ed8;">Next in ${b.eta_wait_min} min</span>
-        </div>`
-      ).join("");
     };
 
     initR2Layer();
+
+    // --- R3: Offline Mode, 500m Alight Alert & SMS Share ---
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("SW error:", e));
+    }
+
+    function getOfflineBundle() {
+      const raw = localStorage.getItem("vaanimarg_offline_bundle");
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    document.getElementById("downloadOfflineBtn").onclick = async () => {
+      const status = document.getElementById("offlineStatus");
+      status.textContent = "Downloading offline bundle & map tiles...";
+      try {
+        const res = await fetch("http://localhost:8000/offline/bundle");
+        const bundle = await res.json();
+        localStorage.setItem("vaanimarg_offline_bundle", JSON.stringify(bundle));
+
+        const tiles = [
+          [11, 1489, 924], [11, 1490, 924], [11, 1491, 924],
+          [12, 2978, 1848], [12, 2979, 1848], [12, 2980, 1848], [12, 2981, 1848]
+        ];
+        await Promise.allSettled(
+          tiles.map(([z, x, y]) => fetch(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, { mode: "no-cors" }))
+        );
+
+        status.innerHTML = `<span style="color:#0f766e; font-weight:600;">✅ Offline Ready (${bundle.gtfs_route_count} routes + audio)</span>`;
+        const lang = document.getElementById("langSelect").value.slice(0, 2);
+        const prompt = bundle.offline_audio[lang]?.offline_ready;
+        if (prompt) playAudioBase64(prompt.audio_base64);
+      } catch (e) {
+        status.textContent = "Download failed (connect to backend first).";
+      }
+    };
+
+    if (getOfflineBundle()) {
+      const b = getOfflineBundle();
+      document.getElementById("offlineStatus").innerHTML =
+        `<span style="color:#0f766e; font-weight:600;">✅ Offline Ready (${b.gtfs_route_count} routes + audio)</span>`;
+    }
+
+    function runOfflineRoute(query, lang) {
+      const bundle = getOfflineBundle();
+      if (!bundle) {
+        document.getElementById("summary").textContent = "Offline! Click 'Download Offline Pack' while online first.";
+        return;
+      }
+      const nodes = bundle.corridor.nodes;
+      const edges = bundle.corridor.edges;
+      const q = query.toLowerCase();
+
+      const matched = [];
+      for (const n of nodes) {
+        const names = [n.name, n.id, ...(n.aliases || [])].map((s) => s.toLowerCase());
+        if (names.some((a) => q.includes(a))) matched.push(n.id);
+      }
+      const originId = matched.length >= 2 ? matched[0] : "rjy_rtc";
+      const destId = matched.length >= 1 ? matched[matched.length - 1] : "aditya_uni";
+
+      const adj = {};
+      nodes.forEach((n) => (adj[n.id] = []));
+      edges.forEach((e) => {
+        const pts = e.coords || e.polyline || [];
+        adj[e.from].push({ to: e.to, edge: { ...e, coords: pts } });
+        adj[e.to].push({ to: e.from, edge: { ...e, from: e.to, to: e.from, coords: [...pts].reverse() } });
+      });
+
+      const dist = {}, prev = {};
+      nodes.forEach((n) => (dist[n.id] = Infinity));
+      dist[originId] = 0;
+      const unvisited = new Set(nodes.map((n) => n.id));
+
+      while (unvisited.size) {
+        let u = [...unvisited].reduce((a, b) => (dist[a] < dist[b] ? a : b));
+        unvisited.delete(u);
+        if (u === destId || dist[u] === Infinity) break;
+        for (const { to, edge } of adj[u] || []) {
+          const alt = dist[u] + edge.time_min;
+          if (alt < dist[to]) {
+            dist[to] = alt;
+            prev[to] = { u, edge };
+          }
+        }
+      }
+
+      const legs = [];
+      let cur = destId;
+      while (prev[cur]) {
+        const { u, edge } = prev[cur];
+        const fromN = nodes.find((n) => n.id === u);
+        const toN = nodes.find((n) => n.id === cur);
+        const legCoords = (edge.coords && edge.coords.length >= 2)
+          ? edge.coords
+          : [[fromN.lat, fromN.lon], [toN.lat, toN.lon]];
+        legs.unshift({
+          from: fromN.name, to: toN.name, mode: edge.mode,
+          route_label: MODE_NAMES[edge.mode] || edge.mode,
+          time_min: edge.time_min, fare_inr: edge.fare_inr,
+          coords: legCoords
+        });
+        cur = u;
+      }
+
+      const routeData = {
+        legs,
+        total_time_min: legs.reduce((s, l) => s + l.time_min, 0),
+        total_fare_inr: legs.reduce((s, l) => s + l.fare_inr, 0)
+      };
+      currentRouteData = routeData;
+      drawRoute(routeData, null);
+
+      const t = UI_I18N[lang] || UI_I18N.en;
+      document.getElementById("summary").textContent =
+        `📴 OFFLINE • ${t.total}: ~${routeData.total_time_min} ${t.mins} • ₹${routeData.total_fare_inr}`;
+      document.getElementById("busStatus").style.display = "none";
+      const modeIcons = { rtc_bus: "🚌", shared_auto: "🛺", walk: "🚶" };
+      document.getElementById("stepsList").innerHTML = legs
+        .map((l) => `<li>${modeIcons[l.mode] || "•"} <b>${locStop(l.from, lang)} → ${locStop(l.to, lang)}</b> (${l.time_min} ${t.mins}, ₹${l.fare_inr})</li>`)
+        .join("");
+
+      const prompt = bundle.offline_audio[lang]?.route_ready;
+      if (prompt) {
+        document.getElementById("spokenText").textContent = prompt.text;
+        lastAudioBase64 = prompt.audio_base64;
+        playAudioBase64(lastAudioBase64);
+      }
+    }
+
+    function triggerAlightAlert(destName) {
+      if (alertFired) return;
+      alertFired = true;
+      const lang = document.getElementById("langSelect").value.slice(0, 2);
+      const bundle = getOfflineBundle();
+      const prompt = bundle?.offline_audio?.[lang]?.alight_500m;
+
+      const banner = document.getElementById("alightBanner");
+      banner.style.display = "block";
+      banner.textContent = `🔔 ALIGHT ALERT (< 500m): ${locStop(destName, lang)}!`;
+      setTimeout(() => (banner.style.display = "none"), 9000);
+
+      if (prompt) {
+        playAudioBase64(prompt.audio_base64);
+      } else {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), 600);
+      }
+    }
+
+    document.getElementById("simTripBtn").onclick = () => {
+      if (!currentRouteData || !currentRouteData.legs.length) {
+        alert("Search a route first, then click Start Trip!");
+        return;
+      }
+      if (simTimer) clearInterval(simTimer);
+      alertFired = false;
+
+      const allPts = currentRouteData.legs.flatMap((l) => l.coords || l.polyline || []);
+      if (allPts.length < 2) return;
+      const destPt = allPts[allPts.length - 1];
+      const destName = currentRouteData.legs[currentRouteData.legs.length - 1].to;
+
+      if ("geolocation" in navigator) {
+        navigator.geolocation.watchPosition((pos) => {
+          const d = haversineMeters(pos.coords.latitude, pos.coords.longitude, destPt[0], destPt[1]);
+          if (d <= 500) triggerAlightAlert(destName);
+        }, () => {}, { enableHighAccuracy: true });
+      }
+
+      let idx = Math.max(0, allPts.length - 12);
+      if (liveDot) map.removeLayer(liveDot);
+      liveDot = L.circleMarker(allPts[idx], { radius: 8, color: "#1d4ed8", fillColor: "#3b82f6", fillOpacity: 1 }).addTo(map);
+
+      simTimer = setInterval(() => {
+        if (idx >= allPts.length) {
+          clearInterval(simTimer);
+          document.getElementById("liveDistInfo").innerHTML = "🏁 Arrived at destination!";
+          return;
+        }
+        const pt = allPts[idx++];
+        liveDot.setLatLng(pt);
+        map.panTo(pt, { animate: true });
+        const distM = Math.round(haversineMeters(pt[0], pt[1], destPt[0], destPt[1]));
+        document.getElementById("liveDistInfo").innerHTML = `📍 Distance to stop: <b>${distM} m</b>`;
+        if (distM <= 500) triggerAlightAlert(destName);
+      }, 700);
+    };
+
+    document.getElementById("shareSmsBtn").onclick = () => {
+      if (!currentRouteData || !currentRouteData.legs.length) {
+        alert("Search a route first to share via SMS!");
+        return;
+      }
+      const first = currentRouteData.legs[0];
+      const last = currentRouteData.legs[currentRouteData.legs.length - 1];
+      const lastPts = last.coords || last.polyline || [[17.0891, 82.0657]];
+      const [lat, lon] = lastPts[lastPts.length - 1];
+      const msg =
+        `VaaniMarg Live Trip: ${first.from} -> ${last.to}. ` +
+        `Est. time: ${currentRouteData.total_time_min} mins (₹${currentRouteData.total_fare_inr}). ` +
+        `Map: https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
+
+      // On mobile devices, open native SMS app immediately
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        window.location.href = `sms:?body=${encodeURIComponent(msg)}`;
+        return;
+      }
+
+      // On desktop (laptop demo), show the SMS preview modal instead of a broken Windows prompt
+      document.getElementById("smsPreview").value = msg;
+      document.getElementById("smsModal").style.display = "flex";
+    };
+
+    document.getElementById("copySmsBtn").onclick = () => {
+      const msg = document.getElementById("smsPreview").value;
+      navigator.clipboard?.writeText(msg);
+      document.getElementById("liveDistInfo").innerHTML = "✅ SMS text copied to clipboard!";
+      document.getElementById("smsModal").style.display = "none";
+    };
+
+    document.getElementById("openSmsAppBtn").onclick = () => {
+      const phone = document.getElementById("smsPhone").value.trim();
+      const msg = document.getElementById("smsPreview").value;
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    };
+
+    document.getElementById("closeSmsBtn").onclick = () => {
+      document.getElementById("smsModal").style.display = "none";
+    };
+    // --- R4: RBAC Login, 403 Check, 429 Rate Limit & Admin Audit Logs ---
+    let authToken = null;
+
+    async function quickLogin(username, password) {
+      const out = document.getElementById("r4Output");
+      try {
+        const res = await fetch("http://localhost:8000/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          out.innerHTML = `<span style="color:#dc2626;">Login failed (${res.status}): ${data.detail}</span>`;
+          return;
+        }
+        authToken = data.access_token;
+        document.getElementById("authStatus").innerHTML =
+          `Logged in: <b>${data.user.username}</b> (<span style="color:#1d4ed8;">${data.user.role}</span>)`;
+        out.innerHTML = `<span style="color:#0f766e;">✅ Token issued for ${data.user.role}</span>`;
+      } catch (e) {
+        out.textContent = "Backend unreachable.";
+      }
+    }
+
+    document.getElementById("addStandTestBtn").onclick = async () => {
+      const out = document.getElementById("r4Output");
+      const res = await fetch("http://localhost:8000/stands", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(authToken ? { Authorization: "Bearer " + authToken } : {})
+        },
+        body: JSON.stringify({
+          name: "Surampalem Campus Gate Stand",
+          lat: 17.0895, lon: 82.0672,
+          routes: "Aditya Gate, Peddapuram", typical_fare: "₹10"
+        })
+      });
+      const data = await res.json();
+      out.innerHTML = res.ok
+        ? `<span style="color:#0f766e;">✅ 200 OK: Added "${data.name}" (audited)</span>`
+        : `<span style="color:#dc2626;">🚫 ${res.status}: ${data.detail}</span>`;
+    };
+
+    document.getElementById("auditLogBtn").onclick = async () => {
+      const out = document.getElementById("r4Output");
+      const res = await fetch("http://localhost:8000/admin/audit-logs", {
+        headers: authToken ? { Authorization: "Bearer " + authToken } : {}
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        out.innerHTML = `<span style="color:#dc2626;">🚫 ${res.status}: ${data.detail}</span>`;
+        return;
+      }
+      out.innerHTML = data.logs.slice(0, 6).map((l) =>
+        `<div style="border-top:1px solid #e5e7eb; padding:3px 0;"><b>${l.action}</b> by ${l.username} (${l.role})<br/><span style="color:#6b7280;">${l.timestamp}</span></div>`
+      ).join("");
+    };
+
+    document.getElementById("rateLimitTestBtn").onclick = async () => {
+      const out = document.getElementById("r4Output");
+      out.textContent = "Sending burst requests to /ask...";
+      let got429 = false;
+      for (let i = 1; i <= 8; i++) {
+        const res = await fetch("http://localhost:8000/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: "gandepalli", language: "en" })
+        });
+        if (res.status === 429) {
+          const d = await res.json();
+          out.innerHTML = `<span style="color:#dc2626;">⚡ HTTP 429 triggered on req #${i}: ${d.detail}</span>`;
+          got429 = true;
+          break;
+        }
+      }
+      if (!got429) out.textContent = "Click again quickly to exceed 6 req / 30s.";
+    };
   </script>
 </body>
 </html>
