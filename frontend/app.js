@@ -222,7 +222,6 @@
       gpsDenied: 'Location permission denied — using map center',
       signalSimulated: 'Simulated corridor signal (no live feed)',
       signalStatic: 'Static OSM location',
-      transitBar: 'Transit — Click on stations for more information',
       trafficBar: 'Traffic & 108 Green-Wave — Click signals for details',
       bikingBar: 'Biking — CyclOSM two-wheeler & cycle lanes',
       terrainBar: 'Terrain — Topographic contours & elevation',
@@ -381,7 +380,6 @@
       gpsDenied: 'లొకేషన్ అనుమతి లేదు — మ్యాప్ కేంద్రం వాడుతున్నాము',
       signalSimulated: 'సిమ్యులేటెడ్ కారిడార్ సిగ్నల్ (లైవ్ ఫీడ్ లేదు)',
       signalStatic: 'స్టాటిక్ OSM లొకేషన్',
-      transitBar: 'ట్రాన్సిట్ — స్టేషన్లపై నొక్కి వివరాలు చూడండి',
       trafficBar: 'ట్రాఫిక్ & 108 గ్రీన్-వేవ్ — సిగ్నల్స్ పై నొక్కండి',
       bikingBar: 'బైకింగ్ — CyclOSM సైకిల్ & టూ-వీలర్ మార్గాలు',
       terrainBar: 'టెర్రైన్ — ఎత్తు & టోపోగ్రాఫిక్ మ్యాప్',
@@ -540,7 +538,6 @@
       estFuelCar: 'अनुमानित ईंधन · ~₹8/km',
       estFuelBike: 'अनुमानित ईंधन · ~₹2.5/km',
       walkPaceNote: '~55 kcal/km · 5 km/h गति',
-      transitBar: 'ट्रांज़िट — विवरण के लिए स्टेशनों पर क्लिक करें',
       trafficBar: 'ट्रैफ़िक और 108 ग्रीन-वेव — सिग्नल पर क्लिक करें',
       bikingBar: 'बाइकिंग — दोपहिया और साइकिल लेन',
       terrainBar: 'टेरेन — स्थलाकृतिक ऊंचाई मैप',
@@ -677,7 +674,6 @@
     var badge = document.getElementById('drawerLangBadge');
     if (badge) badge.textContent = LANG_NATIVE[state.lang] || state.lang.toUpperCase();
     updateAccountStatus();
-    updateActiveLayerBar();
   }
 
   // =====================================================================
@@ -985,21 +981,6 @@
     });
   }
 
-  function updateActiveLayerBar() {
-    var bar = document.getElementById('activeLayerBar');
-    var txt = document.getElementById('activeLayerText');
-    if (!bar || !txt) return;
-    var active = Object.keys(state.activeOverlays).filter(function (k) { return state.activeOverlays[k]; });
-    if (!active.length) { bar.hidden = true; return; }
-    var primary = active[active.length - 1];
-    var mapKeys = {
-      transit: 'transitBar', traffic: 'trafficBar', biking: 'bikingBar',
-      terrain: 'terrainBar', streetview: 'streetviewBar', alerts: 'alertsBar', aqi: 'aqiBar'
-    };
-    txt.textContent = t(mapKeys[primary] || 'transitBar');
-    bar.hidden = false;
-  }
-
   function toggleOverlay(name, forceState) {
     var next = forceState != null ? forceState : !state.activeOverlays[name];
     state.activeOverlays[name] = next;
@@ -1046,7 +1027,6 @@
       if (next) fetchLiveAqi();
       else hideMetricBadgeIfUnused();
     }
-    updateActiveLayerBar();
   }
 
   function hideMetricBadgeIfUnused() {
@@ -3748,13 +3728,6 @@
     };
     document.getElementById('toggleGlobeView').onchange = function (ev) {
       map.flyTo(ev.target.checked ? [20.59, 78.96] : CORRIDOR_CENTER, ev.target.checked ? 3 : 12);
-    };
-    document.getElementById('activeLayerClose').onclick = function () {
-      Object.keys(state.activeOverlays).forEach(function (k) { if (state.activeOverlays[k]) toggleOverlay(k, false); });
-    };
-    document.getElementById('activeLayerToggle').onclick = function () {
-      var active = Object.keys(state.activeOverlays).filter(function (k) { return state.activeOverlays[k]; });
-      if (active.length) toggleOverlay(active[active.length - 1], false);
     };
 
     // Bottom-right controls & Street Strip
