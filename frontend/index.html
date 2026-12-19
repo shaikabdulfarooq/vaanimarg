@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,21 +7,23 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; font-family: system-ui, -apple-system, sans-serif; max-width: 100vw; overflow-x: hidden; }
     #map { height: 100vh; width: 100vw; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 
     /* Top Search & Voice Bar */
     .panel {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       z-index: 1000; background: #fff; padding: 10px 12px; border-radius: 12px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: flex; gap: 8px;
-      width: min(92vw, 580px); box-sizing: border-box;
+      width: min(92vw, 600px); box-sizing: border-box;
     }
-    .panel select { padding: 8px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
-    .panel input { flex: 1; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
-    .panel button { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    #micBtn { background: #dc2626; color: #fff; }
+    .panel select { padding: 8px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; color: #111827; }
+    .panel input { flex: 1; padding: 8px 10px; border: 1px solid #9ca3af; border-radius: 8px; font-size: 15px; color: #111827; min-width: 0; }
+    .panel button { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; min-height: 40px; }
+    #micBtn { background: #b91c1c; color: #fff; }
     #goBtn { background: #1d4ed8; color: #fff; }
+    #helpBtn { background: #0f766e; color: #fff; }
 
     /* Bottom-Left Route Summary Card */
     #infoCard {
@@ -31,18 +33,18 @@
       display: none; box-sizing: border-box;
     }
 
-    /* Top-Left Color Legend (avoids overlapping R3 box) */
+    /* Top-Left Color Legend */
     .legend {
       position: fixed; top: 16px; left: 60px; z-index: 1000;
       background: rgba(255, 255, 255, 0.96); padding: 10px 14px; border-radius: 10px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: 13px; line-height: 1.6;
     }
     .legend-title { font-weight: 700; margin-bottom: 4px; color: #111827; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
-    .legend-item { display: flex; align-items: center; gap: 8px; color: #374151; }
+    .legend-item { display: flex; align-items: center; gap: 8px; color: #1f2937; }
     .swatch { display: inline-block; width: 24px; height: 0; }
     .swatch-bus { border-top: 5px solid #1d4ed8; }
-    .swatch-auto { border-top: 5px solid #f59e0b; }
-    .swatch-walk { border-top: 4px dashed #16a34a; }
+    .swatch-auto { border-top: 5px solid #d97706; }
+    .swatch-walk { border-top: 4px dashed #15803d; }
 
     /* Custom Map Pins */
     .pin {
@@ -51,9 +53,9 @@
       justify-content: center; border: 2.5px solid #fff;
       box-shadow: 0 2px 8px rgba(0,0,0,0.35);
     }
-    .pin-origin { background: #16a34a; }
-    .pin-transfer { background: #7c3aed; font-size: 15px; }
-    .pin-dest { background: #dc2626; }
+    .pin-origin { background: #15803d; }
+    .pin-transfer { background: #6d28d9; font-size: 15px; }
+    .pin-dest { background: #b91c1c; }
 
     /* Clean Permanent Labels */
     .stop-tooltip {
@@ -70,7 +72,7 @@
     .transfer-tooltip::before { border-top-color: #5b21b6 !important; }
 
     .bus-badge {
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
       padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px;
       line-height: 1.45;
     }
@@ -78,26 +80,26 @@
       margin: 8px 0; padding: 0; list-style: none; font-size: 13px;
       border-top: 1px solid #e5e7eb; padding-top: 8px;
     }
-    .steps-list li { margin-bottom: 5px; color: #374151; }
+    .steps-list li { margin-bottom: 5px; color: #1f2937; }
     .pin-bus {
-      background: #2563eb; font-size: 16px; width: 32px; height: 32px;
+      background: #1d4ed8; font-size: 16px; width: 32px; height: 32px;
       animation: pulse 1.8s infinite;
     }
     @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
-      70% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(29, 78, 216, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0); }
     }
 
-    /* Midpoint Transit Mode Pills (Bus / Auto / Walk) */
+    /* Midpoint Transit Mode Pills */
     .mode-pill {
       background: #fff; color: #111827; border: 2px solid #1d4ed8;
       border-radius: 16px; padding: 2px 8px; font-size: 12px; font-weight: 700;
       white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
       display: inline-flex; align-items: center; gap: 4px;
     }
-    .mode-pill.shared_auto { border-color: #f59e0b; background: #fffbeb; }
-    .mode-pill.walk { border-color: #16a34a; background: #f0fdf4; }
+    .mode-pill.shared_auto { border-color: #d97706; background: #fffbeb; }
+    .mode-pill.walk { border-color: #15803d; background: #f0fdf4; }
     .mode-pill.rtc_bus { border-color: #1d4ed8; background: #eff6ff; }
 
     /* Top-Right R2 GTFS Box */
@@ -108,9 +110,9 @@
     }
     .gtfs-box select, .gtfs-box button {
       width: 100%; margin-top: 6px; padding: 6px 8px; border-radius: 6px;
-      border: 1px solid #d1d5db; font-size: 12.5px; box-sizing: border-box;
+      border: 1px solid #9ca3af; font-size: 12.5px; box-sizing: border-box;
     }
-    .gtfs-box button { background: #1d4ed8; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .gtfs-box button { background: #1d4ed8; color: #fff; border: none; font-weight: 600; cursor: pointer; min-height: 36px; }
     .stand-pin {
       background: #f59e0b; color: #111; border: 2px solid #fff; border-radius: 50%;
       width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
@@ -125,97 +127,174 @@
     }
     .r3-bar button {
       width: 100%; margin-top: 6px; padding: 7px 8px; border-radius: 7px;
-      border: none; font-weight: 600; cursor: pointer; font-size: 12.5px;
+      border: none; font-weight: 600; cursor: pointer; font-size: 12.5px; min-height: 36px;
     }
     .btn-offline { background: #0f766e; color: #fff; }
-    .btn-sim { background: #d97706; color: #fff; }
-    .btn-sms { background: #2563eb; color: #fff; }
+    .btn-sim { background: #b45309; color: #fff; }
+    .btn-sms { background: #1d4ed8; color: #fff; }
+
+    /* R4 Security Box */
+    #r4Box {
+      position: fixed; top: 128px; left: 60px; z-index: 1000;
+      background: rgba(255,255,255,0.97); padding: 10px 12px; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2); width: 235px; font-size: 12px;
+    }
+
     .alight-banner {
       display: none; position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
-      z-index: 2000; background: #dc2626; color: #fff; padding: 12px 18px;
-      border-radius: 12px; font-weight: 700; box-shadow: 0 6px 20px rgba(220,38,38,0.45);
+      z-index: 2000; background: #b91c1c; color: #fff; padding: 12px 18px;
+      border-radius: 12px; font-weight: 700; box-shadow: 0 6px 20px rgba(185,28,28,0.45);
       animation: pulseAlert 1s infinite;
     }
     @keyframes pulseAlert {
       0%,100% { transform: translateX(-50%) scale(1); }
       50% { transform: translateX(-50%) scale(1.04); }
     }
+
+    /* Onboarding Modal (4 steps, replayable) */
+    #onboardModal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 4000; align-items: center; justify-content: center; padding: 12px;
+    }
+    .onboard-card {
+      background: #fff; border-radius: 14px; padding: 18px; width: min(94vw, 340px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35); text-align: center;
+    }
+    .onboard-card h2 { margin: 0 0 8px; font-size: 18px; color: #111827; }
+    .onboard-card p { font-size: 14px; color: #374151; line-height: 1.5; min-height: 54px; }
+    .onboard-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .onboard-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 44px; }
+
+    /* Mobile Drawer Toggle Bar (visible on <= 600px / 360px phones) */
+    .mobile-tabs { display: none; }
+
+    @media (max-width: 600px) {
+      .panel { top: 8px; width: 96vw; padding: 6px 8px; gap: 4px; }
+      .panel select { max-width: 78px; font-size: 12px; padding: 6px 4px; }
+      .panel input { font-size: 13px; min-width: 0; padding: 6px 8px; }
+      .panel button { padding: 6px 8px; min-height: 40px; }
+      #helpBtn { display: none; }
+
+      .legend { display: none; }
+      #infoCard { bottom: 58px; left: 2vw; width: 96vw; max-height: 40vh; overflow-y: auto; padding: 10px 12px; }
+
+      .gtfs-box, .r3-bar, #r4Box {
+        display: none; position: fixed !important; bottom: 58px !important; top: auto !important;
+        left: 2vw !important; right: auto !important; width: 96vw !important;
+        max-height: 55vh; overflow-y: auto; box-sizing: border-box;
+      }
+      .gtfs-box.mob-open, .r3-bar.mob-open, #r4Box.mob-open { display: block !important; }
+
+      .mobile-tabs {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1500;
+        background: #111827; padding: 6px; gap: 6px; box-sizing: border-box;
+      }
+      .mobile-tabs button {
+        flex: 1; padding: 10px 4px; border: none; border-radius: 8px;
+        background: #1f2937; color: #fff; font-size: 12px; font-weight: 600; min-height: 42px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="panel">
-    <select id="langSelect">
+  <header class="panel" role="search">
+    <select id="langSelect" aria-label="Select language">
       <option value="te-IN">తెలుగు (TE)</option>
       <option value="hi-IN">हिन्दी (HI)</option>
       <option value="en-IN">English (EN)</option>
     </select>
-    <input id="queryInput" type="text" placeholder="e.g., Rajanagaram nundi Aditya Engineering College ki ela vellali?" />
-    <button id="micBtn" title="Speak">🎤</button>
-    <button id="goBtn">Go</button>
-  </div>
+    <input id="queryInput" type="text" aria-label="Destination village or stop" placeholder="గ్రామం పేరు చెప్పండి (ఉదా: గండేపల్లి)" />
+    <button id="micBtn" title="Speak" aria-label="Speak destination">🎤</button>
+    <button id="goBtn" aria-label="Find route">వెళ్ళు</button>
+    <button id="helpBtn" title="Guide" aria-label="Replay onboarding guide">❓</button>
+  </header>
 
-  <div id="infoCard">
+  <section id="infoCard" aria-live="polite">
     <div id="summary" style="font-weight:700; margin-bottom:6px; color:#111827;"></div>
     <div id="busStatus" class="bus-badge" style="display:none;"></div>
     <ul id="stepsList" class="steps-list"></ul>
     <div id="spokenText" style="font-size:14px; line-height:1.5; color:#1f2937; margin-top:6px;"></div>
-    <button id="replayBtn" style="margin-top:8px; padding:6px 10px; border-radius:6px; border:1px solid #ccc; background:#f9fafb; cursor:pointer;">🔊 Replay Audio</button>
-  </div>
+    <button id="replayBtn" style="margin-top:8px; padding:8px 12px; border-radius:6px; border:1px solid #9ca3af; background:#f9fafb; color:#111827; cursor:pointer; font-weight:600;">🔊 మళ్ళీ వినండి</button>
+  </section>
 
-  <div class="legend">
-    <div class="legend-title">Transit Modes</div>
-    <div class="legend-item"><span class="swatch swatch-bus"></span> APSRTC Bus</div>
-    <div class="legend-item"><span class="swatch swatch-auto"></span> Shared Auto</div>
-    <div class="legend-item"><span class="swatch swatch-walk"></span> Walk</div>
-  </div>
+  <aside class="legend" aria-label="Transit mode legend">
+    <div id="legendTitle" class="legend-title">Transit Modes</div>
+    <div class="legend-item"><span class="swatch swatch-bus"></span> <span id="legBus">APSRTC Bus</span></div>
+    <div class="legend-item"><span class="swatch swatch-auto"></span> <span id="legAuto">Shared Auto</span></div>
+    <div class="legend-item"><span class="swatch swatch-walk"></span> <span id="legWalk">Walk</span></div>
+  </aside>
 
-  <div class="gtfs-box">
-    <div style="font-weight:700; color:#111827;">🚌 APSRTC Timetable & Fares</div>
-    <div id="gtfsStats" style="color:#4b5563; font-size:11.5px;">Loading GTFS routes...</div>
-    <select id="gtfsOrigin"></select>
-    <select id="gtfsDest"></select>
+  <aside class="gtfs-box" aria-label="APSRTC timetable and fares">
+    <div id="gtfsTitle" style="font-weight:700; color:#111827;">🚌 APSRTC Timetable & Fares</div>
+    <div id="gtfsStats" style="color:#374151; font-size:11.5px;">Loading GTFS routes...</div>
+    <select id="gtfsOrigin" aria-label="Origin bus stop"></select>
+    <select id="gtfsDest" aria-label="Destination bus stop"></select>
     <button id="checkBusBtn">Show Next Bus & Fare</button>
     <div id="gtfsResults" style="margin-top:8px; max-height:160px; overflow-y:auto;"></div>
-  </div>
+  </aside>
 
-  <div id="alightBanner" class="alight-banner"></div>
+  <div id="alightBanner" class="alight-banner" role="alert"></div>
 
-  <div class="r3-bar">
-    <div style="font-weight:700; color:#111827;">📡 Offline & Safety (R3)</div>
-    <div id="offlineStatus" style="font-size:11.5px; color:#4b5563; margin-top:2px;">Not downloaded yet</div>
+  <aside class="r3-bar" aria-label="Offline mode and safety controls">
+    <div id="r3Title" style="font-weight:700; color:#111827;">📡 Offline & Safety (R3)</div>
+    <div id="offlineStatus" style="font-size:11.5px; color:#374151; margin-top:2px;">Not downloaded yet</div>
     <button id="downloadOfflineBtn" class="btn-offline">⬇️ Download Offline Pack</button>
     <button id="simTripBtn" class="btn-sim">🔔 Start Trip / Test 500m Alert</button>
     <button id="shareSmsBtn" class="btn-sms">📲 Share Live Trip via SMS</button>
     <div id="liveDistInfo" style="font-size:11.5px; color:#111827; margin-top:6px;"></div>
-  </div>
-  <div id="smsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center;">
+  </aside>
+
+  <div id="smsModal" role="dialog" aria-modal="true" aria-labelledby="smsModalTitle" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center;">
     <div style="background:#fff; padding:16px; border-radius:12px; width:min(92vw, 380px); box-shadow:0 8px 28px rgba(0,0,0,0.3);">
-      <div style="font-weight:700; font-size:15px; margin-bottom:8px;">📲 Share Live Trip via SMS</div>
-      <input id="smsPhone" type="tel" placeholder="Family phone number (e.g., +91 9876543210)"
-        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; box-sizing:border-box; margin-bottom:8px;" />
-      <textarea id="smsPreview" rows="4" readonly
-        style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; box-sizing:border-box; font-size:12.5px; background:#f9fafb;"></textarea>
+      <div id="smsModalTitle" style="font-weight:700; font-size:15px; margin-bottom:8px; color:#111827;">📲 Share Live Trip via SMS</div>
+      <input id="smsPhone" type="tel" aria-label="Family phone number" placeholder="+91 9876543210"
+        style="width:100%; padding:8px; border:1px solid #9ca3af; border-radius:8px; box-sizing:border-box; margin-bottom:8px;" />
+      <textarea id="smsPreview" rows="4" readonly aria-label="SMS message preview"
+        style="width:100%; padding:8px; border:1px solid #9ca3af; border-radius:8px; box-sizing:border-box; font-size:12.5px; background:#f9fafb; color:#111827;"></textarea>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button id="copySmsBtn" style="flex:1; padding:8px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">📋 Copy SMS</button>
-        <button id="openSmsAppBtn" style="flex:1; padding:8px; background:#2563eb; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">📱 Open SMS App</button>
-        <button id="closeSmsBtn" style="padding:8px 12px; background:#e5e7eb; color:#111; border:none; border-radius:8px; font-weight:600; cursor:pointer;">✕</button>
+        <button id="openSmsAppBtn" style="flex:1; padding:8px; background:#1d4ed8; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">📱 Open SMS App</button>
+        <button id="closeSmsBtn" aria-label="Close SMS dialog" style="padding:8px 12px; background:#e5e7eb; color:#111827; border:none; border-radius:8px; font-weight:600; cursor:pointer;">✕</button>
       </div>
     </div>
   </div>
-  <div style="position:fixed; top:128px; left:60px; z-index:1000; background:rgba(255,255,255,0.97); padding:10px 12px; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.2); width:235px; font-size:12px;">
-    <div style="font-weight:700; color:#111827;">🔐 Security & Roles (R4)</div>
-    <div id="authStatus" style="color:#4b5563; margin:3px 0 6px;">Not logged in</div>
+
+  <aside id="r4Box" aria-label="Security and role controls">
+    <div id="r4Title" style="font-weight:700; color:#111827;">🔐 Security & Roles (R4)</div>
+    <div id="authStatus" style="color:#374151; margin:3px 0 6px;">Not logged in</div>
     <div style="display:flex; gap:4px; margin-bottom:6px;">
-      <button onclick="quickLogin('traveller','traveller123')" style="flex:1; padding:5px; border:none; border-radius:6px; background:#6b7280; color:#fff; cursor:pointer; font-size:11px;">Traveller</button>
-      <button onclick="quickLogin('contributor','contrib123')" style="flex:1; padding:5px; border:none; border-radius:6px; background:#0284c7; color:#fff; cursor:pointer; font-size:11px;">Contrib</button>
-      <button onclick="quickLogin('admin','admin123')" style="flex:1; padding:5px; border:none; border-radius:6px; background:#7c3aed; color:#fff; cursor:pointer; font-size:11px;">Admin</button>
+      <button id="r4TravBtn" onclick="quickLogin('traveller','traveller123')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; background:#4b5563; color:#fff; cursor:pointer; font-size:11px; font-weight:600;">Traveller</button>
+      <button id="r4ConBtn" onclick="quickLogin('contributor','contrib123')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; background:#0369a1; color:#fff; cursor:pointer; font-size:11px; font-weight:600;">Contrib</button>
+      <button id="r4AdmBtn" onclick="quickLogin('admin','admin123')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; background:#6d28d9; color:#fff; cursor:pointer; font-size:11px; font-weight:600;">Admin</button>
     </div>
-    <button id="addStandTestBtn" style="width:100%; padding:6px; margin-top:4px; border:none; border-radius:6px; background:#0f766e; color:#fff; font-weight:600; cursor:pointer;">➕ Add Auto Stand (Contrib+)</button>
-    <button id="auditLogBtn" style="width:100%; padding:6px; margin-top:4px; border:none; border-radius:6px; background:#4338ca; color:#fff; font-weight:600; cursor:pointer;">📜 View Audit Logs (Admin)</button>
-    <button id="rateLimitTestBtn" style="width:100%; padding:6px; margin-top:4px; border:none; border-radius:6px; background:#dc2626; color:#fff; font-weight:600; cursor:pointer;">⚡ Test Rate Limit (429)</button>
+    <button id="addStandTestBtn" style="width:100%; padding:7px; margin-top:4px; border:none; border-radius:6px; background:#0f766e; color:#fff; font-weight:600; cursor:pointer;">➕ Add Auto Stand (Contrib+)</button>
+    <button id="auditLogBtn" style="width:100%; padding:7px; margin-top:4px; border:none; border-radius:6px; background:#4338ca; color:#fff; font-weight:600; cursor:pointer;">📜 View Audit Logs (Admin)</button>
+    <button id="rateLimitTestBtn" style="width:100%; padding:7px; margin-top:4px; border:none; border-radius:6px; background:#b91c1c; color:#fff; font-weight:600; cursor:pointer;">⚡ Test Rate Limit (429)</button>
     <div id="r4Output" style="margin-top:6px; max-height:110px; overflow-y:auto; font-size:11px; color:#111827;"></div>
+  </aside>
+
+  <!-- Replayable 4-Step Onboarding Modal -->
+  <div id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+    <div class="onboard-card">
+      <div id="obStep" style="font-size:12px; font-weight:700; color:#1d4ed8; margin-bottom:4px;"></div>
+      <h2 id="obTitle"></h2>
+      <p id="obDesc"></p>
+      <div class="onboard-actions">
+        <button id="obSkipBtn" style="background:#e5e7eb; color:#111827;"></button>
+        <button id="obNextBtn" style="background:#1d4ed8; color:#fff;"></button>
+      </div>
+    </div>
   </div>
-  <div id="map"></div>
+
+  <!-- 360px Mobile Bottom Navigation Bar -->
+  <nav class="mobile-tabs" aria-label="Mobile tools">
+    <button onclick="toggleMobDrawer('gtfs')" id="mobBusBtn">🚌 Bus</button>
+    <button onclick="toggleMobDrawer('r3')" id="mobOffBtn">📡 Offline</button>
+    <button onclick="toggleMobDrawer('r4')" id="mobSecBtn">🔐 Roles</button>
+    <button onclick="openOnboarding(true)" id="mobHelpBtn">❓ Guide</button>
+  </nav>
+
+  <main id="map" role="region" aria-label="East Godavari transit map"></main>
 
   <script>
     const map = L.map("map").setView([17.055, 81.93], 11);
@@ -225,8 +304,8 @@
 
     const MODE_STYLES = {
       rtc_bus: { color: "#1d4ed8", weight: 6, opacity: 0.9 },
-      shared_auto: { color: "#f59e0b", weight: 5, opacity: 0.9 },
-      walk: { color: "#16a34a", weight: 4, dashArray: "6, 8", opacity: 0.9 }
+      shared_auto: { color: "#d97706", weight: 5, opacity: 0.9 },
+      walk: { color: "#15803d", weight: 4, dashArray: "6, 8", opacity: 0.9 }
     };
 
     const MODE_NAMES = {
@@ -343,6 +422,15 @@
       });
     }
 
+    // Native Browser TTS helper (reads alerts/onboarding aloud in selected language)
+    function speakNativeTTS(text) {
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = document.getElementById("langSelect").value;
+      window.speechSynthesis.speak(u);
+    }
+
     const UI_I18N = {
       te: {
         total: "మొత్తం ప్రయాణం", mins: "నిమిషాలు", arrivesIn: "లో వస్తుంది",
@@ -413,7 +501,7 @@
             : `<b>${b.eta_at_stop_min} ${t.mins}</b> ${t.arrivesIn} (${b.arrival_at_stop_time})`;
           busBox.innerHTML =
             `<b>🚌 ${b.bus_no}</b> — ${etaLine}<br/>` +
-            `<span style="color:#4b5563;">${t.starts}: ${b.terminal_start_time} • ${t.nextBus}: ${b.following_bus_time}</span>`;
+            `<span style="color:#374151;">${t.starts}: ${b.terminal_start_time} • ${t.nextBus}: ${b.following_bus_time}</span>`;
         } else {
           busBox.style.display = "none";
         }
@@ -429,7 +517,8 @@
         document.getElementById("spokenText").textContent = data.spoken_text;
         document.getElementById("replayBtn").textContent = t.replay;
         lastAudioBase64 = data.audio_base64;
-        playAudioBase64(lastAudioBase64);
+        if (lastAudioBase64) playAudioBase64(lastAudioBase64);
+        else speakNativeTTS(data.spoken_text);
       } catch (err) {
         runOfflineRoute(query, selectedLang);
       }
@@ -439,7 +528,10 @@
     document.getElementById("queryInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") askVaaniMarg(e.target.value);
     });
-    document.getElementById("replayBtn").onclick = () => playAudioBase64(lastAudioBase64);
+    document.getElementById("replayBtn").onclick = () => {
+      if (lastAudioBase64) playAudioBase64(lastAudioBase64);
+      else speakNativeTTS(document.getElementById("spokenText").textContent);
+    };
 
     // Browser Voice Input
     const micBtn = document.getElementById("micBtn");
@@ -461,7 +553,7 @@
 
       rec.onstart = () => {
         micBtn.textContent = "⏹️";
-        micBtn.style.background = "#16a34a";
+        micBtn.style.background = "#15803d";
         document.getElementById("queryInput").placeholder = "Listening... speak now!";
       };
 
@@ -477,8 +569,8 @@
 
       rec.onend = () => {
         micBtn.textContent = "🎤";
-        micBtn.style.background = "#dc2626";
-        document.getElementById("queryInput").placeholder = "e.g., Rajanagaram nundi Aditya Engineering College ki ela vellali?";
+        micBtn.style.background = "#b91c1c";
+        applyLanguageUI();
       };
 
       rec.start();
@@ -504,7 +596,7 @@
         const sumRes = await fetch("http://localhost:8000/gtfs/summary");
         const sumData = await sumRes.json();
         document.getElementById("gtfsStats").textContent =
-          `${sumData.route_count} APSRTC routes • ${sumData.trip_count} GTFS trips`;
+          `${sumData.route_count} APSRTC • ${sumData.trip_count} GTFS`;
 
         const origSel = document.getElementById("gtfsOrigin");
         const destSel = document.getElementById("gtfsDest");
@@ -528,7 +620,7 @@
         const res = await fetch(`http://localhost:8000/gtfs/next-bus?origin=${encodeURIComponent(o)}&dest=${encodeURIComponent(d)}`);
         const data = await res.json();
         if (!data.buses || data.buses.length === 0) {
-          box.innerHTML = "<span style='color:#dc2626;'>No direct bus found for this pair.</span>";
+          box.innerHTML = "<span style='color:#b91c1c;'>No direct bus found for this pair.</span>";
           return;
         }
         box.innerHTML = data.buses.map((b) =>
@@ -696,12 +788,7 @@
       if (prompt) {
         playAudioBase64(prompt.audio_base64);
       } else {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.frequency.value = 880;
-        osc.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => osc.stop(), 600);
+        speakNativeTTS(banner.textContent);
       }
     }
 
@@ -739,7 +826,7 @@
         liveDot.setLatLng(pt);
         map.panTo(pt, { animate: true });
         const distM = Math.round(haversineMeters(pt[0], pt[1], destPt[0], destPt[1]));
-        document.getElementById("liveDistInfo").innerHTML = `📍 Distance to stop: <b>${distM} m</b>`;
+        document.getElementById("liveDistInfo").innerHTML = `📍 ${distM} m`;
         if (distM <= 500) triggerAlightAlert(destName);
       }, 700);
     };
@@ -758,14 +845,12 @@
         `Est. time: ${currentRouteData.total_time_min} mins (₹${currentRouteData.total_fare_inr}). ` +
         `Map: https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
 
-      // On mobile devices, open native SMS app immediately
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (isMobile) {
         window.location.href = `sms:?body=${encodeURIComponent(msg)}`;
         return;
       }
 
-      // On desktop (laptop demo), show the SMS preview modal instead of a broken Windows prompt
       document.getElementById("smsPreview").value = msg;
       document.getElementById("smsModal").style.display = "flex";
     };
@@ -773,7 +858,7 @@
     document.getElementById("copySmsBtn").onclick = () => {
       const msg = document.getElementById("smsPreview").value;
       navigator.clipboard?.writeText(msg);
-      document.getElementById("liveDistInfo").innerHTML = "✅ SMS text copied to clipboard!";
+      document.getElementById("liveDistInfo").innerHTML = "✅ SMS copied!";
       document.getElementById("smsModal").style.display = "none";
     };
 
@@ -786,6 +871,7 @@
     document.getElementById("closeSmsBtn").onclick = () => {
       document.getElementById("smsModal").style.display = "none";
     };
+
     // --- R4: RBAC Login, 403 Check, 429 Rate Limit & Admin Audit Logs ---
     let authToken = null;
 
@@ -799,12 +885,12 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          out.innerHTML = `<span style="color:#dc2626;">Login failed (${res.status}): ${data.detail}</span>`;
+          out.innerHTML = `<span style="color:#b91c1c;">Login failed (${res.status}): ${data.detail}</span>`;
           return;
         }
         authToken = data.access_token;
         document.getElementById("authStatus").innerHTML =
-          `Logged in: <b>${data.user.username}</b> (<span style="color:#1d4ed8;">${data.user.role}</span>)`;
+          `<b>${data.user.username}</b> (<span style="color:#1d4ed8;">${data.user.role}</span>)`;
         out.innerHTML = `<span style="color:#0f766e;">✅ Token issued for ${data.user.role}</span>`;
       } catch (e) {
         out.textContent = "Backend unreachable.";
@@ -827,8 +913,8 @@
       });
       const data = await res.json();
       out.innerHTML = res.ok
-        ? `<span style="color:#0f766e;">✅ 200 OK: Added "${data.name}" (audited)</span>`
-        : `<span style="color:#dc2626;">🚫 ${res.status}: ${data.detail}</span>`;
+        ? `<span style="color:#0f766e;">✅ 200 OK: Added "${data.name}"</span>`
+        : `<span style="color:#b91c1c;">🚫 ${res.status}: ${data.detail}</span>`;
     };
 
     document.getElementById("auditLogBtn").onclick = async () => {
@@ -838,17 +924,17 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        out.innerHTML = `<span style="color:#dc2626;">🚫 ${res.status}: ${data.detail}</span>`;
+        out.innerHTML = `<span style="color:#b91c1c;">🚫 ${res.status}: ${data.detail}</span>`;
         return;
       }
       out.innerHTML = data.logs.slice(0, 6).map((l) =>
-        `<div style="border-top:1px solid #e5e7eb; padding:3px 0;"><b>${l.action}</b> by ${l.username} (${l.role})<br/><span style="color:#6b7280;">${l.timestamp}</span></div>`
+        `<div style="border-top:1px solid #e5e7eb; padding:3px 0;"><b>${l.action}</b> by ${l.username} (${l.role})<br/><span style="color:#4b5563;">${l.timestamp}</span></div>`
       ).join("");
     };
 
     document.getElementById("rateLimitTestBtn").onclick = async () => {
       const out = document.getElementById("r4Output");
-      out.textContent = "Sending burst requests to /ask...";
+      out.textContent = "Testing rate limit...";
       let got429 = false;
       for (let i = 1; i <= 8; i++) {
         const res = await fetch("http://localhost:8000/ask", {
@@ -858,13 +944,165 @@
         });
         if (res.status === 429) {
           const d = await res.json();
-          out.innerHTML = `<span style="color:#dc2626;">⚡ HTTP 429 triggered on req #${i}: ${d.detail}</span>`;
+          out.innerHTML = `<span style="color:#b91c1c;">⚡ HTTP 429 on req #${i}: ${d.detail}</span>`;
           got429 = true;
           break;
         }
       }
       if (!got429) out.textContent = "Click again quickly to exceed 6 req / 30s.";
     };
+
+    // --- R5: Complete EN/TE/HI UI Translation, Mobile Drawers & 4-Step Onboarding ---
+    const FULL_I18N = {
+      en: {
+        placeholder: "Speak or type village (e.g., Gandepalli)",
+        go: "Go", legendTitle: "Transit Modes", legBus: "APSRTC Bus", legAuto: "Shared Auto", legWalk: "Walk",
+        gtfsTitle: "🚌 APSRTC Timetable & Fares", checkBus: "Show Next Bus & Fare",
+        r3Title: "📡 Offline & Safety (R3)", notDl: "Not downloaded yet",
+        dlOff: "⬇️ Download Offline Pack", simTrip: "🔔 Start Trip / Test 500m Alert", shareSms: "📲 Share Live Trip via SMS",
+        smsTitle: "📲 Share Live Trip via SMS", copySms: "📋 Copy SMS", openSms: "📱 Open SMS App",
+        r4Title: "🔐 Security & Roles (R4)", notLogged: "Not logged in",
+        trav: "Traveller", con: "Contrib", adm: "Admin",
+        addStand: "➕ Add Auto Stand (Contrib+)", auditLogs: "📜 View Audit Logs (Admin)", rateTest: "⚡ Test Rate Limit (429)",
+        mobBus: "🚌 Bus", mobOff: "📡 Offline", mobSec: "🔐 Roles", mobHelp: "❓ Guide",
+        skip: "Skip", next: "Next", done: "Start",
+        steps: [
+          ["1. Choose Language", "Switch between Telugu, Hindi, and English anytime from the top dropdown."],
+          ["2. Speak Your Village", "Tap the red mic button and say your destination village or college."],
+          ["3. Check Bus & Offline", "View real APSRTC timings and download the Offline Pack before travel."],
+          ["4. 500m Alert & SMS", "Start your trip for a spoken 500m get-down alert and share via SMS."]
+        ]
+      },
+      te: {
+        placeholder: "గ్రామం పేరు చెప్పండి (ఉదా: గండేపల్లి)",
+        go: "వెళ్ళు", legendTitle: "ప్రయాణ మార్గాలు", legBus: "ఆర్టీసీ బస్సు", legAuto: "షేర్ ఆటో", legWalk: "నడక",
+        gtfsTitle: "🚌 ఆర్టీసీ టైమ్‌టేబుల్ & ఛార్జీలు", checkBus: "తదుపరి బస్సు & ఛార్జీ",
+        r3Title: "📡 ఆఫ్‌లైన్ & భద్రత (R3)", notDl: "ఇంకా డౌన్‌లోడ్ చేయలేదు",
+        dlOff: "⬇️ ఆఫ్‌లైన్ ప్యాక్ డౌన్‌లోడ్", simTrip: "🔔 ప్రయాణం / 500మీ అలర్ట్", shareSms: "📲 SMS ద్వారా ప్రయాణం షేర్",
+        smsTitle: "📲 SMS ద్వారా ప్రయాణం షేర్", copySms: "📋 SMS కాపీ", openSms: "📱 SMS యాప్",
+        r4Title: "🔐 భద్రత & రోల్స్ (R4)", notLogged: "లాగిన్ కాలేదు",
+        trav: "ప్రయాణికుడు", con: "సహాయకుడు", adm: "అడ్మిన్",
+        addStand: "➕ ఆటో స్టాండ్ జోడించు", auditLogs: "📜 ఆడిట్ లాగ్స్ (అడ్మిన్)", rateTest: "⚡ రేట్ లిమిట్ పరీక్ష (429)",
+        mobBus: "🚌 బస్సు", mobOff: "📡 ఆఫ్‌లైన్", mobSec: "🔐 రోల్స్", mobHelp: "❓ గైడ్",
+        skip: "దాటవేయి", next: "తదుపరి", done: "ప్రారంభించు",
+        steps: [
+          ["1. భాష ఎంచుకోండి", "పైనున్న మెనూ నుండి తెలుగు, హిందీ లేదా ఇంగ్లీష్ ఎంచుకోండి."],
+          ["2. గ్రామం పేరు చెప్పండి", "ఎరుపు మైక్ నొక్కి మీ గ్రామం లేదా కాలేజ్ పేరు చెప్పండి."],
+          ["3. బస్సు & ఆఫ్‌లైన్", "ఆర్టీసీ బస్సు సమయాలు చూడండి మరియు ప్రయాణానికి ముందు ఆఫ్‌లైన్ ప్యాక్ డౌన్‌లోడ్ చేయండి."],
+          ["4. 500మీ అలర్ట్ & SMS", "మీ స్టాప్ 500 మీటర్ల దూరంలో ఉన్నప్పుడు వాయిస్ అలర్ట్ వస్తుంది, SMS ద్వారా కుటుంబానికి షేర్ చేయండి."]
+        ]
+      },
+      hi: {
+        placeholder: "गाँव का नाम बोलें (उदा: गंडेपल्ली)",
+        go: "खोजें", legendTitle: "यात्रा के साधन", legBus: "आरटीसी बस", legAuto: "शेयर ऑटो", legWalk: "पैदल",
+        gtfsTitle: "🚌 आरटीसी टाइमटेबल और किराया", checkBus: "अगली बस और किराया",
+        r3Title: "📡 ऑफ़लाइन और सुरक्षा (R3)", notDl: "अभी डाउनलोड नहीं किया गया",
+        dlOff: "⬇️ ऑफ़लाइन पैक डाउनलोड", simTrip: "🔔 यात्रा / 500मी अलर्ट", shareSms: "📲 SMS से यात्रा शेयर करें",
+        smsTitle: "📲 SMS से यात्रा शेयर करें", copySms: "📋 SMS कॉपी", openSms: "📱 SMS ऐप",
+        r4Title: "🔐 सुरक्षा और रोल (R4)", notLogged: "लॉग इन नहीं है",
+        trav: "यात्री", con: "योगदानकर्ता", adm: "एडमिन",
+        addStand: "➕ ऑटो स्टैंड जोड़ें", auditLogs: "📜 ऑडिट लॉग्स (एडमिन)", rateTest: "⚡ रेट लिमिट टेस्ट (429)",
+        mobBus: "🚌 बस", mobOff: "📡 ऑफ़लाइन", mobSec: "🔐 रोल", mobHelp: "❓ गाइड",
+        skip: "छोड़ें", next: "आगे", done: "शुरू करें",
+        steps: [
+          ["1. भाषा चुनें", "ऊपर के मेनू से तेलुगु, हिंदी या अंग्रेज़ी चुनें।"],
+          ["2. गाँव का नाम बोलें", "लाल माइक दबाएं और अपने गाँव या कॉलेज का नाम बोलें।"],
+          ["3. बस और ऑफ़लाइन", "असली आरटीसी बस समय देखें और यात्रा से पहले ऑफ़लाइन पैक डाउनलोड करें।"],
+          ["4. 500मी अलर्ट और SMS", "स्टॉप से 500 मीटर पहले आवाज़ में अलर्ट मिलेगा और SMS से परिवार को शेयर करें।"]
+        ]
+      }
+    };
+
+    function applyLanguageUI() {
+      const lang = document.getElementById("langSelect").value.slice(0, 2);
+      const tr = FULL_I18N[lang] || FULL_I18N.en;
+      document.documentElement.lang = lang;
+      document.getElementById("queryInput").placeholder = tr.placeholder;
+      document.getElementById("goBtn").textContent = tr.go;
+      document.getElementById("legendTitle").textContent = tr.legendTitle;
+      document.getElementById("legBus").textContent = tr.legBus;
+      document.getElementById("legAuto").textContent = tr.legAuto;
+      document.getElementById("legWalk").textContent = tr.legWalk;
+      document.getElementById("gtfsTitle").textContent = tr.gtfsTitle;
+      document.getElementById("checkBusBtn").textContent = tr.checkBus;
+      document.getElementById("r3Title").textContent = tr.r3Title;
+      if (!getOfflineBundle()) document.getElementById("offlineStatus").textContent = tr.notDl;
+      document.getElementById("downloadOfflineBtn").textContent = tr.dlOff;
+      document.getElementById("simTripBtn").textContent = tr.simTrip;
+      document.getElementById("shareSmsBtn").textContent = tr.shareSms;
+      document.getElementById("smsModalTitle").textContent = tr.smsTitle;
+      document.getElementById("copySmsBtn").textContent = tr.copySms;
+      document.getElementById("openSmsAppBtn").textContent = tr.openSms;
+      document.getElementById("r4Title").textContent = tr.r4Title;
+      if (!authToken) document.getElementById("authStatus").textContent = tr.notLogged;
+      document.getElementById("r4TravBtn").textContent = tr.trav;
+      document.getElementById("r4ConBtn").textContent = tr.con;
+      document.getElementById("r4AdmBtn").textContent = tr.adm;
+      document.getElementById("addStandTestBtn").textContent = tr.addStand;
+      document.getElementById("auditLogBtn").textContent = tr.auditLogs;
+      document.getElementById("rateLimitTestBtn").textContent = tr.rateTest;
+      document.getElementById("mobBusBtn").textContent = tr.mobBus;
+      document.getElementById("mobOffBtn").textContent = tr.mobOff;
+      document.getElementById("mobSecBtn").textContent = tr.mobSec;
+      document.getElementById("mobHelpBtn").textContent = tr.mobHelp;
+      document.getElementById("replayBtn").textContent = (UI_I18N[lang] || UI_I18N.en).replay;
+    }
+
+    document.getElementById("langSelect").addEventListener("change", applyLanguageUI);
+    applyLanguageUI();
+
+    function toggleMobDrawer(which) {
+      const mapEl = {
+        gtfs: document.querySelector(".gtfs-box"),
+        r3: document.querySelector(".r3-bar"),
+        r4: document.getElementById("r4Box")
+      };
+      Object.entries(mapEl).forEach(([k, el]) => {
+        if (!el) return;
+        if (k === which) el.classList.toggle("mob-open");
+        else el.classList.remove("mob-open");
+      });
+    }
+
+    let obIdx = 0;
+    function renderOnboardStep() {
+      const lang = document.getElementById("langSelect").value.slice(0, 2);
+      const tr = FULL_I18N[lang] || FULL_I18N.en;
+      const [title, desc] = tr.steps[obIdx];
+      document.getElementById("obStep").textContent = `${obIdx + 1} / ${tr.steps.length}`;
+      document.getElementById("obTitle").textContent = title;
+      document.getElementById("obDesc").textContent = desc;
+      document.getElementById("obSkipBtn").textContent = tr.skip;
+      document.getElementById("obNextBtn").textContent = obIdx === tr.steps.length - 1 ? tr.done : tr.next;
+      speakNativeTTS(`${title}. ${desc}`);
+    }
+
+    function openOnboarding(force = false) {
+      if (!force && localStorage.getItem("vaanimarg_onboarded") === "1") return;
+      obIdx = 0;
+      document.getElementById("onboardModal").style.display = "flex";
+      renderOnboardStep();
+    }
+
+    document.getElementById("obSkipBtn").onclick = () => {
+      localStorage.setItem("vaanimarg_onboarded", "1");
+      document.getElementById("onboardModal").style.display = "none";
+      window.speechSynthesis?.cancel();
+    };
+    document.getElementById("obNextBtn").onclick = () => {
+      const lang = document.getElementById("langSelect").value.slice(0, 2);
+      const total = (FULL_I18N[lang] || FULL_I18N.en).steps.length;
+      if (obIdx < total - 1) {
+        obIdx++;
+        renderOnboardStep();
+      } else {
+        localStorage.setItem("vaanimarg_onboarded", "1");
+        document.getElementById("onboardModal").style.display = "none";
+        window.speechSynthesis?.cancel();
+      }
+    };
+    document.getElementById("helpBtn").onclick = () => openOnboarding(true);
+    openOnboarding(false);
   </script>
 </body>
 </html>
