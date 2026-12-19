@@ -1,0 +1,702 @@
+[
+  {
+    "code": "te",
+    "sarvam_asr_code": "te-IN",
+    "sarvam_tts_code": "te-IN",
+    "name": "Telugu",
+    "native_name": "తెలుగు",
+    "script": "Telugu",
+    "aliases": ["telugu", "telugulo", "తెలుగు", "తెలుగులో", "andhra", "telangana"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (te-IN), including code-mixed Telugu-English speech."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (te-IN)."
+    },
+    "fallback_language": "en",
+    "limitation_notice": null,
+    "confirmation_prompt": "సరే! తెలుగులో మాట్లాడుకుందాం. మీరు ఎక్కడి నుంచి ప్రయాణం ప్రారంభించాలనుకుంటున్నారు?"
+  },
+  {
+    "code": "hi",
+    "sarvam_asr_code": "hi-IN",
+    "sarvam_tts_code": "hi-IN",
+    "name": "Hindi",
+    "native_name": "हिन्दी",
+    "script": "Devanagari",
+    "aliases": ["hindi", "hindhi", "hindi mein", "हिन्दी", "हिंदी", "hindustani"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (hi-IN), including Hinglish."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (hi-IN)."
+    },
+    "fallback_language": "en",
+    "limitation_notice": null,
+    "confirmation_prompt": "ठीक है! आइए हिन्दी में बात करते हैं। आप अभी कहाँ से यात्रा शुरू करना चाहते हैं?"
+  },
+  {
+    "code": "en",
+    "sarvam_asr_code": "en-IN",
+    "sarvam_tts_code": "en-IN",
+    "name": "English",
+    "native_name": "English",
+    "script": "Latin",
+    "aliases": ["english", "indian english", "en", "inglish", "angrezi", "अंग्रेज़ी"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (en-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (en-IN)."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": null,
+    "confirmation_prompt": "Sure! Let's speak in English. Where are you currently located?"
+  },
+  {
+    "code": "ta",
+    "sarvam_asr_code": "ta-IN",
+    "sarvam_tts_code": "ta-IN",
+    "name": "Tamil",
+    "native_name": "தமிழ்",
+    "script": "Tamil",
+    "aliases": ["tamil", "tamizh", "தமிழ்", "தமிழில்"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (ta-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (ta-IN)."
+    },
+    "fallback_language": "en",
+    "limitation_notice": null,
+    "confirmation_prompt": "சரி! தமிழில் பேசலாம். நீங்கள் இப்போது எங்கிருந்து பயணம் செய்ய விரும்புகிறீர்கள்?"
+  },
+  {
+    "code": "kn",
+    "sarvam_asr_code": "kn-IN",
+    "sarvam_tts_code": "kn-IN",
+    "name": "Kannada",
+    "native_name": "ಕನ್ನಡ",
+    "script": "Kannada",
+    "aliases": ["kannada", "kanada", "ಕನ್ನಡ", "ಕನ್ನಡದಲ್ಲಿ"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (kn-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (kn-IN)."
+    },
+    "fallback_language": "en",
+    "limitation_notice": null,
+    "confirmation_prompt": "ಸರಿ! ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡೋಣ. ನೀವು ಈಗ ಎಲ್ಲಿಂದ ಪ್ರಯಾಣ ಆರಂಭಿಸಲು ಬಯಸುತ್ತೀರಿ?"
+  },
+  {
+    "code": "ml",
+    "sarvam_asr_code": "ml-IN",
+    "sarvam_tts_code": "ml-IN",
+    "name": "Malayalam",
+    "native_name": "മലയാളം",
+    "script": "Malayalam",
+    "aliases": ["malayalam", "malayali", "മലയാളം", "മലയാളത്തിൽ"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (ml-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (ml-IN)."
+    },
+    "fallback_language": "en",
+    "limitation_notice": null,
+    "confirmation_prompt": "ശരി! നമുക്ക് മലയാളത്തിൽ സംസാരിക്കാം. നിങ്ങൾ ഇപ്പോൾ എവിടെ നിന്നാണ് യാത്ര തുടങ്ങാൻ ആഗ്രഹിക്കുന്നത്?"
+  },
+  {
+    "code": "bn",
+    "sarvam_asr_code": "bn-IN",
+    "sarvam_tts_code": "bn-IN",
+    "name": "Bengali",
+    "native_name": "বাংলা",
+    "script": "Bengali",
+    "aliases": ["bengali", "bangla", "বাংলা", "বাংলায়"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (bn-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (bn-IN)."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": null,
+    "confirmation_prompt": "ঠিক আছে! চলুন বাংলায় কথা বলি। আপনি এখন কোথা থেকে যাত্রা শুরু করতে চান?"
+  },
+  {
+    "code": "mr",
+    "sarvam_asr_code": "mr-IN",
+    "sarvam_tts_code": "mr-IN",
+    "name": "Marathi",
+    "native_name": "मराठी",
+    "script": "Devanagari",
+    "aliases": ["marathi", "मराठी", "मराठीत"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (mr-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (mr-IN)."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": null,
+    "confirmation_prompt": "ठीक आहे! आपण मराठीत बोलूया. तुम्ही सध्या कुठून प्रवास सुरू करू इच्छिता?"
+  },
+  {
+    "code": "gu",
+    "sarvam_asr_code": "gu-IN",
+    "sarvam_tts_code": "gu-IN",
+    "name": "Gujarati",
+    "native_name": "ગુજરાતી",
+    "script": "Gujarati",
+    "aliases": ["gujarati", "gujrati", "ગુજરાતી", "ગુજરાતીમાં"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (gu-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (gu-IN)."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": null,
+    "confirmation_prompt": "બરાબર! ચાલો ગુજરાતીમાં વાત કરીએ. તમે અત્યારે ક્યાંથી મુસાફરી શરૂ કરવા માંગો છો?"
+  },
+  {
+    "code": "pa",
+    "sarvam_asr_code": "pa-IN",
+    "sarvam_tts_code": "pa-IN",
+    "name": "Punjabi",
+    "native_name": "ਪੰਜਾਬੀ",
+    "script": "Gurmukhi",
+    "aliases": ["punjabi", "panjabi", "ਪੰਜਾਬੀ", "punjabi vich"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (pa-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (pa-IN)."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": null,
+    "confirmation_prompt": "ਠੀਕ ਹੈ! ਆਓ ਪੰਜਾਬੀ ਵਿੱਚ ਗੱਲ ਕਰੀਏ। ਤੁਸੀਂ ਹੁਣ ਕਿੱਥੋਂ ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?"
+  },
+  {
+    "code": "or",
+    "sarvam_asr_code": "or-IN",
+    "sarvam_tts_code": "od-IN",
+    "name": "Odia",
+    "native_name": "ଓଡ଼ିଆ",
+    "script": "Odia",
+    "aliases": ["odia", "oriya", "od-in", "ଓଡ଼ିଆ"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (or-IN)."
+    },
+    "tts": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "bulbul:v3",
+      "voices": [
+        {"voice_id": "ritu", "gender": "female", "label": "Ritu (Sarvam Bulbul v3)", "sample_rate_hz": 22050},
+        {"voice_id": "shubh", "gender": "male", "label": "Shubh (Sarvam Bulbul v3)", "sample_rate_hz": 22050}
+      ],
+      "verified_live": false,
+      "notes": "Supported via Sarvam Bulbul TTS (uses target_language_code 'od-IN')."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": null,
+    "confirmation_prompt": "ଠିକ୍ ଅଛି! ଚାଲନ୍ତୁ ଓଡ଼ିଆରେ କଥା ହେବା। ଆପଣ ବର୍ତ୍ତମାନ କେଉଁଠାରୁ ଯାତ୍ରା ଆରମ୍ଭ କରିବାକୁ ଚାହୁଁଛନ୍ତି?"
+  },
+  {
+    "code": "as",
+    "sarvam_asr_code": "as-IN",
+    "sarvam_tts_code": null,
+    "name": "Assamese",
+    "native_name": "অসমীয়া",
+    "script": "Bengali-Assamese",
+    "aliases": ["assamese", "asamiya", "অসমীয়া"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (as-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS currently supports 11 languages and does not include Assamese."
+    },
+    "fallback_language": "bn",
+    "limitation_notice": "Assamese speech recognition is supported, but Sarvam Bulbul TTS does not yet support Assamese voice output; Bengali or Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "ur",
+    "sarvam_asr_code": "ur-IN",
+    "sarvam_tts_code": null,
+    "name": "Urdu",
+    "native_name": "اردو",
+    "script": "Perso-Arabic",
+    "aliases": ["urdu", "اردو"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "standard",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (ur-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS currently supports 11 languages and does not include Urdu."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Urdu speech recognition is supported, but Sarvam Bulbul TTS does not yet support Urdu voice output; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "ne",
+    "sarvam_asr_code": "ne-IN",
+    "sarvam_tts_code": null,
+    "name": "Nepali",
+    "native_name": "नेपाली",
+    "script": "Devanagari",
+    "aliases": ["nepali", "gorkhali", "नेपाली"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (ne-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Nepali."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Nepali speech recognition is supported, but Sarvam Bulbul TTS does not yet support Nepali voice output; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "kok",
+    "sarvam_asr_code": "kok-IN",
+    "sarvam_tts_code": null,
+    "name": "Konkani",
+    "native_name": "कोंकणी",
+    "script": "Devanagari",
+    "aliases": ["konkani", "goan konkani", "gom", "कोंकणी"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (kok-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Konkani."
+    },
+    "fallback_language": "mr",
+    "limitation_notice": "Konkani speech recognition is supported, but Sarvam Bulbul TTS is unavailable; Marathi or Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "mni",
+    "sarvam_asr_code": "mni-IN",
+    "sarvam_tts_code": null,
+    "name": "Manipuri (Meitei)",
+    "native_name": "মৈতৈলোন্ / ꯃꯩꯇꯩꯂꯣꯟ",
+    "script": "Meitei Mayek / Bengali",
+    "aliases": ["manipuri", "meitei", "meiteilon", "meetei", "মৈতৈলোন্", "ꯃꯩꯇꯩꯂꯣꯟ"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (mni-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Manipuri."
+    },
+    "fallback_language": "en",
+    "limitation_notice": "Manipuri speech recognition is supported, but Sarvam Bulbul TTS is unavailable; English or Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "mai",
+    "sarvam_asr_code": "mai-IN",
+    "sarvam_tts_code": null,
+    "name": "Maithili",
+    "native_name": "मैथिली",
+    "script": "Devanagari",
+    "aliases": ["maithili", "मैथिली"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (mai-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Maithili."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Maithili speech recognition is supported, but Sarvam Bulbul TTS is unavailable; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "sa",
+    "sarvam_asr_code": "sa-IN",
+    "sarvam_tts_code": null,
+    "name": "Sanskrit",
+    "native_name": "संस्कृतम्",
+    "script": "Devanagari",
+    "aliases": ["sanskrit", "sanskritam", "संस्कृतम्", "संस्कृत"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (sa-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Sanskrit."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Sanskrit speech recognition is supported, but Sarvam Bulbul TTS is unavailable; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "brx",
+    "sarvam_asr_code": "brx-IN",
+    "sarvam_tts_code": null,
+    "name": "Bodo",
+    "native_name": "बड़ो",
+    "script": "Devanagari",
+    "aliases": ["bodo", "boro", "बड़ो"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (brx-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Bodo."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Bodo speech recognition is supported, but Sarvam Bulbul TTS is unavailable; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "doi",
+    "sarvam_asr_code": "doi-IN",
+    "sarvam_tts_code": null,
+    "name": "Dogri",
+    "native_name": "डोगरी",
+    "script": "Devanagari",
+    "aliases": ["dogri", "डोगरी"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (doi-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Dogri."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Dogri speech recognition is supported, but Sarvam Bulbul TTS is unavailable; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "ks",
+    "sarvam_asr_code": "ks-IN",
+    "sarvam_tts_code": null,
+    "name": "Kashmiri",
+    "native_name": "कॉशुर / کٲشُر",
+    "script": "Perso-Arabic / Devanagari",
+    "aliases": ["kashmiri", "koshur", "कॉशुर", "کٲشُر"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (ks-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Kashmiri."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Kashmiri speech recognition is supported, but Sarvam Bulbul TTS is unavailable; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "sat",
+    "sarvam_asr_code": "sat-IN",
+    "sarvam_tts_code": null,
+    "name": "Santali",
+    "native_name": "ᱥᱟᱱᱛᱟᱲᱤ",
+    "script": "Ol Chiki",
+    "aliases": ["santali", "santhali", "ᱥᱟᱱᱛᱟᱲᱤ"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (sat-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Santali."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Santali voice synthesis (TTS) is currently unavailable in Sarvam Bulbul; Hindi or Bengali is offered as fallback.",
+    "confirmation_prompt": null
+  },
+  {
+    "code": "sd",
+    "sarvam_asr_code": "sd-IN",
+    "sarvam_tts_code": null,
+    "name": "Sindhi",
+    "native_name": "सिन्धी / سنڌي",
+    "script": "Devanagari / Arabic",
+    "aliases": ["sindhi", "सिन्धी", "سنڌي"],
+    "asr": {
+      "available": true,
+      "provider": "sarvam",
+      "support_tier": "experimental",
+      "service_id": "saaras:v4",
+      "verified_live": false,
+      "notes": "Supported via Sarvam Saaras ASR (sd-IN)."
+    },
+    "tts": {
+      "available": false,
+      "provider": "sarvam",
+      "support_tier": "unavailable",
+      "service_id": null,
+      "voices": [],
+      "verified_live": false,
+      "notes": "Sarvam Bulbul TTS does not currently support Sindhi."
+    },
+    "fallback_language": "hi",
+    "limitation_notice": "Sindhi voice synthesis (TTS) is currently unavailable in Sarvam Bulbul; Hindi is offered as fallback.",
+    "confirmation_prompt": null
+  }
+]

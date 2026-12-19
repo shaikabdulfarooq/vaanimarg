@@ -1,0 +1,32 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Environment secrets (never commit real API keys!)
+.env
+.env.local
+
+# Logs, databases, and temporary audio files
+*.log
+*.db
+*.sqlite3
+logs/
+tmp/
+*.wav
+*.mp3
+*.pcm
+
+# IDE
+.vscode/
+.idea/
+
+.env
+*.db
