@@ -13,29 +13,23 @@
     "lon": 82.2475,
     "type": "bus_station",
     "district": "Kakinada",
-    "state": "Andhra Pradesh",
-    "verified": true,
-    "bidirectional": true
+    "state": "Andhra Pradesh"
   },
   {
     "stop_id": "samalkot-railway-station",
-    "name": "Samalkot Railway Station",
+    "name": "Samalkot Junction",
     "aliases": [
-      "Samalkot Junction",
-      "Samalkot Station",
-      "Samarlakota",
       "Samalkot Railway Station",
+      "Samarlakota",
+      "Samalkot Station",
       "సామర్లకోట రైల్వే స్టేషన్",
-      "సామర్లకోట జంక్షన్",
       "సామర్లకోట"
     ],
     "lat": 17.0535,
     "lon": 82.1695,
     "type": "railway_station",
     "district": "Kakinada",
-    "state": "Andhra Pradesh",
-    "verified": true,
-    "bidirectional": true
+    "state": "Andhra Pradesh"
   },
   {
     "stop_id": "peddapuram-main-junction",
@@ -50,9 +44,7 @@
     "lon": 82.1382,
     "type": "bus_stop",
     "district": "Kakinada",
-    "state": "Andhra Pradesh",
-    "verified": true,
-    "bidirectional": true
+    "state": "Andhra Pradesh"
   },
   {
     "stop_id": "rangampeta-junction",
@@ -67,9 +59,7 @@
     "lon": 82.0465,
     "type": "bus_stop",
     "district": "East Godavari",
-    "state": "Andhra Pradesh",
-    "verified": true,
-    "bidirectional": true
+    "state": "Andhra Pradesh"
   },
   {
     "stop_id": "surampalem-aditya-gate",
@@ -89,9 +79,7 @@
     "lon": 82.0668,
     "type": "college",
     "district": "Kakinada",
-    "state": "Andhra Pradesh",
-    "verified": true,
-    "bidirectional": true
+    "state": "Andhra Pradesh"
   },
   {
     "stop_id": "rajahmundry-rtc-complex",
@@ -107,9 +95,7 @@
     "lon": 81.7833,
     "type": "bus_station",
     "district": "East Godavari",
-    "state": "Andhra Pradesh",
-    "verified": true,
-    "bidirectional": true
+    "state": "Andhra Pradesh"
   },
   {
     "stop_id": "polavaram-bus-stand",
@@ -152,18 +138,6 @@
     "lon": 81.852,
     "type": "bus_stop",
     "district": "East Godavari",
-    "state": "Andhra Pradesh",
-    "verified": false,
-    "source": "community_crowdsource"
-  },
-  {
-    "stop_id": "community-test-auto-stand",
-    "name": "Test Auto Stand",
-    "aliases": [],
-    "lat": 17.02,
-    "lon": 82.12,
-    "type": "auto_stand",
-    "district": "Kakinada",
     "state": "Andhra Pradesh",
     "verified": false,
     "source": "community_crowdsource"

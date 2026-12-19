@@ -48,11 +48,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache-first for local corridor tiles (/tiles/) and OpenStreetMap raster tiles
+  if (url.pathname.includes('/tiles/') || url.hostname.includes('tile.openstreetmap.org')) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
-        if (res.ok && (url.origin === location.origin || url.hostname.includes('tile.openstreetmap.org'))) {
+        if (res.ok && url.origin === location.origin) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }

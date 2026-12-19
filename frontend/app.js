@@ -21,7 +21,7 @@
   })();
 
   var OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  var LOCAL_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  var LOCAL_TILE_URL = './tiles/{z}/{x}/{y}.png';
   var SATELLITE_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   var SATELLITE_LABELS_URL = 'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
   var BIKING_TILE_URL = 'https://a.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png';
@@ -37,6 +37,7 @@
     lang: 'vaanimarg_lang',
     recents: 'vaanimarg_recent_searches',
     contributions: 'vaanimarg_contributions',
+    locationHistory: 'vaanimarg_location_history',
     timeline: 'vaanimarg_timeline',
     prefs: 'vaanimarg_prefs'
   };
@@ -104,6 +105,7 @@
       editMap: 'Edit map',
       tipsTricks: 'Tips',
       getHelp: 'Help',
+      giveFeedback: 'Give Voice Feedback',
       consumerInfo: 'Consumer information',
       languageLabel: 'Language',
       searchSettings: 'Search settings',
@@ -178,6 +180,7 @@
       alerts: 'Alerts',
       airQuality: 'Air Quality',
       greenwaveConsole: 'Emergency Green Wave',
+      greenWaveBadge: '108 Green-Wave',
       mapTools: 'Map tools',
       travelTime: 'Travel time',
       measure: 'Measure',
@@ -336,6 +339,7 @@
       alerts: 'హెచ్చరికలు',
       airQuality: 'గాలి నాణ్యత',
       greenwaveConsole: 'అత్యవసర గ్రీన్ వేవ్',
+      greenWaveBadge: '108 గ్రీన్-వేవ్',
       mapTools: 'మ్యాప్ టూల్స్',
       travelTime: 'ప్రయాణ సమయం',
       measure: 'కొలత',
@@ -486,6 +490,7 @@
       alerts: 'अलर्ट',
       airQuality: 'वायु गुणवत्ता',
       greenwaveConsole: 'आपातकालीन ग्रीन वेव',
+      greenWaveBadge: '108 ग्रीन-वेव',
       mapTools: 'मैप टूल्स',
       travelTime: 'यात्रा समय',
       measure: 'दूरी मापें',
@@ -544,6 +549,1112 @@
       streetviewBar: 'स्ट्रीट व्यू — फ़ोटो के लिए सड़क पर क्लिक करें',
       alertsBar: 'अलर्ट — 19:30 कटऑफ़ और मौसम',
       aqiBar: 'वायु गुणवत्ता — लाइव Open-Meteo PM2.5 & AQI'
+    },
+    ta: {
+      searchPlaceholder: 'பேருந்து நிலையம், ஆட்டோ ஸ்டாண்ட், அடையாளங்கள் தேடுக...',
+      askVaaniMarg: 'VaaniMarg-இடம் கேளுங்கள்',
+      modeTransit: 'பொது போக்குவரத்து',
+      catAll: 'அனைத்து இடங்கள்',
+      catAuto: 'ஆட்டோ ஸ்டாண்டுகள்',
+      catBusStands: 'பேருந்து நிலையங்கள்',
+      catTrafficSignals: 'போக்குவரத்து சிக்னல்கள்',
+      catHospitals: 'மருத்துவமனைகள்',
+      catColleges: 'கல்லூரிகள்',
+      saved: 'சேமித்தவை',
+      recents: 'சமீபத்தியவை',
+      yourContributions: 'உங்கள் பங்களிப்புகள்',
+      locationSharing: 'இருப்பிட பகிர்வு',
+      yourTimeline: 'உங்கள் காலவரிசை',
+      yourData: 'உங்கள் தரவு',
+      personalization: 'தனிப்பயனாக்கம்',
+      shareEmbed: 'வரைபடம் பகிர் / உட்பொதி',
+      printMap: 'அச்சிடு / PDF',
+      addMissingPlace: 'விடுபட்ட இடம் / ஆட்டோ ஸ்டாண்ட் சேர்க்கவும்',
+      editMap: 'வரைபடம் திருத்து',
+      tipsTricks: 'குறிப்புகள்',
+      getHelp: 'உதவி',
+      consumerInfo: 'நுகர்வோர் தகவல்',
+      languageLabel: 'மொழி',
+      searchSettings: 'தேடல் அமைப்புகள்',
+      mapsHistory: 'வரைபட வரலாறு',
+      signOut: 'வெளியேறு',
+      busAuto: 'பேருந்து + ஆட்டோ',
+      privateAuto: 'தனி ஆட்டோ',
+      cabRoad: 'கார் / சாலை',
+      cabMode: 'கார்',
+      carMode: 'கார்',
+      bikeMode: 'பைக்',
+      walkMode: 'நடை',
+      driving: 'வாகனம்',
+      walking: 'நடைபயணம்',
+      topMatch: 'சிறந்த பொருத்தம்',
+      nearbyHub: 'அருகிலுள்ள மையம்',
+      recentSearchesHeader: 'சமீபத்திய தேடல்கள்',
+      nearbyHubsHeader: 'அருகிலுள்ள மையங்கள் & அடையாளங்கள்',
+      freeWalk: '₹0 • இலவசம்',
+      estFuelCar: 'எரிபொருள் · ~₹8/km',
+      estFuelBike: 'எரிபொருள் · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h வேகம்',
+      originPlaceholder: 'புறப்படும் இடம்…',
+      destPlaceholder: 'சேரும் இடம்…',
+      findRoute: 'வழி தேடு',
+      clear: 'அழி',
+      corridorPresets: 'விரைவு வழித்தடங்கள்',
+      replayAudio: 'தமிழ் / ஆங்கிலத்தில் கேளுங்கள்',
+      stopAudio: '⏹ நிறுத்து',
+      saveRoute: '⭐ சேமி',
+      shareWhatsapp: 'WhatsApp-இல் பகிர்',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500மீ',
+      downloadOfflinePack: 'ஆஃப்லைன் பேக் பதிவிறக்கு',
+      adminAuditLog: 'நிர்வாக தணிக்கை பதிவு',
+      replayTour: 'சுற்றுலாவை மீண்டும் பார்',
+      alightAlert500m: 'உங்கள் நிறுத்தத்திற்கு 500 மீட்டருக்குள் உள்ளீர்கள். இறங்கத் தயாராகுங்கள்.',
+      fareBreakdownTitle: 'கட்டண விவரம்',
+      estimatedBadge: 'மதிப்பீடு',
+      gwNearestHospital: 'தற்போதைய பார்வையில் அருகிலுள்ள மருத்துவமனை',
+      start108: '108 வழித்தடம் தொடங்கு',
+      resetLabel: 'மீட்டமை',
+      tabOverview: 'சுருக்கம்',
+      tabNearby: 'அருகில்',
+      tabTransit: 'போக்குவரத்து',
+      subAttractions: 'சுற்றுலா',
+      subFood: 'உணவு',
+      exitStreetView: '✕ தெரு காட்சியை மூடு',
+      svMoveBack: '⬇ பின்னால் நகர்',
+      svMoveForward: '⬆ முன்னால் நகர்',
+      busShort: 'பேருந்து',
+      autoShort: 'ஆட்டோ',
+      stepsTitle: 'வழிமுறை படிகள்',
+      mapDetails: 'வரைபட விவரங்கள்',
+      traffic: 'போக்குவரத்து',
+      biking: 'சைக்கிள்',
+      terrain: 'நிலப்பரப்பு',
+      streetView: 'தெரு காட்சி',
+      alerts: 'எச்சரிக்கைகள்',
+      airQuality: 'காற்றின் தரம்',
+      greenwaveConsole: 'அவசர கிரீன்-வேவ்',
+      greenWaveBadge: '108 கிரீன்-வேவ்',
+      mapTools: 'வரைபட கருவிகள்',
+      travelTime: 'பயண நேரம்',
+      measure: 'அளவிடு',
+      mapType: 'வரைபட வகை',
+      defaultMap: 'இயல்புநிலை',
+      satellite: 'செயற்கைக்கோள்',
+      globeView: 'உலக காட்சி',
+      labels: 'பெயர்கள்',
+      layers: 'அடுக்குகள்',
+      ctxSetStart: 'தொடக்கமாக அமை',
+      ctxSetDest: 'இலக்காக அமை',
+      measureFromHere: 'தூரம் அளவிடு',
+      ctxAddStand: 'இங்கு ஆட்டோ ஸ்டாண்ட் சேர்',
+      sheetCategory: 'வகை',
+      sheetCoords: 'ஆயத்தொலைவு',
+      sheetDistrict: 'மாவட்டம்',
+      sheetSource: 'தரவு மூலம்',
+      sheetDirections: 'இங்கு வழி தேடு',
+      sheetClose: 'மூடு',
+      guestMode: 'விருந்தினர் நிலை',
+      signedInAs: 'உள்நுழைந்தவர்',
+      useGps: 'என் இருப்பிடம்',
+      chooseOnMap: 'வரைபடத்தில் தேர்ந்தெடு',
+      yourCurrentLocation: 'துல்லியமான GPS',
+      tapAnywhereOnMap: 'வரைபடத்தில் எங்கும் தட்டவும்',
+      recent: 'சமீபத்திய',
+      searching: 'தேடுகிறது…',
+      routeLoading: 'சிறந்த வழியைத் தேடுகிறது…',
+      routeError: 'வழி கிடைக்கவில்லை. மீண்டும் முயலவும்.',
+      pickDestination: 'முதலில் இலக்கைத் தேர்ந்தெடுக்கவும்',
+      showingRoadRoute: 'நேரடி சாலை வழி காட்டப்படுகிறது',
+      eveningCutoff: 'மாலை கடைசி சேவை 19:30',
+      minShort: 'நிமி',
+      stepsLabel: 'படிகள்',
+      availableOptions: 'பயண விருப்பங்கள்',
+      modeDirections: 'வழிகாட்டல்',
+      signInToSave: 'வழிகளைச் சேமிக்க Google-இல் உள்நுழையவும்.',
+      toastRouteSaved: 'வழி சேமிக்கப்பட்டது',
+      toastSignedIn: '{{email}} ஆக உள்நுழைந்தது',
+      toastSignedOut: 'வெளியேறியது',
+      gpsUnavailable: 'இந்த உலாவியில் GPS இல்லை',
+      gpsDenied: 'இருப்பிட அனுமதி மறுக்கப்பட்டது',
+      signalSimulated: 'மாதிரி சிக்னல் (நேரடி தரவு இல்லை)',
+      signalStatic: 'நிலையான OSM இடம்'
+    },
+    kn: {
+      searchPlaceholder: 'ಬಸ್ ನಿಲ್ದಾಣ, ಆಟೋ ಸ್ಟ್ಯಾಂಡ್, ಸ್ಥಳ ಹುಡುಕಿ...',
+      askVaaniMarg: 'VaaniMarg ಕೇಳಿ',
+      modeTransit: 'ಸಾರಿಗೆ',
+      catAll: 'ಎಲ್ಲಾ ಸ್ಥಳಗಳು',
+      catAuto: 'ಆಟೋ ಸ್ಟ್ಯಾಂಡ್‌ಗಳು',
+      catBusStands: 'ಬಸ್ ನಿಲ್ದಾಣಗಳು',
+      catTrafficSignals: 'ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್‌ಗಳು',
+      catHospitals: 'ಆಸ್ಪತ್ರೆಗಳು',
+      catColleges: 'ಕಾಲೇಜುಗಳು',
+      saved: 'ಉಳಿಸಿದವು',
+      recents: 'ಇತ್ತೀಚಿನವು',
+      yourContributions: 'ನಿಮ್ಮ ಕೊಡುಗೆಗಳು',
+      locationSharing: 'ಸ್ಥಳ ಹಂಚಿಕೆ',
+      yourTimeline: 'ನಿಮ್ಮ ಟೈಮ್‌ಲೈನ್',
+      yourData: 'ನಿಮ್ಮ ಡೇಟಾ',
+      personalization: 'ವೈಯಕ್ತೀಕರಣ',
+      shareEmbed: 'ನಕ್ಷೆ ಹಂಚಿ / ಎಂಬೆಡ್',
+      printMap: 'ಮುದ್ರಿಸು / PDF',
+      addMissingPlace: 'ತಪ್ಪಿದ ಸ್ಥಳ / ಆಟೋ ಸ್ಟ್ಯಾಂಡ್ ಸೇರಿಸಿ',
+      editMap: 'ನಕ್ಷೆ ಸಂಪಾದಿಸಿ',
+      tipsTricks: 'ಸಲಹೆಗಳು',
+      getHelp: 'ಸಹಾಯ',
+      consumerInfo: 'ಗ್ರಾಹಕ ಮಾಹಿತಿ',
+      languageLabel: 'ಭಾಷೆ',
+      searchSettings: 'ಹುಡುಕಾಟ ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+      mapsHistory: 'ನಕ್ಷೆ ಇತಿಹಾಸ',
+      signOut: 'ಸೈನ್ ಔಟ್',
+      busAuto: 'ಬಸ್ + ಆಟೋ',
+      privateAuto: 'ಖಾಸಗಿ ಆಟೋ',
+      cabRoad: 'ಕ್ಯಾಬ್ / ರಸ್ತೆ',
+      cabMode: 'ಕ್ಯಾಬ್',
+      carMode: 'ಕಾರು',
+      bikeMode: 'ಬೈಕ್',
+      walkMode: 'ನಡಿಗೆ',
+      driving: 'ಚಾಲನೆ',
+      walking: 'ನಡಿಗೆ',
+      topMatch: 'ಅತ್ಯುತ್ತಮ ಹೊಂದಾಣಿಕೆ',
+      nearbyHub: 'ಹತ್ತಿರದ ಕೇಂದ್ರ',
+      recentSearchesHeader: 'ಇತ್ತೀಚಿನ ಹುಡುಕಾಟಗಳು',
+      nearbyHubsHeader: 'ಹತ್ತಿರದ ಕೇಂದ್ರಗಳು & ಸ್ಥಳಗಳು',
+      freeWalk: '₹0 • ಉಚಿತ',
+      estFuelCar: 'ಅಂದಾಜು ಇಂಧನ · ~₹8/km',
+      estFuelBike: 'ಅಂದಾಜು ಇಂಧನ · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h ವೇಗ',
+      originPlaceholder: 'ಪ್ರಾರಂಭ ಸ್ಥಳ…',
+      destPlaceholder: 'ಗಮ್ಯಸ್ಥಾನ…',
+      findRoute: 'ಮಾರ್ಗ ಹುಡುಕಿ',
+      clear: 'ತೆರವುಗೊಳಿಸಿ',
+      corridorPresets: 'ತ್ವರಿತ ಮಾರ್ಗಗಳು',
+      replayAudio: 'ಕನ್ನಡ / ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಕೇಳಿ',
+      stopAudio: '⏹ ನಿಲ್ಲಿಸಿ',
+      saveRoute: '⭐ ಉಳಿಸಿ',
+      shareWhatsapp: 'WhatsApp ಹಂಚಿ',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500ಮೀ',
+      downloadOfflinePack: 'ಆಫ್‌ಲೈನ್ ಪ್ಯಾಕ್ ಡೌನ್‌ಲೋಡ್',
+      adminAuditLog: 'ನಿರ್ವಾಹಕ ಆಡಿಟ್ ಲಾಗ್',
+      replayTour: 'ಪ್ರವಾಸ ಮರುಪಂದ್ಯ',
+      alightAlert500m: 'ನಿಮ್ಮ ನಿಲ್ದಾಣಕ್ಕೆ 500 ಮೀಟರ್ ಒಳಗಿದ್ದೀರಿ. ಇಳಿಯಲು ಸಿದ್ಧರಾಗಿ.',
+      fareBreakdownTitle: 'ದರ ವಿವರ',
+      estimatedBadge: 'ಅಂದಾಜು',
+      gwNearestHospital: 'ಪ್ರಸ್ತುತ ನೋಟದಲ್ಲಿ ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ',
+      start108: '108 ಕಾರಿಡಾರ್ ಪ್ರಾರಂಭಿಸಿ',
+      resetLabel: 'ಮರುಹೊಂದಿಸಿ',
+      tabOverview: 'ಸಾರಾಂಶ',
+      tabNearby: 'ಹತ್ತಿರ',
+      tabTransit: 'ಸಾರಿಗೆ',
+      subAttractions: 'ಪ್ರೇಕ್ಷಣೀಯ',
+      subFood: 'ಆಹಾರ',
+      exitStreetView: '✕ ಸ್ಟ್ರೀಟ್ ವ್ಯೂ ಮುಚ್ಚಿ',
+      svMoveBack: '⬇ ಹಿಂದಕ್ಕೆ',
+      svMoveForward: '⬆ ಮುಂದಕ್ಕೆ',
+      busShort: 'ಬಸ್',
+      autoShort: 'ಆಟೋ',
+      stepsTitle: 'ಹಂತ-ಹಂತದ ಮಾರ್ಗದರ್ಶನ',
+      mapDetails: 'ನಕ್ಷೆ ವಿವರಗಳು',
+      traffic: 'ಟ್ರಾಫಿಕ್',
+      biking: 'ಬೈಕಿಂಗ್',
+      terrain: 'ಭೂಪ್ರದೇಶ',
+      streetView: 'ಸ್ಟ್ರೀಟ್ ವ್ಯೂ',
+      alerts: 'ಎಚ್ಚರಿಕೆಗಳು',
+      airQuality: 'ಗಾಳಿಯ ಗುಣಮಟ್ಟ',
+      greenwaveConsole: 'ತುರ್ತು ಗ್ರೀನ್ ವೇವ್',
+      greenWaveBadge: '108 ಗ್ರೀನ್-ವೇವ್',
+      mapTools: 'ನಕ್ಷೆ ಉಪಕರಣಗಳು',
+      travelTime: 'ಪ್ರಯಾಣ ಸಮಯ',
+      measure: 'ಅಳತೆ',
+      mapType: 'ನಕ್ಷೆ ಪ್ರಕಾರ',
+      defaultMap: 'ಡೀಫಾಲ್ಟ್',
+      satellite: 'ಉಪಗ್ರಹ',
+      globeView: 'ಗ್ಲೋಬ್ ನೋಟ',
+      labels: 'ಲೇಬಲ್‌ಗಳು',
+      layers: 'ಪದರಗಳು',
+      ctxSetStart: 'ಪ್ರಾರಂಭವಾಗಿ ಹೊಂದಿಸಿ',
+      ctxSetDest: 'ಗಮ್ಯವಾಗಿ ಹೊಂದಿಸಿ',
+      measureFromHere: 'ದೂರ ಅಳೆಯಿರಿ',
+      ctxAddStand: 'ಇಲ್ಲಿ ಆಟೋ ಸ್ಟ್ಯಾಂಡ್ ಸೇರಿಸಿ',
+      sheetCategory: 'ವರ್ಗ',
+      sheetCoords: 'ನಿರ್ದೇಶಾಂಕಗಳು',
+      sheetDistrict: 'ಜಿಲ್ಲೆ',
+      sheetSource: 'ಡೇಟಾ ಮೂಲ',
+      sheetDirections: 'ಇಲ್ಲಿಗೆ ದಿಕ್ಕುಗಳು',
+      sheetClose: 'ಮುಚ್ಚಿ',
+      guestMode: 'ಅತಿಥಿ ಮೋಡ್',
+      signedInAs: 'ಸೈನ್ ಇನ್ ಆಗಿದೆ',
+      useGps: 'ನನ್ನ ಸ್ಥಳ',
+      chooseOnMap: 'ನಕ್ಷೆಯಲ್ಲಿ ಆರಿಸಿ',
+      yourCurrentLocation: 'ನಿಖರ GPS',
+      tapAnywhereOnMap: 'ನಕ್ಷೆಯಲ್ಲಿ ಎಲ್ಲಿಯಾದರೂ ಟ್ಯಾಪ್ ಮಾಡಿ',
+      recent: 'ಇತ್ತೀಚಿನ',
+      searching: 'ಹುಡುಕುತ್ತಿದೆ…',
+      routeLoading: 'ಉತ್ತಮ ಮಾರ್ಗ ಹುಡುಕುತ್ತಿದೆ…',
+      routeError: 'ಮಾರ್ಗ ಕಂಡುಬಂದಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+      pickDestination: 'ಮೊದಲು ಗಮ್ಯಸ್ಥಾನ ಆರಿಸಿ',
+      showingRoadRoute: 'ನೇರ ರಸ್ತೆ ಮಾರ್ಗ ತೋರಿಸಲಾಗುತ್ತಿದೆ',
+      eveningCutoff: 'ಸಂಜೆ ಕೊನೆಯ ಸೇವೆ 19:30',
+      minShort: 'ನಿಮಿ',
+      stepsLabel: 'ಹಂತಗಳು',
+      availableOptions: 'ಸಾರಿಗೆ ಆಯ್ಕೆಗಳು',
+      modeDirections: 'ದಿಕ್ಕುಗಳು',
+      signInToSave: 'ಮಾರ್ಗಗಳನ್ನು ಉಳಿಸಲು Google ನಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.',
+      toastRouteSaved: 'ಮಾರ್ಗ ಉಳಿಸಲಾಗಿದೆ',
+      toastSignedIn: '{{email}} ಆಗಿ ಸೈನ್ ಇನ್',
+      toastSignedOut: 'ಸೈನ್ ಔಟ್ ಆಗಿದೆ',
+      gpsUnavailable: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ GPS ಲಭ್ಯವಿಲ್ಲ',
+      gpsDenied: 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ',
+      signalSimulated: 'ಸಿಮ್ಯುಲೇಟೆಡ್ ಸಿಗ್ನಲ್',
+      signalStatic: 'ಸ್ಥಿರ OSM ಸ್ಥಳ'
+    },
+    ml: {
+      searchPlaceholder: 'ബസ് സ്റ്റാൻഡ്, ഓട്ടോ സ്റ്റാൻഡ് തിരയുക...',
+      askVaaniMarg: 'VaaniMarg-നോട് ചോദിക്കുക',
+      modeTransit: 'ഗതാഗതം',
+      catAll: 'എല്ലാ സ്ഥലങ്ങളും',
+      catAuto: 'ഓട്ടോ സ്റ്റാൻഡുകൾ',
+      catBusStands: 'ബസ് സ്റ്റാൻഡുകൾ',
+      catTrafficSignals: 'ട്രാഫിക് സിഗ്നലുകൾ',
+      catHospitals: 'ആശുപത്രികൾ',
+      catColleges: 'കോളേജുകൾ',
+      saved: 'സേവ് ചെയ്തവ',
+      recents: 'സമീപകാലം',
+      yourContributions: 'നിങ്ങളുടെ സംഭാവനകൾ',
+      locationSharing: 'ലൊക്കേഷൻ പങ്കിടൽ',
+      yourTimeline: 'ടൈംലൈൻ',
+      yourData: 'നിങ്ങളുടെ ഡാറ്റ',
+      personalization: 'വ്യക്തിഗതമാക്കൽ',
+      shareEmbed: 'മാപ്പ് പങ്കിടുക / എംബഡ്',
+      printMap: 'പ്രിന്റ് / PDF',
+      addMissingPlace: 'വിട്ടുപോയ സ്ഥലം / ഓട്ടോ സ്റ്റാൻഡ് ചേർക്കുക',
+      editMap: 'മാപ്പ് എഡിറ്റ് ചെയ്യുക',
+      tipsTricks: 'നുറുങ്ങുകൾ',
+      getHelp: 'സഹായം',
+      consumerInfo: 'ഉപഭോക്തൃ വിവരങ്ങൾ',
+      languageLabel: 'ഭാഷ',
+      searchSettings: 'തിരയൽ ക്രമീകരണങ്ങൾ',
+      mapsHistory: 'മാപ്പ് ചരിത്രം',
+      signOut: 'സൈൻ ഔട്ട്',
+      busAuto: 'ബസ് + ഓട്ടോ',
+      privateAuto: 'സ്വകാര്യ ഓട്ടോ',
+      cabRoad: 'ക്യാബ് / റോഡ്',
+      cabMode: 'ക്യാബ്',
+      carMode: 'കാർ',
+      bikeMode: 'ബൈക്ക്',
+      walkMode: 'നടത്തം',
+      driving: 'ഡ്രൈവിംഗ്',
+      walking: 'നടത്തം',
+      topMatch: 'മികച്ച പൊരുത്തം',
+      nearbyHub: 'അടുത്തുള്ള ഹബ്',
+      recentSearchesHeader: 'സമീപകാല തിരയലുകൾ',
+      nearbyHubsHeader: 'അടുത്തുള്ള കേന്ദ്രങ്ങൾ',
+      freeWalk: '₹0 • സൗജന്യം',
+      estFuelCar: 'ഇന്ധനം · ~₹8/km',
+      estFuelBike: 'ഇന്ധനം · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h വേഗം',
+      originPlaceholder: 'തുടങ്ങുന്ന സ്ഥലം…',
+      destPlaceholder: 'ലക്ഷ്യസ്ഥാനം…',
+      findRoute: 'വഴി കണ്ടെത്തുക',
+      clear: 'മായ്ക്കുക',
+      corridorPresets: 'വേഗത്തിലുള്ള വഴികൾ',
+      replayAudio: 'മലയാളം / ഇംഗ്ലീഷിൽ കേൾക്കുക',
+      stopAudio: '⏹ നിർത്തുക',
+      saveRoute: '⭐ സേവ്',
+      shareWhatsapp: 'WhatsApp പങ്കിടുക',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500മീ',
+      downloadOfflinePack: 'ഓഫ്‌ലൈൻ പാക്ക് ഡൗൺലോഡ്',
+      adminAuditLog: 'അഡ്മിൻ ഓഡിറ്റ് ലോഗ്',
+      replayTour: 'ടൂർ വീണ്ടും കാണുക',
+      alightAlert500m: 'നിങ്ങളുടെ സ്റ്റോപ്പിന് 500 മീറ്റർ അടുത്താണ്. ഇറങ്ങാൻ തയ്യാറാകൂ.',
+      fareBreakdownTitle: 'യാത്രാക്കൂലി വിവരം',
+      estimatedBadge: 'ഏകദേശം',
+      gwNearestHospital: 'അടുത്തുള്ള ആശുപത്രി',
+      start108: '108 ഇടനാഴി തുടങ്ങുക',
+      resetLabel: 'റീസെറ്റ്',
+      tabOverview: 'അവലോകനം',
+      tabNearby: 'സമീപം',
+      tabTransit: 'ഗതാഗതം',
+      subAttractions: 'ആകർഷണങ്ങൾ',
+      subFood: 'ഭക്ഷണം',
+      exitStreetView: '✕ സ്ട്രീറ്റ് വ്യൂ അടയ്ക്കുക',
+      svMoveBack: '⬇ പിന്നിലേക്ക്',
+      svMoveForward: '⬆ മുന്നിലേക്ക്',
+      busShort: 'ബസ്',
+      autoShort: 'ഓട്ടോ',
+      stepsTitle: 'വഴി നിർദ്ദേശങ്ങൾ',
+      mapDetails: 'മാപ്പ് വിശദാംശങ്ങൾ',
+      traffic: 'ട്രാഫിക്',
+      biking: 'ബൈക്കിംഗ്',
+      terrain: 'ഭൂപ്രകൃതി',
+      streetView: 'സ്ട്രീറ്റ് വ്യൂ',
+      alerts: 'അറിയിപ്പുകൾ',
+      airQuality: 'വായു ഗുണനിലവാരം',
+      greenwaveConsole: 'എമർജൻസി ഗ്രീൻ വേവ്',
+      greenWaveBadge: '108 ഗ്രീൻ-വേവ്',
+      mapTools: 'മാപ്പ് ടൂളുകൾ',
+      travelTime: 'യാത്രാ സമയം',
+      measure: 'അളക്കുക',
+      mapType: 'മാപ്പ് തരം',
+      defaultMap: 'ഡിഫോൾട്ട്',
+      satellite: 'സാറ്റലൈറ്റ്',
+      globeView: 'ഗ്ലോബ് കാഴ്ച',
+      labels: 'ലേബലുകൾ',
+      layers: 'ലെയറുകൾ',
+      ctxSetStart: 'തുടക്കമായി സജ്ജമാക്കുക',
+      ctxSetDest: 'ലക്ഷ്യമായി സജ്ജമാക്കുക',
+      measureFromHere: 'ദൂരം അളക്കുക',
+      ctxAddStand: 'ഇവിടെ ഓട്ടോ സ്റ്റാൻഡ് ചേർക്കുക',
+      sheetCategory: 'വിഭാഗം',
+      sheetCoords: 'കോർഡിനേറ്റുകൾ',
+      sheetDistrict: 'ജില്ല',
+      sheetSource: 'ഡാറ്റ ഉറവിടം',
+      sheetDirections: 'ഇവിടേക്ക് വഴി',
+      sheetClose: 'അടയ്ക്കുക',
+      guestMode: 'ഗസ്റ്റ് മോഡ്',
+      signedInAs: 'സൈൻ ഇൻ ചെയ്തത്',
+      useGps: 'എന്റെ ലൊക്കേഷൻ',
+      chooseOnMap: 'മാപ്പിൽ തിരഞ്ഞെടുക്കുക',
+      yourCurrentLocation: 'കൃത്യമായ GPS',
+      tapAnywhereOnMap: 'മാപ്പിൽ എവിടെയും ടാപ്പ് ചെയ്യുക',
+      recent: 'സമീപകാലം',
+      searching: 'തിരയുന്നു…',
+      routeLoading: 'മികച്ച വഴി തേടുന്നു…',
+      routeError: 'വഴി കണ്ടെത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.',
+      pickDestination: 'ആദ്യം ലക്ഷ്യസ്ഥാനം തിരഞ്ഞെടുക്കുക',
+      showingRoadRoute: 'നേരിട്ടുള്ള റോഡ് വഴി കാണിക്കുന്നു',
+      eveningCutoff: 'വൈകുന്നേരം അവസാന സർവീസ് 19:30',
+      minShort: 'മിനി',
+      stepsLabel: 'ഘട്ടങ്ങൾ',
+      availableOptions: 'ഗതാഗത ഓപ്ഷനുകൾ',
+      modeDirections: 'ദിശകൾ',
+      signInToSave: 'വഴി സേവ് ചെയ്യാൻ Google-ൽ സൈൻ ഇൻ ചെയ്യുക.',
+      toastRouteSaved: 'വഴി സേവ് ചെയ്തു',
+      toastSignedIn: '{{email}} ആയി സൈൻ ഇൻ ചെയ്തു',
+      toastSignedOut: 'സൈൻ ഔട്ട് ചെയ്തു',
+      gpsUnavailable: 'ഈ ബ്രൗസറിൽ GPS ലഭ്യമല്ല',
+      gpsDenied: 'ലൊക്കേഷൻ അനുമതി നിരസിച്ചു',
+      signalSimulated: 'സിമുലേറ്റഡ് സിഗ്നൽ',
+      signalStatic: 'സ്റ്റാറ്റിക് OSM സ്ഥാനം'
+    },
+    mr: {
+      searchPlaceholder: 'बस स्टँड, ऑटो स्टँड, ठिकाण शोधा...',
+      askVaaniMarg: 'VaaniMarg ला विचारा',
+      modeTransit: 'वाहतूक',
+      catAll: 'सर्व ठिकाणे',
+      catAuto: 'ऑटो स्टँड',
+      catBusStands: 'बस स्टँड',
+      catTrafficSignals: 'ट्रॅफिक सिग्नल',
+      catHospitals: 'रुग्णालये',
+      catColleges: 'महाविद्यालये',
+      saved: 'जतन केलेले',
+      recents: 'अलीकडील',
+      yourContributions: 'तुमचे योगदान',
+      locationSharing: 'स्थान शेअरिंग',
+      yourTimeline: 'तुमची टाइमलाइन',
+      yourData: 'तुमचा डेटा',
+      personalization: 'वैयक्तिकरण',
+      shareEmbed: 'नकाशा शेअर / एम्बेड',
+      printMap: 'प्रिंट / PDF',
+      addMissingPlace: 'राहिलेले ठिकाण / ऑटो स्टँड जोडा',
+      editMap: 'नकाशा संपादित करा',
+      tipsTricks: 'टिप्स',
+      getHelp: 'मदत',
+      consumerInfo: 'ग्राहक माहिती',
+      languageLabel: 'भाषा',
+      searchSettings: 'शोध सेटिंग्ज',
+      mapsHistory: 'नकाशा इतिहास',
+      signOut: 'साइन आउट',
+      busAuto: 'बस + ऑटो',
+      privateAuto: 'खाजगी ऑटो',
+      cabRoad: 'कॅब / रस्ता',
+      cabMode: 'कॅब',
+      carMode: 'कार',
+      bikeMode: 'बाइक',
+      walkMode: 'चालणे',
+      driving: 'ड्रायव्हिंग',
+      walking: 'चालणे',
+      topMatch: 'सर्वोत्तम जुळणी',
+      nearbyHub: 'जवळचे केंद्र',
+      recentSearchesHeader: 'अलीकडील शोध',
+      nearbyHubsHeader: 'जवळची केंद्रे आणि ठिकाणे',
+      freeWalk: '₹0 • मोफत',
+      estFuelCar: 'अंदाजे इंधन · ~₹8/km',
+      estFuelBike: 'अंदाजे इंधन · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h वेग',
+      originPlaceholder: 'सुरुवातीचे ठिकाण…',
+      destPlaceholder: 'गंतव्यस्थान…',
+      findRoute: 'मार्ग शोधा',
+      clear: 'साफ करा',
+      corridorPresets: 'जलद मार्ग',
+      replayAudio: 'मराठी / इंग्रजीत ऐका',
+      stopAudio: '⏹ थांबवा',
+      saveRoute: '⭐ जतन करा',
+      shareWhatsapp: 'WhatsApp वर शेअर',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500मी',
+      downloadOfflinePack: 'ऑफलाइन पॅक डाउनलोड',
+      adminAuditLog: 'प्रशासक ऑडिट लॉग',
+      replayTour: 'टूर पुन्हा पहा',
+      alightAlert500m: 'तुम्ही तुमच्या थांब्यापासून 500 मीटरच्या आत आहात. उतरण्याची तयारी करा.',
+      fareBreakdownTitle: 'भाडे तपशील',
+      estimatedBadge: 'अंदाजे',
+      gwNearestHospital: 'सध्याच्या दृश्यातील जवळचे रुग्णालय',
+      start108: '108 कॉरिडॉर सुरू करा',
+      resetLabel: 'रीसेट',
+      tabOverview: 'सारांश',
+      tabNearby: 'जवळपास',
+      tabTransit: 'वाहतूक',
+      subAttractions: 'आकर्षण',
+      subFood: 'जेवण',
+      exitStreetView: '✕ स्ट्रीट व्ह्यू बंद करा',
+      svMoveBack: '⬇ मागे जा',
+      svMoveForward: '⬆ पुढे जा',
+      busShort: 'बस',
+      autoShort: 'ऑटो',
+      stepsTitle: 'टप्प्याटप्प्याने मार्गदर्शन',
+      mapDetails: 'नकाशा तपशील',
+      traffic: 'ट्रॅफिक',
+      biking: 'सायकल',
+      terrain: 'भूप्रदेश',
+      streetView: 'स्ट्रीट व्ह्यू',
+      alerts: 'सूचना',
+      airQuality: 'हवेची गुणवत्ता',
+      greenwaveConsole: 'आपत्कालीन ग्रीन वेव्ह',
+      greenWaveBadge: '108 ग्रीन-वेव्ह',
+      mapTools: 'नकाशा साधने',
+      travelTime: 'प्रवास वेळ',
+      measure: 'मोजा',
+      mapType: 'नकाशा प्रकार',
+      defaultMap: 'डीफॉल्ट',
+      satellite: 'उपग्रह',
+      globeView: 'ग्लोब दृश्य',
+      labels: 'लेबले',
+      layers: 'स्तर',
+      ctxSetStart: 'सुरुवात म्हणून सेट करा',
+      ctxSetDest: 'गंतव्य म्हणून सेट करा',
+      measureFromHere: 'अंतर मोजा',
+      ctxAddStand: 'येथे ऑटो स्टँड जोडा',
+      sheetCategory: 'प्रकार',
+      sheetCoords: 'निर्देशांक',
+      sheetDistrict: 'जिल्हा',
+      sheetSource: 'डेटा स्रोत',
+      sheetDirections: 'येथे दिशा',
+      sheetClose: 'बंद करा',
+      guestMode: 'अतिथी मोड',
+      signedInAs: 'साइन इन केलेले',
+      useGps: 'माझे स्थान',
+      chooseOnMap: 'नकाशावर निवडा',
+      yourCurrentLocation: 'अचूक GPS',
+      tapAnywhereOnMap: 'नकाशावर कुठेही टॅप करा',
+      recent: 'अलीकडील',
+      searching: 'शोधत आहे…',
+      routeLoading: 'सर्वोत्तम मार्ग शोधत आहे…',
+      routeError: 'मार्ग सापडला नाही. पुन्हा प्रयत्न करा.',
+      pickDestination: 'प्रथम गंतव्यस्थान निवडा',
+      showingRoadRoute: 'थेट रस्ता मार्ग दाखवत आहे',
+      eveningCutoff: 'संध्याकाळची शेवटची सेवा 19:30',
+      minShort: 'मि',
+      stepsLabel: 'टप्पे',
+      availableOptions: 'वाहतूक पर्याय',
+      modeDirections: 'दिशा',
+      signInToSave: 'मार्ग जतन करण्यासाठी Google ने साइन इन करा.',
+      toastRouteSaved: 'मार्ग जतन केला',
+      toastSignedIn: '{{email}} म्हणून साइन इन',
+      toastSignedOut: 'साइन आउट झाले',
+      gpsUnavailable: 'या ब्राउझरमध्ये GPS उपलब्ध नाही',
+      gpsDenied: 'स्थान परवानगी नाकारली',
+      signalSimulated: 'सिम्युलेटेड सिग्नल',
+      signalStatic: 'स्थिर OSM स्थान'
+    },
+    bn: {
+      searchPlaceholder: 'বাস স্ট্যান্ড, অটো স্ট্যান্ড, স্থান খুঁজুন...',
+      askVaaniMarg: 'VaaniMarg-কে জিজ্ঞাসা করুন',
+      modeTransit: 'পরিবহন',
+      catAll: 'সব স্থান',
+      catAuto: 'অটো স্ট্যান্ড',
+      catBusStands: 'বাস স্ট্যান্ড',
+      catTrafficSignals: 'ট্র্যাফিক সিগন্যাল',
+      catHospitals: 'হাসপাতাল',
+      catColleges: 'কলেজ',
+      saved: 'সংরক্ষিত',
+      recents: 'সাম্প্রতিক',
+      yourContributions: 'আপনার অবদান',
+      locationSharing: 'লোকেশন শেয়ারিং',
+      yourTimeline: 'আপনার টাইমলাইন',
+      yourData: 'আপনার ডেটা',
+      personalization: 'পার্সোনালাইজেশন',
+      shareEmbed: 'মানচিত্র শেয়ার / এম্বেড',
+      printMap: 'প্রিন্ট / PDF',
+      addMissingPlace: 'বাদ পড়া স্থান / অটো স্ট্যান্ড যোগ করুন',
+      editMap: 'মানচিত্র সম্পাদনা',
+      tipsTricks: 'টিপস',
+      getHelp: 'সাহায্য',
+      consumerInfo: 'গ্রাহক তথ্য',
+      languageLabel: 'ভাষা',
+      searchSettings: 'অনুসন্ধান সেটিংস',
+      mapsHistory: 'মানচিত্র ইতিহাস',
+      signOut: 'সাইন আউট',
+      busAuto: 'বাস + অটো',
+      privateAuto: 'ব্যক্তিগত অটো',
+      cabRoad: 'ক্যাব / রাস্তা',
+      cabMode: 'ক্যাব',
+      carMode: 'গাড়ি',
+      bikeMode: 'বাইক',
+      walkMode: 'হাঁটা',
+      driving: 'ড্রাইভিং',
+      walking: 'হাঁটা',
+      topMatch: 'সেরা মিল',
+      nearbyHub: 'কাছাকাছি কেন্দ্র',
+      recentSearchesHeader: 'সাম্প্রতিক অনুসন্ধান',
+      nearbyHubsHeader: 'কাছাকাছি কেন্দ্র ও স্থান',
+      freeWalk: '₹0 • বিনামূল্যে',
+      estFuelCar: 'আনুমানিক জ্বালানি · ~₹8/km',
+      estFuelBike: 'আনুমানিক জ্বালানি · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h গতি',
+      originPlaceholder: 'শুরুর স্থান…',
+      destPlaceholder: 'গন্তব্য…',
+      findRoute: 'পথ খুঁজুন',
+      clear: 'মুছুন',
+      corridorPresets: 'দ্রুত রুট',
+      replayAudio: 'বাংলা / ইংরেজিতে শুনুন',
+      stopAudio: '⏹ থামান',
+      saveRoute: '⭐ সংরক্ষণ',
+      shareWhatsapp: 'WhatsApp-এ শেয়ার',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500মি',
+      downloadOfflinePack: 'অফলাইন প্যাক ডাউনলোড',
+      adminAuditLog: 'অ্যাডমিন অডিট লগ',
+      replayTour: 'ট্যুর পুনরায় দেখুন',
+      alightAlert500m: 'আপনি আপনার স্টপের 500 মিটারের মধ্যে আছেন। নামার জন্য প্রস্তুত হন।',
+      fareBreakdownTitle: 'ভাড়ার বিবরণ',
+      estimatedBadge: 'আনুমানিক',
+      gwNearestHospital: 'বর্তমান দৃশ্যে নিকটতম হাসপাতাল',
+      start108: '108 করিডোর শুরু করুন',
+      resetLabel: 'রিসেট',
+      tabOverview: 'সারসংক্ষেপ',
+      tabNearby: 'কাছাকাছি',
+      tabTransit: 'পরিবহন',
+      subAttractions: 'দর্শনীয়',
+      subFood: 'খাবার',
+      exitStreetView: '✕ স্ট্রিট ভিউ বন্ধ করুন',
+      svMoveBack: '⬇ পিছনে যান',
+      svMoveForward: '⬆ সামনে যান',
+      busShort: 'বাস',
+      autoShort: 'অটো',
+      stepsTitle: 'ধাপে ধাপে নির্দেশনা',
+      mapDetails: 'মানচিত্রের বিবরণ',
+      traffic: 'ট্র্যাফিক',
+      biking: 'বাইকিং',
+      terrain: 'ভূপ্রকৃতি',
+      streetView: 'স্ট্রিট ভিউ',
+      alerts: 'সতর্কতা',
+      airQuality: 'বায়ুর মান',
+      greenwaveConsole: 'জরুরি গ্রিন ওয়েভ',
+      greenWaveBadge: '108 গ্রিন-ওয়েভ',
+      mapTools: 'মানচিত্র টুলস',
+      travelTime: 'ভ্রমণ সময়',
+      measure: 'মাপুন',
+      mapType: 'মানচিত্রের ধরন',
+      defaultMap: 'ডিফল্ট',
+      satellite: 'স্যাটেলাইট',
+      globeView: 'গ্লোব ভিউ',
+      labels: 'লেবেল',
+      layers: 'লেয়ার',
+      ctxSetStart: 'শুরু হিসেবে সেট করুন',
+      ctxSetDest: 'গন্তব্য হিসেবে সেট করুন',
+      measureFromHere: 'দূরত্ব মাপুন',
+      ctxAddStand: 'এখানে অটো স্ট্যান্ড যোগ করুন',
+      sheetCategory: 'বিভাগ',
+      sheetCoords: 'স্থানাঙ্ক',
+      sheetDistrict: 'জেলা',
+      sheetSource: 'ডেটা উৎস',
+      sheetDirections: 'এখানে দিকনির্দেশ',
+      sheetClose: 'বন্ধ করুন',
+      guestMode: 'অতিথি মোড',
+      signedInAs: 'সাইন ইন করা',
+      useGps: 'আমার অবস্থান',
+      chooseOnMap: 'মানচিত্রে নির্বাচন করুন',
+      yourCurrentLocation: 'সঠিক GPS',
+      tapAnywhereOnMap: 'মানচিত্রে যেকোনো জায়গায় ট্যাপ করুন',
+      recent: 'সাম্প্রতিক',
+      searching: 'খোঁজা হচ্ছে…',
+      routeLoading: 'সেরা পথ খোঁজা হচ্ছে…',
+      routeError: 'পথ পাওয়া যায়নি। আবার চেষ্টা করুন।',
+      pickDestination: 'প্রথমে গন্তব্য নির্বাচন করুন',
+      showingRoadRoute: 'সরাসরি সড়ক পথ দেখানো হচ্ছে',
+      eveningCutoff: 'সন্ধ্যার শেষ পরিষেবা 19:30',
+      minShort: 'মি',
+      stepsLabel: 'ধাপ',
+      availableOptions: 'পরিবহন বিকল্প',
+      modeDirections: 'দিকনির্দেশ',
+      signInToSave: 'রুট সংরক্ষণ করতে Google দিয়ে সাইন ইন করুন।',
+      toastRouteSaved: 'রুট সংরক্ষিত হয়েছে',
+      toastSignedIn: '{{email}} হিসেবে সাইন ইন',
+      toastSignedOut: 'সাইন আউট হয়েছে',
+      gpsUnavailable: 'এই ব্রাউজারে GPS উপলব্ধ নয়',
+      gpsDenied: 'লোকেশন অনুমতি প্রত্যাখ্যাত',
+      signalSimulated: 'সিমুলেটেড সিগন্যাল',
+      signalStatic: 'স্ট্যাটিক OSM অবস্থান'
+    },
+    gu: {
+      searchPlaceholder: 'બસ સ્ટેન્ડ, ઓટો સ્ટેન્ડ, સ્થળ શોધો...',
+      askVaaniMarg: 'VaaniMarg ને પૂછો',
+      modeTransit: 'પરિવહન',
+      catAll: 'બધા સ્થળો',
+      catAuto: 'ઓટો સ્ટેન્ડ',
+      catBusStands: 'બસ સ્ટેન્ડ',
+      catTrafficSignals: 'ટ્રાફિક સિગ્નલ',
+      catHospitals: 'હોસ્પિટલો',
+      catColleges: 'કોલેજો',
+      saved: 'સાચવેલ',
+      recents: 'તાજેતરના',
+      yourContributions: 'તમારું યોગદાન',
+      locationSharing: 'સ્થાન શેરિંગ',
+      yourTimeline: 'તમારી ટાઇમલાઇન',
+      yourData: 'તમારો ડેટા',
+      personalization: 'વ્યક્તિગતકરણ',
+      shareEmbed: 'નકશો શેર / એમ્બેડ',
+      printMap: 'પ્રિન્ટ / PDF',
+      addMissingPlace: 'બાકી સ્થળ / ઓટો સ્ટેન્ડ ઉમેરો',
+      editMap: 'નકશો સંપાદિત કરો',
+      tipsTricks: 'ટિપ્સ',
+      getHelp: 'મદદ',
+      consumerInfo: 'ગ્રાહક માહિતી',
+      languageLabel: 'ભાષા',
+      searchSettings: 'શોધ સેટિંગ્સ',
+      mapsHistory: 'નકશા ઇતિહાસ',
+      signOut: 'સાઇન આઉટ',
+      busAuto: 'બસ + ઓટો',
+      privateAuto: 'ખાનગી ઓટો',
+      cabRoad: 'કેબ / રોડ',
+      cabMode: 'કેબ',
+      carMode: 'કાર',
+      bikeMode: 'બાઇક',
+      walkMode: 'ચાલવું',
+      driving: 'ડ્રાઇવિંગ',
+      walking: 'ચાલવું',
+      topMatch: 'શ્રેષ્ઠ મેળ',
+      nearbyHub: 'નજીકનું કેન્દ્ર',
+      recentSearchesHeader: 'તાજેતરની શોધ',
+      nearbyHubsHeader: 'નજીકના કેન્દ્રો અને સ્થળો',
+      freeWalk: '₹0 • મફત',
+      estFuelCar: 'અંદાજિત ઇંધણ · ~₹8/km',
+      estFuelBike: 'અંદાજિત ઇંધણ · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h ગતિ',
+      originPlaceholder: 'શરૂઆતનું સ્થળ…',
+      destPlaceholder: 'ગંતવ્ય…',
+      findRoute: 'માર્ગ શોધો',
+      clear: 'સાફ કરો',
+      corridorPresets: 'ઝડપી માર્ગો',
+      replayAudio: 'ગુજરાતી / અંગ્રેજીમાં સાંભળો',
+      stopAudio: '⏹ રોકો',
+      saveRoute: '⭐ સાચવો',
+      shareWhatsapp: 'WhatsApp પર શેર',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500મી',
+      downloadOfflinePack: 'ઓફલાઇન પેક ડાઉનલોડ',
+      adminAuditLog: 'એડમિન ઓડિટ લોગ',
+      replayTour: 'ટૂર ફરી જુઓ',
+      alightAlert500m: 'તમે તમારા સ્ટોપથી 500 મીટરની અંદર છો. ઉતરવા તૈયાર રહો.',
+      fareBreakdownTitle: 'ભાડાની વિગત',
+      estimatedBadge: 'અંદાજિત',
+      gwNearestHospital: 'નજીકની હોસ્પિટલ',
+      start108: '108 કોરિડોર શરૂ કરો',
+      resetLabel: 'રીસેટ',
+      tabOverview: 'સારાંશ',
+      tabNearby: 'નજીકમાં',
+      tabTransit: 'પરિવહન',
+      subAttractions: 'આકર્ષણો',
+      subFood: 'ભોજન',
+      exitStreetView: '✕ સ્ટ્રીટ વ્યૂ બંધ કરો',
+      svMoveBack: '⬇ પાછળ જાઓ',
+      svMoveForward: '⬆ આગળ જાઓ',
+      busShort: 'બસ',
+      autoShort: 'ઓટો',
+      stepsTitle: 'પગલું-દર-પગલું માર્ગદર્શન',
+      mapDetails: 'નકશા વિગતો',
+      traffic: 'ટ્રાફિક',
+      biking: 'બાઇકિંગ',
+      terrain: 'ભૂપ્રદેશ',
+      streetView: 'સ્ટ્રીટ વ્યૂ',
+      alerts: 'ચેતવણીઓ',
+      airQuality: 'હવાની ગુણવત્તા',
+      greenwaveConsole: 'કટોકટી ગ્રીન વેવ',
+      greenWaveBadge: '108 ગ્રીન-વેવ',
+      mapTools: 'નકશા સાધનો',
+      travelTime: 'મુસાફરી સમય',
+      measure: 'માપો',
+      mapType: 'નકશા પ્રકાર',
+      defaultMap: 'ડિફોલ્ટ',
+      satellite: 'સેટેલાઇટ',
+      globeView: 'ગ્લોબ વ્યૂ',
+      labels: 'લેબલ્સ',
+      layers: 'સ્તરો',
+      ctxSetStart: 'શરૂઆત તરીકે સેટ કરો',
+      ctxSetDest: 'ગંતવ્ય તરીકે સેટ કરો',
+      measureFromHere: 'અંતર માપો',
+      ctxAddStand: 'અહીં ઓટો સ્ટેન્ડ ઉમેરો',
+      sheetCategory: 'શ્રેણી',
+      sheetCoords: 'કોઓર્ડિનેટ્સ',
+      sheetDistrict: 'જિલ્લો',
+      sheetSource: 'ડેટા સ્ત્રોત',
+      sheetDirections: 'અહીં દિશાઓ',
+      sheetClose: 'બંધ કરો',
+      guestMode: 'અતિથિ મોડ',
+      signedInAs: 'સાઇન ઇન કરેલ',
+      useGps: 'મારું સ્થાન',
+      chooseOnMap: 'નકશા પર પસંદ કરો',
+      yourCurrentLocation: 'સચોટ GPS',
+      tapAnywhereOnMap: 'નકશા પર ગમે ત્યાં ટેપ કરો',
+      recent: 'તાજેતરનું',
+      searching: 'શોધી રહ્યું છે…',
+      routeLoading: 'શ્રેષ્ઠ માર્ગ શોધી રહ્યું છે…',
+      routeError: 'માર્ગ મળ્યો નહીં. ફરી પ્રયાસ કરો.',
+      pickDestination: 'પહેલા ગંતવ્ય પસંદ કરો',
+      showingRoadRoute: 'સીધો રસ્તો બતાવી રહ્યું છે',
+      eveningCutoff: 'સાંજની છેલ્લી સેવા 19:30',
+      minShort: 'મિ',
+      stepsLabel: 'પગલાં',
+      availableOptions: 'પરિવહન વિકલ્પો',
+      modeDirections: 'દિશાઓ',
+      signInToSave: 'માર્ગ સાચવવા Google થી સાઇન ઇન કરો.',
+      toastRouteSaved: 'માર્ગ સાચવ્યો',
+      toastSignedIn: '{{email}} તરીકે સાઇન ઇન',
+      toastSignedOut: 'સાઇન આઉટ થયું',
+      gpsUnavailable: 'આ બ્રાઉઝરમાં GPS ઉપલબ્ધ નથી',
+      gpsDenied: 'સ્થાન પરવાનગી નકારી',
+      signalSimulated: 'સિમ્યુલેટેડ સિગ્નલ',
+      signalStatic: 'સ્થિર OSM સ્થાન'
+    },
+    pa: {
+      searchPlaceholder: 'ਬੱਸ ਸਟੈਂਡ, ਆਟੋ ਸਟੈਂਡ, ਥਾਂ ਖੋਜੋ...',
+      askVaaniMarg: 'VaaniMarg ਨੂੰ ਪੁੱਛੋ',
+      modeTransit: 'ਆਵਾਜਾਈ',
+      catAll: 'ਸਾਰੀਆਂ ਥਾਵਾਂ',
+      catAuto: 'ਆਟੋ ਸਟੈਂਡ',
+      catBusStands: 'ਬੱਸ ਸਟੈਂਡ',
+      catTrafficSignals: 'ਟ੍ਰੈਫਿਕ ਸਿਗਨਲ',
+      catHospitals: 'ਹਸਪਤਾਲ',
+      catColleges: 'ਕਾਲਜ',
+      saved: 'ਸੰਭਾਲੇ',
+      recents: 'ਹਾਲੀਆ',
+      yourContributions: 'ਤੁਹਾਡਾ ਯੋਗਦਾਨ',
+      locationSharing: 'ਟਿਕਾਣਾ ਸਾਂਝਾਕਰਨ',
+      yourTimeline: 'ਤੁਹਾਡੀ ਟਾਈਮਲਾਈਨ',
+      yourData: 'ਤੁਹਾਡਾ ਡਾਟਾ',
+      personalization: 'ਨਿੱਜੀਕਰਨ',
+      shareEmbed: 'ਨਕਸ਼ਾ ਸਾਂਝਾ / ਏਮਬੈੱਡ',
+      printMap: 'ਪ੍ਰਿੰਟ / PDF',
+      addMissingPlace: 'ਗੁੰਮ ਥਾਂ / ਆਟੋ ਸਟੈਂਡ ਸ਼ਾਮਲ ਕਰੋ',
+      editMap: 'ਨਕਸ਼ਾ ਸੋਧੋ',
+      tipsTricks: 'ਸੁਝਾਅ',
+      getHelp: 'ਮਦਦ',
+      consumerInfo: 'ਖਪਤਕਾਰ ਜਾਣਕਾਰੀ',
+      languageLabel: 'ਭਾਸ਼ਾ',
+      searchSettings: 'ਖੋਜ ਸੈਟਿੰਗਾਂ',
+      mapsHistory: 'ਨਕਸ਼ਾ ਇਤਿਹਾਸ',
+      signOut: 'ਸਾਈਨ ਆਊਟ',
+      busAuto: 'ਬੱਸ + ਆਟੋ',
+      privateAuto: 'ਨਿੱਜੀ ਆਟੋ',
+      cabRoad: 'ਕੈਬ / ਸੜਕ',
+      cabMode: 'ਕੈਬ',
+      carMode: 'ਕਾਰ',
+      bikeMode: 'ਬਾਈਕ',
+      walkMode: 'ਪੈਦਲ',
+      driving: 'ਡਰਾਈਵਿੰਗ',
+      walking: 'ਪੈਦਲ',
+      topMatch: 'ਸਭ ਤੋਂ ਵਧੀਆ ਮੇਲ',
+      nearbyHub: 'ਨੇੜਲਾ ਕੇਂਦਰ',
+      recentSearchesHeader: 'ਹਾਲੀਆ ਖੋਜਾਂ',
+      nearbyHubsHeader: 'ਨੇੜਲੇ ਕੇਂਦਰ ਅਤੇ ਥਾਵਾਂ',
+      freeWalk: '₹0 • ਮੁਫ਼ਤ',
+      estFuelCar: 'ਅੰਦਾਜ਼ਨ ਬਾਲਣ · ~₹8/km',
+      estFuelBike: 'ਅੰਦਾਜ਼ਨ ਬਾਲਣ · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h ਗਤੀ',
+      originPlaceholder: 'ਸ਼ੁਰੂਆਤੀ ਥਾਂ…',
+      destPlaceholder: 'ਮੰਜ਼ਿਲ…',
+      findRoute: 'ਰਸਤਾ ਲੱਭੋ',
+      clear: 'ਸਾਫ਼ ਕਰੋ',
+      corridorPresets: 'ਤੇਜ਼ ਰਸਤੇ',
+      replayAudio: 'ਪੰਜਾਬੀ / ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਸੁਣੋ',
+      stopAudio: '⏹ ਰੋਕੋ',
+      saveRoute: '⭐ ਸੰਭਾਲੋ',
+      shareWhatsapp: 'WhatsApp ਤੇ ਸਾਂਝਾ',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500ਮੀ',
+      downloadOfflinePack: 'ਆਫ਼ਲਾਈਨ ਪੈਕ ਡਾਊਨਲੋਡ',
+      adminAuditLog: 'ਐਡਮਿਨ ਆਡਿਟ ਲੌਗ',
+      replayTour: 'ਟੂਰ ਦੁਬਾਰਾ ਦੇਖੋ',
+      alightAlert500m: 'ਤੁਸੀਂ ਆਪਣੇ ਸਟਾਪ ਤੋਂ 500 ਮੀਟਰ ਦੇ ਅੰਦਰ ਹੋ। ਉਤਰਨ ਲਈ ਤਿਆਰ ਰਹੋ।',
+      fareBreakdownTitle: 'ਕਿਰਾਏ ਦਾ ਵੇਰਵਾ',
+      estimatedBadge: 'ਅੰਦਾਜ਼ਨ',
+      gwNearestHospital: 'ਨੇੜਲਾ ਹਸਪਤਾਲ',
+      start108: '108 ਕੋਰੀਡੋਰ ਸ਼ੁਰੂ ਕਰੋ',
+      resetLabel: 'ਰੀਸੈੱਟ',
+      tabOverview: 'ਸੰਖੇਪ',
+      tabNearby: 'ਨੇੜੇ',
+      tabTransit: 'ਆਵਾਜਾਈ',
+      subAttractions: 'ਆਕਰਸ਼ਣ',
+      subFood: 'ਭੋਜਨ',
+      exitStreetView: '✕ ਸਟ੍ਰੀਟ ਵਿਊ ਬੰਦ ਕਰੋ',
+      svMoveBack: '⬇ ਪਿੱਛੇ ਜਾਓ',
+      svMoveForward: '⬆ ਅੱਗੇ ਜਾਓ',
+      busShort: 'ਬੱਸ',
+      autoShort: 'ਆਟੋ',
+      stepsTitle: 'ਕਦਮ-ਦਰ-ਕਦਮ ਹਦਾਇਤਾਂ',
+      mapDetails: 'ਨਕਸ਼ਾ ਵੇਰਵੇ',
+      traffic: 'ਟ੍ਰੈਫਿਕ',
+      biking: 'ਬਾਈਕਿੰਗ',
+      terrain: 'ਭੂ-ਦ੍ਰਿਸ਼',
+      streetView: 'ਸਟ੍ਰੀਟ ਵਿਊ',
+      alerts: 'ਚੇਤਾਵਨੀਆਂ',
+      airQuality: 'ਹਵਾ ਦੀ ਗੁਣਵੱਤਾ',
+      greenwaveConsole: 'ਐਮਰਜੈਂਸੀ ਗ੍ਰੀਨ ਵੇਵ',
+      greenWaveBadge: '108 ਗ੍ਰੀਨ-ਵੇਵ',
+      mapTools: 'ਨਕਸ਼ਾ ਟੂਲ',
+      travelTime: 'ਯਾਤਰਾ ਸਮਾਂ',
+      measure: 'ਮਾਪੋ',
+      mapType: 'ਨਕਸ਼ਾ ਕਿਸਮ',
+      defaultMap: 'ਡਿਫਾਲਟ',
+      satellite: 'ਸੈਟੇਲਾਈਟ',
+      globeView: 'ਗਲੋਬ ਵਿਊ',
+      labels: 'ਲੇਬਲ',
+      layers: 'ਪਰਤਾਂ',
+      ctxSetStart: 'ਸ਼ੁਰੂਆਤ ਵਜੋਂ ਸੈੱਟ ਕਰੋ',
+      ctxSetDest: 'ਮੰਜ਼ਿਲ ਵਜੋਂ ਸੈੱਟ ਕਰੋ',
+      measureFromHere: 'ਦੂਰੀ ਮਾਪੋ',
+      ctxAddStand: 'ਇੱਥੇ ਆਟੋ ਸਟੈਂਡ ਸ਼ਾਮਲ ਕਰੋ',
+      sheetCategory: 'ਸ਼੍ਰੇਣੀ',
+      sheetCoords: 'ਨਿਰਦੇਸ਼ਾਂਕ',
+      sheetDistrict: 'ਜ਼ਿਲ੍ਹਾ',
+      sheetSource: 'ਡਾਟਾ ਸਰੋਤ',
+      sheetDirections: 'ਇੱਥੇ ਦਿਸ਼ਾਵਾਂ',
+      sheetClose: 'ਬੰਦ ਕਰੋ',
+      guestMode: 'ਮਹਿਮਾਨ ਮੋਡ',
+      signedInAs: 'ਸਾਈਨ ਇਨ',
+      useGps: 'ਮੇਰਾ ਟਿਕਾਣਾ',
+      chooseOnMap: 'ਨਕਸ਼ੇ ਤੇ ਚੁਣੋ',
+      yourCurrentLocation: 'ਸਹੀ GPS',
+      tapAnywhereOnMap: 'ਨਕਸ਼ੇ ਤੇ ਕਿਤੇ ਵੀ ਟੈਪ ਕਰੋ',
+      recent: 'ਹਾਲੀਆ',
+      searching: 'ਖੋਜ ਰਿਹਾ ਹੈ…',
+      routeLoading: 'ਸਭ ਤੋਂ ਵਧੀਆ ਰਸਤਾ ਲੱਭ ਰਿਹਾ ਹੈ…',
+      routeError: 'ਰਸਤਾ ਨਹੀਂ ਮਿਲਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+      pickDestination: 'ਪਹਿਲਾਂ ਮੰਜ਼ਿਲ ਚੁਣੋ',
+      showingRoadRoute: 'ਸਿੱਧਾ ਸੜਕ ਰਸਤਾ ਦਿਖਾ ਰਿਹਾ ਹੈ',
+      eveningCutoff: 'ਸ਼ਾਮ ਦੀ ਆਖਰੀ ਸੇਵਾ 19:30',
+      minShort: 'ਮਿੰਟ',
+      stepsLabel: 'ਕਦਮ',
+      availableOptions: 'ਆਵਾਜਾਈ ਵਿਕਲਪ',
+      modeDirections: 'ਦਿਸ਼ਾਵਾਂ',
+      signInToSave: 'ਰਸਤੇ ਸੰਭਾਲਣ ਲਈ Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।',
+      toastRouteSaved: 'ਰਸਤਾ ਸੰਭਾਲਿਆ ਗਿਆ',
+      toastSignedIn: '{{email}} ਵਜੋਂ ਸਾਈਨ ਇਨ',
+      toastSignedOut: 'ਸਾਈਨ ਆਊਟ ਹੋ ਗਿਆ',
+      gpsUnavailable: 'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ GPS ਉਪਲਬਧ ਨਹੀਂ',
+      gpsDenied: 'ਟਿਕਾਣਾ ਇਜਾਜ਼ਤ ਨਕਾਰੀ ਗਈ',
+      signalSimulated: 'ਸਿਮੂਲੇਟਿਡ ਸਿਗਨਲ',
+      signalStatic: 'ਸਥਿਰ OSM ਟਿਕਾਣਾ'
+    },
+    ur: {
+      searchPlaceholder: 'بس اسٹینڈ، آٹو اسٹینڈ، مقام تلاش کریں...',
+      askVaaniMarg: 'VaaniMarg سے پوچھیں',
+      modeTransit: 'ٹرانزٹ',
+      catAll: 'تمام مقامات',
+      catAuto: 'آٹو اسٹینڈز',
+      catBusStands: 'بس اسٹینڈز',
+      catTrafficSignals: 'ٹریفک سگنلز',
+      catHospitals: 'ہسپتال',
+      catColleges: 'کالجز',
+      saved: 'محفوظ شدہ',
+      recents: 'حالیہ',
+      yourContributions: 'آپ کا تعاون',
+      locationSharing: 'مقام کا اشتراک',
+      yourTimeline: 'آپ کی ٹائم لائن',
+      yourData: 'آپ کا ڈیٹا',
+      personalization: 'ذاتی نوعیت',
+      shareEmbed: 'نقشہ شیئر / ایمبیڈ',
+      printMap: 'پرنٹ / PDF',
+      addMissingPlace: 'غائب مقام / آٹو اسٹینڈ شامل کریں',
+      editMap: 'نقشہ ترمیم کریں',
+      tipsTricks: 'تجاویز',
+      getHelp: 'مدد',
+      consumerInfo: 'صارف کی معلومات',
+      languageLabel: 'زبان',
+      searchSettings: 'تلاش کی ترتیبات',
+      mapsHistory: 'نقشے کی تاریخ',
+      signOut: 'سائن آؤٹ',
+      busAuto: 'بس + آٹو',
+      privateAuto: 'نجی آٹو',
+      cabRoad: 'کیب / سڑک',
+      cabMode: 'کیب',
+      carMode: 'کار',
+      bikeMode: 'بائیک',
+      walkMode: 'پیدل',
+      driving: 'ڈرائیونگ',
+      walking: 'پیدل',
+      topMatch: 'بہترین مطابقت',
+      nearbyHub: 'قریبی مرکز',
+      recentSearchesHeader: 'حالیہ تلاش',
+      nearbyHubsHeader: 'قریبی مراکز اور مقامات',
+      freeWalk: '₹0 • مفت',
+      estFuelCar: 'تخمینی ایندھن · ~₹8/km',
+      estFuelBike: 'تخمینی ایندھن · ~₹2.5/km',
+      walkPaceNote: '~55 kcal/km · 5 km/h رفتار',
+      originPlaceholder: 'شروع کا مقام…',
+      destPlaceholder: 'منزل…',
+      findRoute: 'راستہ تلاش کریں',
+      clear: 'صاف کریں',
+      corridorPresets: 'فوری راستے',
+      replayAudio: 'اردو / انگریزی میں سنیں',
+      stopAudio: '⏹ روکیں',
+      saveRoute: '⭐ محفوظ کریں',
+      shareWhatsapp: 'WhatsApp پر شیئر',
+      shareSms: '📲 SMS',
+      simAlertBtn: '🔔 500م',
+      downloadOfflinePack: 'آف لائن پیک ڈاؤن لوڈ',
+      adminAuditLog: 'ایڈمن آڈٹ لاگ',
+      replayTour: 'ٹور دوبارہ دیکھیں',
+      alightAlert500m: 'آپ اپنے اسٹاپ سے 500 میٹر کے اندر ہیں۔ اترنے کے لیے تیار رہیں۔',
+      fareBreakdownTitle: 'کرایہ کی تفصیل',
+      estimatedBadge: 'تخمینی',
+      gwNearestHospital: 'قریبی ہسپتال',
+      start108: '108 کوریڈور شروع کریں',
+      resetLabel: 'ری سیٹ',
+      tabOverview: 'جائزہ',
+      tabNearby: 'قریبی',
+      tabTransit: 'ٹرانزٹ',
+      subAttractions: 'پرکشش مقامات',
+      subFood: 'کھانا',
+      exitStreetView: '✕ اسٹریٹ ویو بند کریں',
+      svMoveBack: '⬇ پیچھے جائیں',
+      svMoveForward: '⬆ آگے جائیں',
+      busShort: 'بس',
+      autoShort: 'آٹو',
+      stepsTitle: 'مرحلہ وار رہنمائی',
+      mapDetails: 'نقشہ کی تفصیلات',
+      traffic: 'ٹریفک',
+      biking: 'بائیکنگ',
+      terrain: 'خطہ',
+      streetView: 'اسٹریٹ ویو',
+      alerts: 'انتباہات',
+      airQuality: 'ہوا کا معیار',
+      greenwaveConsole: 'ایمرجنسی گرین ویو',
+      greenWaveBadge: '108 گرین ویو',
+      mapTools: 'نقشہ ٹولز',
+      travelTime: 'سفر کا وقت',
+      measure: 'پیمائش',
+      mapType: 'نقشہ کی قسم',
+      defaultMap: 'ڈیفالٹ',
+      satellite: 'سیٹلائٹ',
+      globeView: 'گلوب ویو',
+      labels: 'لیبلز',
+      layers: 'تہیں',
+      ctxSetStart: 'آغاز کے طور پر سیٹ کریں',
+      ctxSetDest: 'منزل کے طور پر سیٹ کریں',
+      measureFromHere: 'فاصلہ ناپیں',
+      ctxAddStand: 'یہاں آٹو اسٹینڈ شامل کریں',
+      sheetCategory: 'زمرہ',
+      sheetCoords: 'نقاط',
+      sheetDistrict: 'ضلع',
+      sheetSource: 'ڈیٹا ماخذ',
+      sheetDirections: 'یہاں کا راستہ',
+      sheetClose: 'بند کریں',
+      guestMode: 'مہمان موڈ',
+      signedInAs: 'سائن ان',
+      useGps: 'میرا مقام',
+      chooseOnMap: 'نقشے پر منتخب کریں',
+      yourCurrentLocation: 'درست GPS',
+      tapAnywhereOnMap: 'نقشے پر کہیں بھی ٹیپ کریں',
+      recent: 'حالیہ',
+      searching: 'تلاش جاری ہے…',
+      routeLoading: 'بہترین راستہ تلاش کیا جا رہا ہے…',
+      routeError: 'راستہ نہیں ملا۔ دوبارہ کوشش کریں۔',
+      pickDestination: 'پہلے منزل منتخب کریں',
+      showingRoadRoute: 'براہ راست سڑک کا راستہ دکھایا جا رہا ہے',
+      eveningCutoff: 'شام کی آخری سروس 19:30',
+      minShort: 'منٹ',
+      stepsLabel: 'مراحل',
+      availableOptions: 'ٹرانزٹ اختیارات',
+      modeDirections: 'ہدایات',
+      signInToSave: 'راستے محفوظ کرنے کے لیے Google سے سائن ان کریں۔',
+      toastRouteSaved: 'راستہ محفوظ ہو گیا',
+      toastSignedIn: '{{email}} کے طور پر سائن ان',
+      toastSignedOut: 'سائن آؤٹ ہو گیا',
+      gpsUnavailable: 'اس براؤزر میں GPS دستیاب نہیں',
+      gpsDenied: 'مقام کی اجازت مسترد کر دی گئی',
+      signalSimulated: 'سمولیٹڈ سگنل',
+      signalStatic: 'جامد OSM مقام'
+    },
+    or: {
+      searchPlaceholder: 'ବସ୍ ଷ୍ଟାଣ୍ଡ, ଅଟୋ ଷ୍ଟାଣ୍ଡ, ସ୍ଥାନ ଖୋଜନ୍ତୁ...',
+      askVaaniMarg: 'VaaniMarg କୁ ପଚାରନ୍ତୁ',
+      modeTransit: 'ଯାତାୟାତ',
+      catAll: 'ସବୁ ସ୍ଥାନ',
+      catAuto: 'ଅଟୋ ଷ୍ଟାଣ୍ଡ',
+      catBusStands: 'ବସ୍ ଷ୍ଟାଣ୍ଡ',
+      catTrafficSignals: 'ଟ୍ରାଫିକ୍ ସିଗନାଲ୍',
+      catHospitals: 'ଡାକ୍ତରଖାନା',
+      catColleges: 'କଲେଜ',
+      saved: 'ସଂରକ୍ଷିତ',
+      recents: 'ସମ୍ପ୍ରତି',
+      yourContributions: 'ଆପଣଙ୍କ ଅବଦାନ',
+      locationSharing: 'ଲୋକେସନ୍ ସେୟାର',
+      yourTimeline: 'ଟାଇମଲାଇନ୍',
+      yourData: 'ଆପଣଙ୍କ ଡାଟା',
+      personalization: 'ବ୍ୟକ୍ତିଗତକରଣ',
+      shareEmbed: 'ମ୍ୟାପ୍ ସେୟାର / ଏମବେଡ୍',
+      printMap: 'ପ୍ରିଣ୍ଟ୍ / PDF',
+      addMissingPlace: 'ସ୍ଥାନ / ଅଟୋ ଷ୍ଟାଣ୍ଡ ଯୋଡ଼ନ୍ତୁ',
+      editMap: 'ମ୍ୟାପ୍ ସମ୍ପାଦନା',
+      tipsTricks: 'ଟିପ୍ସ',
+      getHelp: 'ସାହାଯ୍ୟ',
+      consumerInfo: 'ଉପଭୋକ୍ତା ସୂଚନା',
+      languageLabel: 'ଭାଷା',
+      searchSettings: 'ସର୍ଚ୍ଚ ସେଟିଂସ୍',
+      mapsHistory: 'ମ୍ୟାପ୍ ଇତିହାସ',
+      signOut: 'ସାଇନ୍ ଆଉଟ୍',
+      busAuto: 'ବସ୍ + ଅଟୋ',
+      privateAuto: 'ପ୍ରାଇଭେଟ୍ ଅଟୋ',
+      cabRoad: 'କ୍ୟାବ୍ / ରାସ୍ତା',
+      cabMode: 'କ୍ୟାବ୍',
+      carMode: 'କାର୍',
+      bikeMode: 'ବାଇକ୍',
+      walkMode: 'ଚାଲିବା',
+      originPlaceholder: 'ଆରମ୍ଭ ସ୍ଥାନ…',
+      destPlaceholder: 'ଗନ୍ତବ୍ୟ ସ୍ଥାନ…',
+      findRoute: 'ରାସ୍ତା ଖୋଜନ୍ତୁ',
+      clear: 'ସଫା କରନ୍ତୁ',
+      corridorPresets: 'ତ୍ୱରିତ ରାସ୍ତା',
+      replayAudio: 'ଓଡ଼ିଆ / ଇଂରାଜୀରେ ଶୁଣନ୍ତୁ',
+      stopAudio: '⏹ ବନ୍ଦ କରନ୍ତୁ',
+      saveRoute: '⭐ ସେଭ୍',
+      shareWhatsapp: 'WhatsApp ରେ ସେୟାର',
+      shareSms: '📲 SMS',
+      stepsTitle: 'ପଦକ୍ଷେପ ଅନୁସାରେ',
+      mapDetails: 'ମ୍ୟାପ୍ ବିବରଣୀ',
+      traffic: 'ଟ୍ରାଫିକ୍',
+      biking: 'ବାଇକିଂ',
+      terrain: 'ଭୂମି',
+      streetView: 'ଷ୍ଟ୍ରିଟ୍ ଭ୍ୟୁ',
+      alerts: 'ସତର୍କତା',
+      airQuality: 'ବାୟୁ ଗୁଣବତ୍ତା',
+      satellite: 'ସାଟେଲାଇଟ୍',
+      defaultMap: 'ଡିଫଲ୍ଟ',
+      guestMode: 'ଅତିଥି ମୋଡ୍',
+      signedInAs: 'ସାଇନ୍ ଇନ୍',
+      useGps: 'ମୋର ଲୋକେସନ୍',
+      chooseOnMap: 'ମ୍ୟାପ୍ ରେ ବାଛନ୍ତୁ',
+      searching: 'ଖୋଜୁଛି…',
+      routeLoading: 'ସର୍ବୋତ୍ତମ ରାସ୍ତା ଖୋଜୁଛି…',
+      routeError: 'ରାସ୍ତା ମିଳିଲା ନାହିଁ।',
+      pickDestination: 'ପ୍ରଥମେ ଗନ୍ତବ୍ୟ ବାଛନ୍ତୁ',
+      sheetDirections: 'ଏଠାକୁ ରାସ୍ତା',
+      sheetClose: 'ବନ୍ଦ କରନ୍ତୁ'
     }
   };
 
@@ -554,7 +1665,7 @@
     travelMode: 'transit',
     mapType: 'default',
     labelsEnabled: true,
-    activeOverlays: { transit: true },
+    activeOverlays: { transit: true, traffic: true },
     activeTool: null,
     origin: null,
     destination: null,
@@ -566,6 +1677,7 @@
     gsiRetryScheduled: false,
     recentSearches: [],
     contributions: [],
+    locationHistory: [],
     timeline: [],
     prefs: { defaultMode: 'transit', ttsRate: 0.9, scope: 'india', units: 'km' },
     tileLayers: {},
@@ -573,7 +1685,8 @@
     navLayer: null,
     userMarker: null,
     poiCache: new Map(),
-    activeChipCat: null,
+    activeChipCats: ['all'],
+    activeChipCat: 'all',
     chooseOnMap: false,
     chooseOnMapTarget: 'dest',
     editMapMode: false,
@@ -585,7 +1698,15 @@
     signalMarkers: {},
     buildingCache: new Map(),
     trafficSignalCache: new Map(),
-    trafficSignalEntries: {}
+    trafficSignalEntries: {},
+    isSpeaking: false,
+    lastSpokenKey: '',
+    lastSpokenAt: 0,
+    lastLockedDestId: null,
+    activeRec: null,
+    handsFreeMode: false,
+    awaitingVoiceFeedback: false,
+    lastSpokenGuidance: ''
   };
 
   function t(key) {
@@ -647,15 +1768,96 @@
 
   var LANG_LOCALES = {
     en: 'en-IN', te: 'te-IN', hi: 'hi-IN', ta: 'ta-IN', kn: 'kn-IN',
-    ml: 'ml-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN', pa: 'pa-IN', ur: 'ur-IN'
+    ml: 'ml-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN', pa: 'pa-IN',
+    or: 'or-IN', ur: 'ur-IN', as: 'as-IN', brx: 'brx-IN', doi: 'doi-IN',
+    kok: 'kok-IN', ks: 'ks-IN', mai: 'mai-IN', mni: 'mni-IN', ne: 'ne-NP',
+    sa: 'sa-IN', sat: 'sat-IN', sd: 'sd-IN'
   };
   var LANG_NATIVE = {
     en: 'EN', te: 'తెలుగు', hi: 'हिन्दी', ta: 'தமிழ்', kn: 'ಕನ್ನಡ',
-    ml: 'മലയാളം', mr: 'मराठी', bn: 'বাংলা', gu: 'ગુજરાતી', pa: 'ਪੰਜਾਬੀ', ur: 'اُردُو'
+    ml: 'മലയാളം', mr: 'मराठी', bn: 'বাংলা', gu: 'ગુજરાતી', pa: 'ਪੰਜਾਬੀ',
+    or: 'ଓଡ଼ିଆ', ur: 'اُردُو', as: 'অসমীয়া', brx: 'बड़ो', doi: 'डोगरी',
+    kok: 'कोंकणी', ks: 'कॉशुर', mai: 'मैथिली', mni: 'মৈতৈলোন্', ne: 'नेपाली',
+    sa: 'संस्कृतम्', sat: 'ᱥᱟᱱᱛᱟᱲᱤ', sd: 'سنڌي'
   };
   function getSpeechLocale(code) {
     var c = (code || state.lang || 'en').split('-')[0].toLowerCase();
     return LANG_LOCALES[c] || 'en-IN';
+  }
+
+  var labelCache = new Map();
+
+  function getCachedLabel(rawName) {
+    if (!rawName || state.lang === 'en') return rawName;
+    var langMap = labelCache.get(state.lang);
+    return (langMap && langMap.get(rawName)) || rawName;
+  }
+
+  async function translateDynamicLabels() {
+    var lang = (state.lang || 'en').split('-')[0].toLowerCase();
+    var elsToUpdate = Array.prototype.slice.call(document.querySelectorAll('.vm-poi-text[data-orig-name]'));
+    var sheetTitleEl = document.getElementById('sheetTitle');
+    var sheetOrig = sheetTitleEl ? (sheetTitleEl.getAttribute('data-orig-name') || sheetTitleEl.textContent || '').trim() : '';
+
+    if (lang === 'en') {
+      elsToUpdate.forEach(function (el) {
+        var orig = el.getAttribute('data-orig-name') || '';
+        var shortOrig = orig.length > 26 ? orig.slice(0, 24) + '…' : orig;
+        var main = el.querySelector('.vm-poi-main');
+        if (main) main.textContent = shortOrig;
+      });
+      if (sheetTitleEl && sheetOrig) sheetTitleEl.textContent = sheetOrig;
+      return;
+    }
+
+    var langMap = labelCache.get(lang);
+    if (!langMap) {
+      langMap = new Map();
+      labelCache.set(lang, langMap);
+    }
+
+    var missing = [];
+    var seen = {};
+    elsToUpdate.forEach(function (el) {
+      var orig = el.getAttribute('data-orig-name') || '';
+      if (orig && !langMap.has(orig) && !seen[orig]) {
+        seen[orig] = true;
+        missing.push(orig);
+      }
+    });
+    if (sheetOrig && !langMap.has(sheetOrig) && !seen[sheetOrig]) {
+      seen[sheetOrig] = true;
+      missing.push(sheetOrig);
+    }
+
+    if (missing.length) {
+      try {
+        var res = await fetch(API_BASE + '/translate-labels', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ texts: missing.slice(0, 100), target_lang: lang })
+        });
+        if (res.ok) {
+          var data = await res.json();
+          var tr = (data && data.translations) || {};
+          Object.keys(tr).forEach(function (k) {
+            if (tr[k]) langMap.set(k, tr[k]);
+          });
+        }
+      } catch (e) { /* graceful fallback */ }
+    }
+
+    elsToUpdate.forEach(function (el) {
+      var orig = el.getAttribute('data-orig-name') || '';
+      var translated = langMap.get(orig) || orig;
+      var shortTr = translated.length > 26 ? translated.slice(0, 24) + '…' : translated;
+      var main = el.querySelector('.vm-poi-main');
+      if (main) main.textContent = shortTr;
+    });
+
+    if (sheetTitleEl && sheetOrig) {
+      sheetTitleEl.textContent = langMap.get(sheetOrig) || sheetOrig;
+    }
   }
 
   function applyI18n() {
@@ -732,6 +1934,30 @@
     updateAccountStatus();
   }
 
+  function syncGoogleAccountData() {
+    if (!state.googleUser || !state.googleUser.email) return Promise.resolve();
+    return fetch(API_BASE + '/users/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: state.googleUser.email,
+        saved_routes: state.googleUser.saved_routes || [],
+        recents: state.recentSearches || [],
+        contributions: state.contributions || [],
+        location_history: state.locationHistory || [],
+        timeline: state.timeline || []
+      })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !state.googleUser) return;
+      if (Array.isArray(d.saved_routes)) state.googleUser.saved_routes = d.saved_routes;
+      if (Array.isArray(d.recents)) { state.recentSearches = d.recents; saveStorage(STORAGE_KEYS.recents, d.recents); }
+      if (Array.isArray(d.contributions)) { state.contributions = d.contributions; saveStorage(STORAGE_KEYS.contributions, d.contributions); }
+      if (Array.isArray(d.location_history)) { state.locationHistory = d.location_history; saveStorage(STORAGE_KEYS.locationHistory, d.location_history); }
+      if (Array.isArray(d.timeline)) { state.timeline = d.timeline; saveStorage(STORAGE_KEYS.timeline, d.timeline); }
+      saveStorage(STORAGE_KEYS.user, state.googleUser);
+    }).catch(function () {});
+  }
+
   function handleGoogleCredential(cred) {
     var p = decodeJwtPayload(cred);
     if (!p || !p.email) { showToast('Google sign-in failed'); return; }
@@ -742,9 +1968,9 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: state.googleUser.email, name: state.googleUser.name, picture: state.googleUser.picture })
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (d && Array.isArray(d.saved_routes) && state.googleUser) {
-        state.googleUser.saved_routes = d.saved_routes;
-        saveStorage(STORAGE_KEYS.user, state.googleUser);
+      if (d && state.googleUser) {
+        if (Array.isArray(d.saved_routes)) state.googleUser.saved_routes = d.saved_routes;
+        syncGoogleAccountData();
       }
     }).catch(function () {});
     renderGoogleArea();
@@ -835,11 +2061,12 @@
     var cat = ((feature && feature.category) || fallbackCat || 'place').toLowerCase();
     var spec = POI_PALETTE[cat] || { color: '#52525B', icon: POI_STYLE[cat] || '📍' };
     var rawName = (feature && feature.name) ? String(feature.name).trim() : '';
-    var shortName = rawName.length > 26 ? rawName.slice(0, 24) + '…' : rawName;
+    var displayName = getCachedLabel(rawName);
+    var shortName = displayName.length > 26 ? displayName.slice(0, 24) + '…' : displayName;
     var localName = (feature && feature.local_name) ? String(feature.local_name).trim() : '';
-    var showSub = localName && localName !== rawName && localName.length <= 28;
+    var showSub = localName && localName !== displayName && localName.length <= 28;
     var textHtml = shortName
-      ? '<span class="vm-poi-text vm-poi-label"><span>' + escapeHtml(shortName) + '</span>' +
+      ? '<span class="vm-poi-text vm-poi-label" data-orig-name="' + escapeHtml(rawName) + '"><span class="vm-poi-main">' + escapeHtml(shortName) + '</span>' +
         (showSub ? '<span class="vm-poi-text-sub">' + escapeHtml(localName) + '</span>' : '') + '</span>'
       : '';
     return L.divIcon({
@@ -906,16 +2133,34 @@
     map.fitBounds(BBOX, { padding: [30, 30] });
 
     state.tileLayers.offline = L.tileLayer(LOCAL_TILE_URL, { minZoom: 11, maxNativeZoom: 14, maxZoom: OSM_MAX_ZOOM });
-    state.tileLayers.osm = L.tileLayer(OSM_TILE_URL, { minZoom: OSM_MIN_ZOOM, maxNativeZoom: 19, maxZoom: OSM_MAX_ZOOM, attribution: '&copy; OpenStreetMap' });
-    state.tileLayers.sat = L.tileLayer(SATELLITE_TILE_URL, { minZoom: OSM_MIN_ZOOM, maxNativeZoom: 19, maxZoom: OSM_MAX_ZOOM, attribution: '&copy; Esri' });
-    state.tileLayers.labels = L.tileLayer(SATELLITE_LABELS_URL, { minZoom: OSM_MIN_ZOOM, maxNativeZoom: 19, maxZoom: OSM_MAX_ZOOM, pane: 'overlayPane' });
-    state.tileLayers.biking = L.tileLayer(BIKING_TILE_URL, { minZoom: OSM_MIN_ZOOM, maxNativeZoom: 19, maxZoom: OSM_MAX_ZOOM, opacity: 0.78 });
-    state.tileLayers.terrain = L.tileLayer(TERRAIN_TILE_URL, { minZoom: OSM_MIN_ZOOM, maxNativeZoom: 17, maxZoom: OSM_MAX_ZOOM, opacity: 0.85 });
-    state.tileLayers.voyager = L.tileLayer(DEFAULT_OSM_TILE_URL, {
+    var primaryTileUrl = window.VAANIMARG_VECTOR_TILE_URL || OSM_TILE_URL;
+    state.tileLayers.osm = L.tileLayer(primaryTileUrl, {
       minZoom: 5,
       maxNativeZoom: 19,
       maxZoom: 19,
+      updateWhenZooming: false,
+      keepBuffer: 4,
       attribution: '&copy; OpenStreetMap contributors'
+    });
+    state.tileLayers.sat = L.tileLayer(SATELLITE_TILE_URL, { minZoom: 5, maxNativeZoom: 19, maxZoom: 19, updateWhenZooming: false, keepBuffer: 4, attribution: '&copy; Esri' });
+    state.tileLayers.labels = L.tileLayer(SATELLITE_LABELS_URL, { minZoom: 5, maxNativeZoom: 19, maxZoom: 19, pane: 'overlayPane' });
+    state.tileLayers.biking = L.tileLayer(BIKING_TILE_URL, { minZoom: 5, maxNativeZoom: 19, maxZoom: 19, opacity: 0.78 });
+    state.tileLayers.terrain = L.tileLayer(TERRAIN_TILE_URL, { minZoom: 5, maxNativeZoom: 17, maxZoom: 19, opacity: 0.85 });
+
+    var onlineTileErrorCount = 0;
+    function switchToOfflineTiles() {
+      if (!map) return;
+      if (state.tileLayers.osm && map.hasLayer(state.tileLayers.osm)) map.removeLayer(state.tileLayers.osm);
+      if (!map.hasLayer(state.tileLayers.offline)) state.tileLayers.offline.addTo(map);
+    }
+    state.tileLayers.osm.on('tileerror', function () {
+      onlineTileErrorCount += 1;
+      if (navigator.onLine === false || onlineTileErrorCount >= 4) switchToOfflineTiles();
+    });
+    window.addEventListener('offline', switchToOfflineTiles);
+    window.addEventListener('online', function () {
+      onlineTileErrorCount = 0;
+      if (state.mapType !== 'satellite') applyBaseMapType(state.mapType || 'default');
     });
 
     state.layerGroups.bus = makeClusterGroup(14).addTo(map);
@@ -924,7 +2169,7 @@
     state.layerGroups.landmarks = makeClusterGroup().addTo(map);
     state.layerGroups.chipPois = makeClusterGroup().addTo(map);
     state.layerGroups.buildings = L.layerGroup().addTo(map);
-    state.layerGroups.trafficSignals = makeClusterGroup(12);
+    state.layerGroups.trafficSignals = makeClusterGroup(13).addTo(map);
     state.navLayer = L.layerGroup().addTo(map);
     state.measureLayer = L.layerGroup().addTo(map);
     state.travelTimeLayer = L.layerGroup().addTo(map);
@@ -944,6 +2189,7 @@
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
         closeFloatingCard();
+        closeFeatureModal();
         var svm = document.getElementById('streetViewModal');
         if (svm && !svm.hidden) svm.hidden = true;
       }
@@ -957,14 +2203,15 @@
   function applyBaseMapType(type) {
     if (!map) return;
     state.mapType = type;
-    ['offline', 'osm', 'sat', 'voyager'].forEach(function (k) {
+    ['offline', 'osm', 'sat'].forEach(function (k) {
       if (state.tileLayers[k] && map.hasLayer(state.tileLayers[k])) map.removeLayer(state.tileLayers[k]);
     });
     if (type === 'satellite') {
       state.tileLayers.sat.addTo(map);
-    } else {
+    } else if (navigator.onLine === false) {
       state.tileLayers.offline.addTo(map);
-      if (navigator.onLine !== false) state.tileLayers.voyager.addTo(map);
+    } else {
+      state.tileLayers.osm.addTo(map);
     }
     var mapEl = document.getElementById('map');
     if (mapEl) mapEl.classList.toggle('vm-map-muted', type === 'default');
@@ -999,8 +2246,6 @@
         if (map.hasLayer(state.layerGroups.auto)) map.removeLayer(state.layerGroups.auto);
       }
     } else if (name === 'traffic') {
-      var gwRow = document.getElementById('greenWaveQuickRow');
-      if (gwRow) gwRow.hidden = !next;
       if (next) {
         if (!map.hasLayer(state.layerGroups.signals)) state.layerGroups.signals.addTo(map);
         if (!map.hasLayer(state.layerGroups.trafficSignals)) state.layerGroups.trafficSignals.addTo(map);
@@ -1195,8 +2440,32 @@
       '&min_lon=' + b.getWest().toFixed(5) + '&max_lon=' + b.getEast().toFixed(5);
     try {
       var res = await fetch(url, { signal: trafficSignalAbort.signal });
-      if (!res.ok) return;
-      var data = await res.json();
+      var data = res.ok ? await res.json() : { signals: [] };
+      if ((!data.signals || !data.signals.length) && zoom >= 11) {
+        try {
+          var ovQ = '[out:json][timeout:10];node["highway"="traffic_signals"](' +
+            b.getSouth().toFixed(4) + ',' + b.getWest().toFixed(4) + ',' +
+            b.getNorth().toFixed(4) + ',' + b.getEast().toFixed(4) + ');out body 120;';
+          var ovRes = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            body: 'data=' + encodeURIComponent(ovQ),
+            signal: trafficSignalAbort.signal
+          });
+          if (ovRes.ok) {
+            var ovData = await ovRes.json();
+            data.signals = (ovData.elements || []).map(function (el) {
+              return {
+                id: 'osm-sig-' + el.id,
+                name: (el.tags && el.tags.name) || 'Traffic Signal',
+                lat: el.lat,
+                lon: el.lon,
+                status_type: 'static_osm',
+                source: 'Overpass OSM'
+              };
+            });
+          }
+        } catch (ovErr) {}
+      }
       state.trafficSignalCache.set(key, { data: data, time: Date.now() });
       renderTrafficSignals(data);
     } catch (e) {
@@ -1208,43 +2477,17 @@
     state.layerGroups.trafficSignals.clearLayers();
     state.trafficSignalEntries = {};
     var signals = data.signals || [];
-    var running = state.greenWave.running;
-    var gwStates = state.greenWave.signalStates || {};
     signals.forEach(function (raw) {
       var lat = raw.lat != null ? raw.lat : raw.latitude;
       var lon = raw.lon != null ? raw.lon : raw.longitude;
       if (lat == null || lon == null) return;
       var sid = raw.id || raw.signal_id || ('SIG_' + lat.toFixed(5) + '_' + lon.toFixed(5));
       var f = Object.assign({}, raw, { id: sid, signal_id: raw.signal_id || sid, lat: lat, lon: lon });
-      var kind = 'static';
-      if (running && gwStates[sid]) {
-        kind = gwStates[sid];
-      } else if (f.status_type === 'simulated_corridor') {
-        kind = (running && gwStates[sid]) ? gwStates[sid] : 'red';
-      }
-      var m = L.marker([lat, lon], { icon: trafficSignalPinIcon(kind), zIndexOffset: 500 });
+      var m = L.marker([lat, lon], { icon: trafficSignalPinIcon('static'), zIndexOffset: 500 });
       m.on('click', function () { openFloatingCard(f, m); });
       state.layerGroups.trafficSignals.addLayer(m);
       state.signalMarkers[sid] = m;
       state.trafficSignalEntries[sid] = { marker: m, feature: f };
-    });
-  }
-
-  function refreshTrafficSignalIcons() {
-    if (!map) return;
-    var running = state.greenWave.running;
-    var gwStates = state.greenWave.signalStates || {};
-    Object.keys(state.trafficSignalEntries || {}).forEach(function (id) {
-      var entry = state.trafficSignalEntries[id];
-      if (!entry || !entry.marker) return;
-      var f = entry.feature;
-      var kind = 'static';
-      if (running && gwStates[id]) {
-        kind = gwStates[id];
-      } else if (f.status_type === 'simulated_corridor') {
-        kind = (running && gwStates[id]) ? gwStates[id] : 'red';
-      }
-      entry.marker.setIcon(trafficSignalPinIcon(kind));
     });
   }
 
@@ -1478,11 +2721,18 @@
         pois = pois.concat(sigs);
       }
       state.layerGroups.chipPois.clearLayers();
+      var newMarkers = [];
       pois.forEach(function (f) {
+        if (f.lat == null || f.lon == null) return;
         var m = L.marker([f.lat, f.lon], { icon: labeledPoiIcon(f, cats[0]), zIndexOffset: 700 });
         m.on('click', function () { openFloatingCard(f, m); });
-        state.layerGroups.chipPois.addLayer(m);
+        newMarkers.push(m);
       });
+      if (typeof state.layerGroups.chipPois.addLayers === 'function') {
+        state.layerGroups.chipPois.addLayers(newMarkers);
+      } else {
+        newMarkers.forEach(function (m) { state.layerGroups.chipPois.addLayer(m); });
+      }
       if (poiCats.length === 1) updateChipCount(poiCats[0], pois.length - (hasSignals ? sigs.length : 0));
       if (!silent) showToast(pois.length + ' places found in view');
     } catch (e) {
@@ -1595,7 +2845,7 @@
     if (searchAbort) searchAbort.abort();
     searchAbort = new AbortController();
     try {
-      var res = await fetch(API_BASE + '/places/search?q=' + encodeURIComponent(q) + '&limit=10', { signal: searchAbort.signal });
+      var res = await fetch(API_BASE + '/places/search?q=' + encodeURIComponent(q) + '&limit=10&scope=' + encodeURIComponent(state.prefs.scope || 'india'), { signal: searchAbort.signal });
       if (!res.ok) return [];
       var data = await res.json();
       var ref = getSearchRefLatLng();
@@ -1652,6 +2902,7 @@
     if (list.length > 15) list = list.slice(0, 15);
     state.recentSearches = list;
     saveStorage(STORAGE_KEYS.recents, list);
+    syncGoogleAccountData();
   }
 
   function setupAutocomplete(input, container, clearBtn, kind) {
@@ -1781,6 +3032,8 @@
   }
 
   function setDestination(place) {
+    var nextId = place ? (place.stop_id || place.place_id || (place.name + '|' + place.lat + '|' + place.lon)) : null;
+    if (nextId !== state.lastLockedDestId) state.lastLockedDestId = null;
     state.destination = place;
     if (els.destInput) els.destInput.value = place.name;
     if (els.destClear) els.destClear.hidden = !place.name;
@@ -1966,6 +3219,7 @@
             language: getSpeechLocale(state.lang),
             origin_lat: state.origin.lat, origin_lon: state.origin.lon,
             dest_lat: state.destination.lat, dest_lon: state.destination.lon,
+            destination_stop_id: state.destination.stop_id || state.destination.place_id || null,
             route_mode: state.travelMode
           })
         });
@@ -2472,6 +3726,11 @@
   }
 
   async function openFloatingCard(feature, marker) {
+    if (state.editMapMode && feature) {
+      state.editMapMode = false;
+      openCrowdsourceModal({ lat: feature.lat, lon: feature.lon }, 'edit', feature);
+      return;
+    }
     var card = document.getElementById('floatingPlaceCard');
     if (!card) return;
     if (state.activeMarkerEl) {
@@ -2486,7 +3745,10 @@
       }
     }
 
-    document.getElementById('sheetTitle').textContent = feature.name || '';
+    var titleEl = document.getElementById('sheetTitle');
+    var origTitle = feature.name || '';
+    titleEl.setAttribute('data-orig-name', origTitle);
+    titleEl.textContent = getCachedLabel(origTitle);
     document.getElementById('sheetCategory').textContent = (feature.category || 'place').replace(/_/g, ' ');
     document.getElementById('sheetCoords').textContent = feature.lat != null ? feature.lat.toFixed(5) + ', ' + feature.lon.toFixed(5) : '';
     document.getElementById('sheetSource').textContent = feature.source || 'OpenStreetMap';
@@ -2517,16 +3779,7 @@
         var coordText = (feature.lat != null && feature.lon != null)
           ? Number(feature.lat).toFixed(5) + ', ' + Number(feature.lon).toFixed(5)
           : '';
-        var running = !!state.greenWave.running;
-        var states = state.greenWave.signalStates || {};
-        if (running && states[sigId]) {
-          var stLabel = states[sigId] === 'green' ? 'GREEN PREEMPTED'
-            : (states[sigId] === 'amber' ? 'FLUSH (AMBER)'
-            : (states[sigId] === 'reset' ? 'RESET' : 'RED'));
-          noticeEl.textContent = 'Signal ID: ' + sigId + ' · Coords: ' + coordText + ' · 108 Green-Wave state: ' + stLabel + '. Verified static OSM signal location — live municipal signal timing feed not connected.';
-        } else {
-          noticeEl.textContent = 'Signal ID: ' + sigId + ' · Coords: ' + coordText + ' · Verified static OSM signal location — live municipal signal timing feed not connected.';
-        }
+        noticeEl.textContent = 'Signal ID: ' + sigId + ' · Coords: ' + coordText + ' · Verified static OSM signal location — live municipal signal timing feed not connected.';
         noticeEl.hidden = false;
       } else if (isInfra) {
         noticeEl.textContent = feature.status_note || feature.disclaimer || 'Verified static OSM signal location — live municipal signal timing feed not connected';
@@ -2676,9 +3929,19 @@
         if (st.address && addrEl) addrEl.textContent = st.address;
         if (detailsData.data_source) document.getElementById('sheetSource').textContent = detailsData.data_source;
         if (st.photo_url && photoWrap) {
-          document.getElementById('fpPhotoImg').src = st.photo_url;
-          document.getElementById('fpPhotoAttr').textContent = st.photo_attribution ? ('📷 ' + st.photo_attribution) : 'Wikimedia Commons';
-          photoWrap.hidden = false;
+          var hay = decodeURIComponent(String(st.photo_url) + ' ' + String(st.photo_attribution || '')).toLowerCase();
+          var tokens = String(st.name || feature.name || '').toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 3; });
+          var kwMatch = /\b(bus|station|railway|temple|college|hospital|junction|complex|university|market|stand)\b/.test(hay);
+          var nameMatch = tokens.some(function (tk) { return hay.indexOf(tk) !== -1; });
+          if (nameMatch || kwMatch) {
+            document.getElementById('fpPhotoImg').src = st.photo_url;
+            document.getElementById('fpPhotoAttr').textContent = st.photo_attribution ? ('📷 ' + st.photo_attribution) : 'Wikimedia Commons';
+            photoWrap.hidden = false;
+          } else {
+            photoWrap.hidden = true;
+          }
+        } else if (photoWrap) {
+          photoWrap.hidden = true;
         }
         if (osmTagsEl && (st.opening_hours || st.phone || st.website)) {
           var tagsHtml = [];
@@ -2719,106 +3982,218 @@
 
   function openAskVaaniMargModal() {
     var html =
-      '<p class="text-zinc-600">Ask in English or Telugu (e.g. <em>"Samalkot station to Aditya College"</em> or <em>"Kakinada to Peddapuram"</em>).</p>' +
-      '<div class="flex gap-2">' +
-      '<input id="aiAskInput" type="text" placeholder="How do I reach Aditya College from Samalkot?" class="flex-1 px-3 py-2 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-zinc-900" />' +
-      '<button id="aiAskSubmit" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Ask</button>' +
+      '<div class="space-y-3">' +
+      '<p class="text-xs text-zinc-600">Tap the mic or type in any Indian language (e.g. <em>"Samalkot station to Aditya College"</em>).</p>' +
+      '<div id="aiChatLog" class="space-y-2 max-h-56 overflow-y-auto p-2.5 rounded-xl bg-[#FAFAFA] border border-zinc-200 text-xs">' +
+      '<div class="p-2 rounded-xl bg-white border border-zinc-200 text-zinc-700">👋 Hi! Ask me where you want to go—I will tell you where to board, the exact ₹ fare, where to get down, and any better option.</div>' +
+      '</div>' +
+      '<div class="flex items-center gap-1.5">' +
+      '<button id="aiVoiceBtn" type="button" aria-label="Tap to speak" class="h-10 px-3 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold flex items-center gap-1.5 shrink-0">🎤 <span>Speak</span></button>' +
+      '<input id="aiAskInput" type="text" placeholder="e.g. Samalkot station to Aditya college" class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-zinc-900" />' +
+      '<button id="aiAskSubmit" type="button" class="h-10 px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shrink-0">Send</button>' +
       '</div>' +
       '<div class="flex flex-wrap gap-1.5">' +
-      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Samalkot to Aditya College</button>' +
-      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Kakinada to Peddapuram</button>' +
+      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Samalkot station to Aditya college</button>' +
+      '<button type="button" class="ai-sample px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 text-[11px]">Surampalem to Rajahmundry</button>' +
       '</div>' +
-      '<div id="aiAskResult" class="bg-slate-50 border border-zinc-200 rounded-xl p-3 text-xs hidden"></div>';
+      '<div id="aiActionSlot" hidden></div>' +
+      '</div>';
     openFeatureModal('✨ ' + t('askVaaniMarg'), html);
     var inp = document.getElementById('aiAskInput');
-    var resBox = document.getElementById('aiAskResult');
-    async function runAsk() {
-      var q = inp.value.trim();
+    var logEl = document.getElementById('aiChatLog');
+    var actionSlot = document.getElementById('aiActionSlot');
+    var aiVoiceBtn = document.getElementById('aiVoiceBtn');
+    var aiSessId = 'ai_' + Date.now().toString(36);
+
+    function appendBubble(role, text) {
+      if (!logEl) return;
+      var div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-6 p-2.5 rounded-xl bg-zinc-900 text-white text-xs'
+        : 'mr-4 p-2.5 rounded-xl bg-white border border-zinc-200 text-zinc-800 text-xs';
+      div.textContent = text;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function runAsk(overrideText) {
+      var q = (overrideText != null ? overrideText : inp.value).trim();
       if (!q) return;
-      resBox.classList.remove('hidden');
-      resBox.innerHTML = '⏳ Thinking…';
+      inp.value = '';
+      appendBubble('user', q);
+      var refOrigin = state.origin && state.origin.lat != null
+        ? [state.origin.lat, state.origin.lon]
+        : (state.userLatLng || (map ? [map.getCenter().lat, map.getCenter().lng] : null));
+      var payload = { text: q, language: state.lang, session_id: aiSessId, route_mode: 'transit' };
+      if (refOrigin) { payload.user_lat = refOrigin[0]; payload.user_lon = refOrigin[1]; }
+
       try {
-        var r = await fetch(API_BASE + '/navigate', {
+        var r = await fetch(API_BASE + '/voice/process', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ utterance: q, language: state.lang, route_mode: 'transit' })
+          body: JSON.stringify(payload)
         });
         var d = await r.json();
         if (!r.ok) throw new Error(d.detail || 'Could not resolve');
-        var msg = state.lang === 'te' ? (d.spoken_instruction_te || d.spoken_instruction_en) : d.spoken_instruction_en;
-        resBox.innerHTML = '<div class="font-bold text-zinc-900 mb-1">₹' + (d.total_fare_inr || 0) + ' · ' + (d.total_duration_mins || 0) + ' min</div>' +
-          '<p class="text-zinc-700 mb-2">' + escapeHtml(msg) + '</p>' +
-          (d.origin && d.destination ? '<button id="aiShowOnMap" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">Show on Map</button>' : '');
-        var showBtn = document.getElementById('aiShowOnMap');
-        if (showBtn) showBtn.onclick = function () {
-          closeFeatureModal();
-          state.origin = d.origin; state.destination = d.destination;
-          if (els.originInput) els.originInput.value = d.origin.name;
-          if (els.destInput) els.destInput.value = d.destination.name;
-          planRoute();
-        };
+        var reply = d.reply_text || d.spoken_response || 'Here is what I found.';
+        appendBubble('ai', reply);
+
+        // Speak cleanly with echo-loop guard
+        if (window.VaaniSpeakReply) {
+          window.VaaniSpeakReply(reply, d.detected_language || state.lang, d.tts_audio_base64, d.tts_mime_type, { force: true });
+        }
+
+        if (d.route && Array.isArray(d.route.legs) && d.route.legs.length) {
+          actionSlot.hidden = false;
+          actionSlot.innerHTML = '<button id="aiShowOnMap" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold">Show Route on Map</button>';
+          document.getElementById('aiShowOnMap').onclick = async function () {
+            closeFeatureModal();
+            if (d.origin) { state.origin = d.origin; if (els.originInput) els.originInput.value = d.origin.name; }
+            if (d.destination) { state.destination = d.destination; if (els.destInput) els.destInput.value = d.destination.name; }
+            await planRoute(d.route);
+          };
+        } else if (d.destination && d.destination.lat != null) {
+          actionSlot.hidden = false;
+          actionSlot.innerHTML = '<button id="aiShowOnMap" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold">Show Place on Map</button>';
+          document.getElementById('aiShowOnMap').onclick = function () {
+            closeFeatureModal();
+            if (map) map.flyTo([d.destination.lat, d.destination.lon], 17);
+            openBottomSheet(d.destination);
+          };
+        } else {
+          actionSlot.hidden = true;
+        }
       } catch (e) {
-        resBox.innerHTML = '<span class="text-red-700">' + escapeHtml(e.message) + '</span>';
+        appendBubble('ai', 'Sorry, I could not reach the transit guide right now.');
       }
     }
-    document.getElementById('aiAskSubmit').onclick = runAsk;
+
+    if (aiVoiceBtn) {
+      aiVoiceBtn.onclick = function () {
+        if (window.VaaniStartVoiceCapture) {
+          window.VaaniStartVoiceCapture(aiVoiceBtn, function (tText) {
+            if (tText) runAsk(tText);
+          });
+        } else {
+          showToast('Voice input not ready yet — type instead.');
+        }
+      };
+    }
+
+    document.getElementById('aiAskSubmit').onclick = function () { runAsk(); };
     inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runAsk(); });
     Array.prototype.forEach.call(document.querySelectorAll('.ai-sample'), function (b) {
-      b.onclick = function () { inp.value = b.textContent; runAsk(); };
+      b.onclick = function () { runAsk(b.textContent); };
     });
   }
 
-  function openCrowdsourceModal(customLatLng, modeType) {
+  function openCrowdsourceModal(customLatLng, modeType, existingPlace) {
     var c = customLatLng || (map ? map.getCenter() : { lat: CORRIDOR_CENTER[0], lng: CORRIDOR_CENTER[1] });
-    var lat = c.lat, lon = c.lng != null ? c.lng : c.lon;
+    var lat = Number(c.lat), lon = Number(c.lng != null ? c.lng : c.lon);
+    var isEdit = modeType === 'edit';
     var isBiz = modeType === 'business';
+    var ex = existingPlace || {};
     var savedJwt = '';
     try { savedJwt = localStorage.getItem('vaanimarg_jwt') || ''; } catch (e) {}
+
+    var editMarker = null;
+    if (map) {
+      editMarker = L.marker([lat, lon], { draggable: true, zIndexOffset: 990 }).addTo(map);
+      editMarker.on('dragend', function () {
+        var ll = editMarker.getLatLng();
+        lat = ll.lat; lon = ll.lng;
+        var pinEl = document.getElementById('csPinCoords');
+        if (pinEl) pinEl.textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
+      });
+    }
+
     var html =
       '<div class="space-y-2.5">' +
-      '<div class="text-[11px] text-zinc-500">Pin: ' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '</div>' +
-      '<input id="csName" type="text" placeholder="' + (isBiz ? 'Business / Auto Stand name' : 'Place / Landmark name') + '" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+      '<div class="flex items-center justify-between text-[11px] text-zinc-600 bg-slate-50 border border-zinc-200 rounded-xl px-2.5 py-1.5">' +
+      '<span>Pin: <strong id="csPinCoords">' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '</strong></span>' +
+      '<button id="csPickOnMap" type="button" class="px-2 py-0.5 rounded-lg bg-white border border-zinc-200 font-semibold text-zinc-900 hover:bg-zinc-100">📍 Pick on Map</button></div>' +
+      '<input id="csName" type="text" value="' + escapeHtml(ex.name || '') + '" placeholder="' + (isEdit ? 'Updated place name' : (isBiz ? 'Business / Auto Stand name' : 'Place / Landmark name')) + '" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+      '<input id="csAlias" type="text" value="' + escapeHtml(ex.local_name || '') + '" placeholder="Local / Telugu alias (optional)" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
       '<select id="csType" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs bg-white">' +
-      '<option value="auto_stand">🛺 Shared Auto Stand</option><option value="bus_stop">🚌 Bus Stop</option><option value="shop">🏪 Shop / Business</option><option value="place">📍 Landmark</option>' +
+      '<option value="auto_stand">🛺 Auto Stand</option><option value="bus_stop">🚌 Bus Stop</option><option value="marketplace">🏪 Market / Shop</option><option value="hospital">🏥 Hospital</option><option value="college">🎓 College</option><option value="temple">🛕 Temple</option><option value="place">📍 Landmark</option>' +
       '</select>' +
       '<div class="grid grid-cols-2 gap-2">' +
-      '<input id="csFare" type="number" value="15" placeholder="Fare ₹" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
-      '<input id="csCutoff" type="text" value="19:30" placeholder="Cutoff (19:30)" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+      '<input id="csFare" type="number" value="' + escapeHtml(ex.fare_inr != null ? String(ex.fare_inr) : '15') + '" placeholder="Fare ₹" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+      '<input id="csCutoff" type="text" value="' + escapeHtml(ex.cutoff_time || '19:30') + '" placeholder="Cutoff (19:30)" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
       '</div>' +
-      '<div class="p-2 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1.5">' +
-      '<div class="text-[10px] font-semibold text-zinc-600">Contributor / Admin JWT (RBAC protected)</div>' +
-      '<input id="csJwt" type="password" value="' + escapeHtml(savedJwt) + '" placeholder="Bearer JWT token (optional if signed in)" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-[11px] bg-white" />' +
-      '</div>' +
-      '<button id="csSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Submit Contribution</button>' +
+      '<textarea id="csNotes" rows="2" placeholder="Notes / nearby landmark (optional)" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs">' + escapeHtml(ex.notes || '') + '</textarea>' +
+      '<button id="csSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold">' + (isEdit ? 'Save Map Edit' : 'Submit Place') + '</button>' +
       '<div id="csMsg" class="text-[11px] text-zinc-600"></div></div>';
-    openFeatureModal(isBiz ? '🏪 ' + t('addBusiness') : '➕ ' + t('addMissingPlace'), html);
+    openFeatureModal(isEdit ? '✏️ ' + t('editMap') : (isBiz ? '🏪 ' + t('addBusiness') : '➕ ' + t('addMissingPlace')), html);
+
+    if (ex.category) {
+      var sel = document.getElementById('csType');
+      if (sel && Array.prototype.some.call(sel.options, function (o) { return o.value === ex.category; })) sel.value = ex.category;
+    }
+
+    var fmClose = document.getElementById('featureModalClose');
+    var origClose = fmClose.onclick;
+    fmClose.onclick = function () {
+      if (editMarker && map) map.removeLayer(editMarker);
+      if (origClose) origClose();
+    };
+
+    document.getElementById('csPickOnMap').onclick = function () {
+      if (!map) return;
+      showToast('Click anywhere on the map to set coordinates (or drag the pin).');
+      map.once('click', function (ev) {
+        lat = ev.latlng.lat; lon = ev.latlng.lng;
+        if (editMarker) editMarker.setLatLng([lat, lon]);
+        var pinEl = document.getElementById('csPinCoords');
+        if (pinEl) pinEl.textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
+      });
+    };
+
     document.getElementById('csSubmitBtn').onclick = async function () {
       var name = document.getElementById('csName').value.trim();
-      if (!name) return;
-      var tok = (document.getElementById('csJwt').value || '').trim();
-      if (tok) { try { localStorage.setItem('vaanimarg_jwt', tok); } catch (e) {} }
+      if (!name) { document.getElementById('csName').focus(); return; }
+      var aliasVal = document.getElementById('csAlias').value.trim();
+      var catVal = document.getElementById('csType').value;
+      var notesVal = document.getElementById('csNotes').value.trim();
       var headers = { 'Content-Type': 'application/json' };
-      if (tok) headers.Authorization = 'Bearer ' + tok;
+      if (savedJwt) headers.Authorization = 'Bearer ' + savedJwt;
+
+      var endpoint = isEdit ? (API_BASE + '/map/edit') : (API_BASE + '/crowdsource');
+      var bodyPayload = {
+        name: name, lat: lat, lon: lon,
+        aliases: aliasVal ? [aliasVal] : [],
+        type: catVal,
+        fare_inr: Number(document.getElementById('csFare').value || 15),
+        cutoff_time: document.getElementById('csCutoff').value || '19:30',
+        notes: notesVal
+      };
+      if (isEdit && (ex.stop_id || ex.id || ex.place_id)) {
+        bodyPayload.stop_id = ex.stop_id || ex.id || ex.place_id;
+      }
+
       try {
-        var r = await fetch(API_BASE + '/crowdsource', {
-          method: 'POST', headers: headers,
-          body: JSON.stringify({
-            name: name, lat: lat, lon: lon,
-            type: document.getElementById('csType').value,
-            fare_inr: Number(document.getElementById('csFare').value || 15),
-            cutoff_time: document.getElementById('csCutoff').value || '19:30'
-          })
-        });
+        var r = await fetch(endpoint, { method: 'POST', headers: headers, body: JSON.stringify(bodyPayload) });
         if (!r.ok) {
           var errD = await r.json().catch(function () { return {}; });
-          document.getElementById('csMsg').textContent = r.status + ': ' + (errD.detail || 'Contributor or Admin role required.');
+          document.getElementById('csMsg').textContent = r.status + ': ' + (errD.detail || 'Could not save.');
           return;
         }
+        var d = await r.json();
+        if (editMarker && map) map.removeLayer(editMarker);
+
+        var newFeat = { id: (d.stop && d.stop.stop_id) || ('user-' + Date.now()), name: name, local_name: aliasVal, category: catVal, lat: lat, lon: lon, source: isEdit ? 'community_edit' : 'community_crowdsource' };
+        if (map && state.layerGroups.landmarks) {
+          var newM = L.marker([lat, lon], { icon: labeledPoiIcon(newFeat, catVal), zIndexOffset: 750 });
+          newM.on('click', function () { openFloatingCard(newFeat, newM); });
+          state.layerGroups.landmarks.addLayer(newM);
+        }
+
         var contribs = state.contributions || [];
-        contribs.unshift({ name: name, lat: lat, lon: lon, type: document.getElementById('csType').value, at: new Date().toISOString() });
+        contribs.unshift({ name: name, lat: lat, lon: lon, type: catVal, action: isEdit ? 'edit' : 'add', at: new Date().toISOString() });
         state.contributions = contribs;
         saveStorage(STORAGE_KEYS.contributions, contribs);
+        syncGoogleAccountData();
         closeFeatureModal();
-        showToast('Submitted for review!');
+        showToast(isEdit ? 'Map edit saved!' : 'Place added to map!');
         fetchMapFeatures();
       } catch (e) {
         document.getElementById('csMsg').textContent = 'Could not submit right now.';
@@ -2867,10 +4242,17 @@
     }
     if ('speechSynthesis' in window) {
       try {
+        if (state.activeRec) {
+          try { state.activeRec.abort(); } catch (e) {}
+          state.activeRec = null;
+        }
+        state.isSpeaking = true;
         var u = new SpeechSynthesisUtterance(t('alightAlert500m'));
         u.lang = getSpeechLocale(state.lang);
+        u.onend = function () { state.isSpeaking = false; };
+        u.onerror = function () { state.isSpeaking = false; };
         window.speechSynthesis.speak(u);
-      } catch (e) {}
+      } catch (e) { state.isSpeaking = false; }
     }
   }
 
@@ -2924,24 +4306,6 @@
 
   function handleDrawerMenu(action) {
     closeDrawer();
-    if (action === 'offline_pack') {
-      openFeatureModal('📥 ' + t('downloadOfflinePack'), '<div id="offlinePackStatus" class="text-xs text-zinc-600">Downloading offline bundle & visible map tiles…</div>');
-      if (window.VaaniOffline && map) {
-        window.VaaniOffline.downloadOfflinePack(API_BASE, map.getBounds()).then(function (info) {
-          var el = document.getElementById('offlinePackStatus');
-          if (el) {
-            el.innerHTML = '<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">' +
-              '<div class="font-bold">✅ Offline Pack Ready</div>' +
-              '<div>Stops cached: ' + info.stopsCount + ' · APSRTC GTFS routes: ' + info.routesCount + '</div>' +
-              '<div>Map tiles cached: ' + info.cachedTiles + '</div></div>';
-          }
-        }).catch(function () {
-          var el = document.getElementById('offlinePackStatus');
-          if (el) el.textContent = 'Offline download failed — check connection.';
-        });
-      }
-      return;
-    }
     if (action === 'replay_tour') {
       openOnboardingTour();
       return;
@@ -3017,13 +4381,24 @@
     } else if (action === 'location_sharing') {
       openFeatureModal('📍 ' + t('locationSharing'), '<div class="text-zinc-500">Capturing high-accuracy GPS…</div>');
       navigator.geolocation.getCurrentPosition(function (pos) {
-        var url = location.origin + location.pathname + '?lat=' + pos.coords.latitude.toFixed(6) + '&lon=' + pos.coords.longitude.toFixed(6) + '&share=live';
+        var sessionId = 'vm_' + Date.now().toString(36);
+        var url = location.origin + location.pathname + '?lat=' + pos.coords.latitude.toFixed(6) + '&lon=' + pos.coords.longitude.toFixed(6) + '&live_session=' + sessionId;
+        var lh = state.locationHistory || [];
+        lh.unshift({ lat: pos.coords.latitude, lon: pos.coords.longitude, session: sessionId, at: new Date().toISOString() });
+        state.locationHistory = lh.slice(0, 20);
+        saveStorage(STORAGE_KEYS.locationHistory, state.locationHistory);
+        syncGoogleAccountData();
         document.getElementById('featureModalBody').innerHTML =
           '<input id="shareLocUrl" readonly value="' + escapeHtml(url) + '" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs bg-slate-50" />' +
-          '<div class="flex gap-2">' +
-          '<button id="copyLocBtn" type="button" class="flex-1 py-2 rounded-xl bg-zinc-900 text-white font-semibold">Copy Link</button>' +
-          '<a href="https://wa.me/?text=' + encodeURIComponent('My live VaaniMarg location: ' + url) + '" target="_blank" rel="noopener" class="flex-1 py-2 rounded-xl border border-zinc-200 text-center font-semibold">WhatsApp</a></div>';
+          '<div class="flex flex-wrap gap-2">' +
+          '<button id="copyLocBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-zinc-900 text-white font-semibold">Copy Link</button>' +
+          '<a href="https://wa.me/?text=' + encodeURIComponent('My live VaaniMarg location: ' + url) + '" target="_blank" rel="noopener" class="flex-1 py-2 px-3 rounded-xl border border-zinc-200 text-center font-semibold">WhatsApp</a>' +
+          '<button id="moreLocBtn" type="button" class="py-2 px-3 rounded-xl border border-zinc-200 font-semibold">More Apps</button></div>';
         document.getElementById('copyLocBtn').onclick = function () { navigator.clipboard.writeText(url); showToast('Link copied!'); };
+        document.getElementById('moreLocBtn').onclick = function () {
+          if (navigator.share) navigator.share({ title: 'VaaniMarg Live Location', url: url }).catch(function () {});
+          else { navigator.clipboard.writeText(url); showToast('Link copied!'); }
+        };
       }, function () {
         document.getElementById('featureModalBody').innerHTML = '<p class="text-red-700">' + escapeHtml(t('gpsDenied')) + '</p>';
       }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
@@ -3072,32 +4447,60 @@
     } else if (action === 'share_embed') {
       var c = map ? map.getCenter() : { lat: CORRIDOR_CENTER[0], lng: CORRIDOR_CENTER[1] };
       var z = map ? map.getZoom() : 12;
-      var sUrl = location.origin + location.pathname + '?lat=' + c.lat.toFixed(5) + '&lon=' + c.lng.toFixed(5) + '&z=' + z;
+      var routeParam = (state.origin && state.destination)
+        ? '&route=' + encodeURIComponent(state.origin.name + '|' + state.destination.name)
+        : '';
+      var sUrl = location.origin + location.pathname + '?lat=' + c.lat.toFixed(5) + '&lon=' + c.lng.toFixed(5) + '&z=' + z + routeParam;
       var iframe = '<iframe src="' + sUrl + '" width="600" height="450" style="border:0;" loading="lazy"></iframe>';
       openFeatureModal('🔗 ' + t('shareEmbed'),
         '<label class="font-semibold">Share Link</label><input readonly value="' + escapeHtml(sUrl) + '" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-slate-50" />' +
         '<label class="font-semibold">Embed HTML</label><textarea readonly rows="3" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-slate-50">' + escapeHtml(iframe) + '</textarea>' +
-        '<button id="copyShareBtn" type="button" class="w-full py-2 rounded-xl bg-zinc-900 text-white font-semibold">Copy Link</button>');
+        '<div class="flex flex-wrap gap-2">' +
+        '<button id="copyShareBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-zinc-900 text-white font-semibold">Copy Link</button>' +
+        '<a href="https://wa.me/?text=' + encodeURIComponent('VaaniMarg Map: ' + sUrl) + '" target="_blank" rel="noopener" class="flex-1 py-2 px-3 rounded-xl border border-zinc-200 text-center font-semibold">WhatsApp</a>' +
+        '<button id="moreShareBtn" type="button" class="py-2 px-3 rounded-xl border border-zinc-200 font-semibold">More Apps</button></div>');
       document.getElementById('copyShareBtn').onclick = function () { navigator.clipboard.writeText(sUrl); showToast('Link copied!'); };
+      document.getElementById('moreShareBtn').onclick = function () {
+        if (navigator.share) navigator.share({ title: 'VaaniMarg', url: sUrl }).catch(function () {});
+        else { navigator.clipboard.writeText(sUrl); showToast('Link copied!'); }
+      };
     } else if (action === 'print') {
       window.print();
     } else if (action === 'add_place') {
       openCrowdsourceModal(null, 'place');
     } else if (action === 'add_business') {
       openCrowdsourceModal(null, 'business');
+    } else if (action === 'feedback') {
+      openVoiceFeedbackModal(false);
     } else if (action === 'edit_map') {
       state.editMapMode = true;
-      showToast('Click anywhere on the map to submit a coordinate correction.');
+      showToast('Click any existing marker or anywhere on the map to edit details & coordinates.');
     } else if (action === 'tips' || action === 'help' || action === 'consumer_info') {
       openFeatureModal('💡 VaaniMarg Guide',
         '<div class="space-y-2">' +
         '<div class="p-2.5 rounded-xl bg-slate-50 border border-zinc-200"><div class="font-bold">🎤 Telugu &amp; English Voice</div><p class="text-zinc-600 mt-0.5">Tap the mic and say e.g. "Samalkot station nundi Aditya college ki ela vellali?"</p></div>' +
-        '<div class="p-2.5 rounded-xl bg-slate-50 border border-zinc-200"><div class="font-bold">🛰️ Satellite &amp; Offline Tiles</div><p class="text-zinc-600 mt-0.5">Open Layers → Satellite for house-level roofs (zoom 20). Local tiles (z11–14) cache automatically offline.</p></div>' +
+        '<div class="p-2.5 rounded-xl bg-slate-50 border border-zinc-200"><div class="font-bold">🛰️ Satellite &amp; Street Maps</div><p class="text-zinc-600 mt-0.5">Open Layers → Satellite for house-level roofs (zoom 20).</p></div>' +
         '<div class="p-2.5 rounded-xl bg-slate-50 border border-zinc-200"><div class="font-bold">ℹ️ Data Sources</div><p class="text-zinc-600 mt-0.5">OpenStreetMap (867,798 India places), APSRTC Corridor GTFS, OSRM, Open-Meteo AQI &amp; Weather.</p></div></div>');
     } else if (action === 'language') {
-      state.lang = state.lang === 'en' ? 'te' : 'en';
-      saveStorage(STORAGE_KEYS.lang, state.lang);
-      applyI18n();
+      var langOpts = Object.keys(LANG_LOCALES).map(function (code) {
+        return '<option value="' + code + '">' + code.toUpperCase() + ' · ' + escapeHtml(LANG_NATIVE[code] || code) + '</option>';
+      }).join('');
+      openFeatureModal('🌐 ' + t('languageLabel'),
+        '<label class="block font-semibold mb-1.5">Select Interface &amp; Voice Language</label>' +
+        '<select id="drawerLangSelect" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs font-semibold">' + langOpts + '</select>' +
+        '<button id="applyDrawerLangBtn" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold mt-2">Apply Language</button>');
+      var dlSel = document.getElementById('drawerLangSelect');
+      if (dlSel) dlSel.value = state.lang;
+      document.getElementById('applyDrawerLangBtn').onclick = function () {
+        state.lang = LANG_LOCALES[dlSel.value] ? dlSel.value : 'en';
+        saveStorage(STORAGE_KEYS.lang, state.lang);
+        applyI18n();
+        if (state.activeRec) { try { state.activeRec.abort(); } catch (e) {} }
+        if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+        translateDynamicLabels();
+        closeFeatureModal();
+        showToast('Language: ' + (LANG_NATIVE[state.lang] || state.lang));
+      };
     } else if (action === 'search_settings') {
       var localApi = 'http://localhost:8000/api';
       var prodApi = 'https://16.178.142.31.sslip.io/api';
@@ -3241,185 +4644,7 @@
     return matched;
   }
 
-  async function findNearestHospitalInView() {
-    if (!map) return;
-    var hud = document.getElementById('hudMessage');
-    if (hud) hud.textContent = 'Searching nearest hospital in current view…';
-    var b = map.getBounds();
-    var c = map.getCenter();
-    var url = API_BASE + '/pois?min_lat=' + b.getSouth().toFixed(5) + '&max_lat=' + b.getNorth().toFixed(5) +
-      '&min_lon=' + b.getWest().toFixed(5) + '&max_lon=' + b.getEast().toFixed(5) +
-      '&zoom=' + Math.round(map.getZoom()) + '&category=hospitals&limit=30';
-    try {
-      var res = await fetch(url);
-      var data = res.ok ? await res.json() : { pois: [] };
-      var pois = (data.pois || []).filter(function (p) { return p.lat != null && p.lon != null; });
-      if (!pois.length) {
-        if (hud) hud.textContent = 'No hospital found in current view. Pan to a city or tap a preset.';
-        showToast('No hospital found in view');
-        return;
-      }
-      pois.sort(function (a, b2) {
-        return haversineKm([c.lat, c.lng], [a.lat, a.lon]) - haversineKm([c.lat, c.lng], [b2.lat, b2.lon]);
-      });
-      var hosp = pois[0];
-      var distKm = haversineKm([c.lat, c.lng], [hosp.lat, hosp.lon]);
-      var startPt = distKm < 0.4 ? [hosp.lat - 0.018, hosp.lon - 0.018] : [c.lat, c.lng];
-      state.greenWave.activePreset = {
-        label: 'Current View → ' + (hosp.name || 'Nearest Hospital'),
-        start: startPt,
-        end: [hosp.lat, hosp.lon],
-        hospitalName: hosp.name || 'Nearest Hospital'
-      };
-      var lbl = document.getElementById('gwCorridorLabel');
-      if (lbl) lbl.textContent = 'Corridor: ' + state.greenWave.activePreset.label;
-      startGreenWave(state.greenWave.activePreset);
-    } catch (e) {
-      if (hud) hud.textContent = 'Could not look up nearest hospital.';
-    }
-  }
-
-  async function startGreenWave(presetOverride) {
-    var gw = state.greenWave;
-    if (gw.running) {
-      gw.running = false;
-      if (gw.line) map.removeLayer(gw.line);
-      if (gw.marker) map.removeLayer(gw.marker);
-    }
-    var preset = (presetOverride && presetOverride.start && presetOverride.end)
-      ? presetOverride
-      : (gw.activePreset || GW_PRESETS.samalkot);
-    gw.activePreset = preset;
-    gw.running = true;
-    gw.preemptedIds = {};
-
-    var lbl = document.getElementById('gwCorridorLabel');
-    if (lbl) lbl.textContent = 'Corridor: ' + preset.label;
-    var hud = document.getElementById('hudMessage');
-    var btn = document.getElementById('greenWaveBtn');
-    var rst = document.getElementById('resetGreenWave');
-    if (btn) btn.disabled = true;
-    if (rst) rst.hidden = false;
-    if (hud) hud.textContent = 'Snapping 108 corridor to OSRM road…';
-
-    var coords = [];
-    try {
-      var osrmUrl = OSRM_ROUTE_BASE + preset.start[1] + ',' + preset.start[0] + ';' + preset.end[1] + ',' + preset.end[0] + '?overview=full&geometries=geojson';
-      var r = await fetch(osrmUrl);
-      var d = await r.json();
-      coords = (d.routes && d.routes[0] && d.routes[0].geometry && d.routes[0].geometry.coordinates || [])
-        .map(function (c) { return [c[1], c[0]]; });
-    } catch (e) {}
-    if (!coords.length) coords = [preset.start, preset.end];
-
-    gw.coords = coords;
-    if (gw.line) map.removeLayer(gw.line);
-    if (gw.marker) map.removeLayer(gw.marker);
-    gw.line = L.polyline(coords, { color: '#B91C1C', weight: 4, opacity: 0.85 }).addTo(map);
-    gw.marker = L.marker(coords[0], { icon: pinIcon('🚑', '#B91C1C'), zIndexOffset: 1200 }).addTo(map);
-    map.fitBounds(gw.line.getBounds(), { padding: [45, 45] });
-
-    if (hud) hud.textContent = 'Loading real OSM traffic signals along route…';
-    var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
-    coords.forEach(function (pt) {
-      if (pt[0] < minLat) minLat = pt[0];
-      if (pt[0] > maxLat) maxLat = pt[0];
-      if (pt[1] < minLon) minLon = pt[1];
-      if (pt[1] > maxLon) maxLon = pt[1];
-    });
-    var pad = 0.006;
-    var routeRawSignals = [];
-    try {
-      var sigRes = await fetch(
-        API_BASE + '/signals?min_lat=' + (minLat - pad).toFixed(5) +
-        '&max_lat=' + (maxLat + pad).toFixed(5) +
-        '&min_lon=' + (minLon - pad).toFixed(5) +
-        '&max_lon=' + (maxLon + pad).toFixed(5)
-      );
-      if (sigRes.ok) {
-        var sigJson = await sigRes.json();
-        routeRawSignals = sigJson.signals || [];
-        renderTrafficSignals(sigJson);
-      }
-    } catch (e) {}
-
-    gw.signals = matchSignalsToRoute(coords, routeRawSignals);
-    gw.totalRouteM = 0;
-    for (var i = 1; i < coords.length; i++) {
-      gw.totalRouteM += haversineKm(coords[i - 1], coords[i]) * 1000.0;
-    }
-
-    function computeStatesAndPreempt(curLatLng, ambulanceDistM) {
-      var states = {};
-      var activeStatus = '';
-      gw.signals.forEach(function (s) {
-        var distM = haversineKm(curLatLng, [s.lat, s.lon]) * 1000.0;
-        var aheadM = s.alongM - ambulanceDistM;
-        var radiusM = s.preempt_radius_m || 400;
-        if (aheadM < -120) {
-          states[s.signal_id] = 'reset';
-        } else if (aheadM <= 250 && aheadM >= -120) {
-          states[s.signal_id] = 'green';
-          activeStatus = '🟢 GREEN PREEMPTED · ' + s.name;
-        } else if (distM <= radiusM && aheadM > 0) {
-          states[s.signal_id] = 'amber';
-          activeStatus = '🟡 FLUSH (' + Math.round(distM) + 'm) · ' + s.name;
-          if (!gw.preemptedIds[s.signal_id]) {
-            gw.preemptedIds[s.signal_id] = true;
-            fetch(API_BASE + '/ambulance/preempt', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                dispatch_token: DISPATCH_TOKEN,
-                tta_seconds: DEMO_TTA_SECONDS,
-                signal_id: s.signal_id
-              })
-            }).catch(function () {});
-          }
-        } else {
-          states[s.signal_id] = 'red';
-        }
-      });
-      return { states: states, activeStatus: activeStatus };
-    }
-
-    gw.startedAt = 0;
-    gw.lastTick = 0;
-    var initial = computeStatesAndPreempt(coords[0], 0);
-    gw.signalStates = initial.states;
-    refreshTrafficSignalIcons();
-
-    function tick(now) {
-      if (!gw.running) return;
-      if (!gw.startedAt) gw.startedAt = now;
-      if (gw.lastTick && (now - gw.lastTick) < 60) {
-        requestAnimationFrame(tick);
-        return;
-      }
-      gw.lastTick = now;
-      var prog = Math.min(1, (now - gw.startedAt) / (DEMO_TTA_SECONDS * 1000));
-      var idx = Math.min(coords.length - 1, Math.floor(prog * (coords.length - 1)));
-      var curPt = coords[idx];
-      gw.marker.setLatLng(curPt);
-      var badge = document.getElementById('ttaBadge');
-      if (badge) badge.textContent = Math.max(0, Math.ceil((1 - prog) * DEMO_TTA_SECONDS)) + 's';
-
-      var res = computeStatesAndPreempt(curPt, prog * (gw.totalRouteM || 0));
-      gw.signalStates = res.states;
-      refreshTrafficSignalIcons();
-
-      if (hud) {
-        if (prog >= 1) {
-          hud.textContent = '🏥 ' + preset.hospitalName + ' reached · ⚪ Signals RESET (' + gw.signals.length + ' junctions)';
-        } else {
-          hud.textContent = res.activeStatus || ('🔴 RED · ' + gw.signals.length + ' signals along ' + preset.label);
-        }
-      }
-      if (prog < 1) requestAnimationFrame(tick);
-      else { gw.running = false; if (btn) btn.disabled = false; }
-    }
-    requestAnimationFrame(tick);
-  }
+  // Retired 108 Green-Wave simulation UI removed; /api/signals remains active.
 
   // =====================================================================
   // Boot
@@ -3448,9 +4673,14 @@
     state.googleUser = loadStorage(STORAGE_KEYS.user, null);
     state.recentSearches = loadStorage(STORAGE_KEYS.recents, []);
     state.contributions = loadStorage(STORAGE_KEYS.contributions, []);
+    state.locationHistory = loadStorage(STORAGE_KEYS.locationHistory, []);
     state.timeline = loadStorage(STORAGE_KEYS.timeline, []);
     state.prefs = Object.assign(state.prefs, loadStorage(STORAGE_KEYS.prefs, {}));
     state.travelMode = state.prefs.defaultMode || 'transit';
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
 
     initMap();
     applyI18n();
@@ -3467,143 +4697,685 @@
     document.getElementById('directionsOpenBtn').onclick = openDirectionsPanel;
     document.getElementById('directionsCloseBtn').onclick = closeDirectionsPanel;
 
-    // Voice mic on main search pill -> /api/voice/process with fallback to /api/navigate + Web Speech TTS
-    function speakVoiceReply(txt, langCode, audioB64, mimeType) {
+    // Voice mic on main search pill -> /api/voice/process with fallback to /api/navigate/multimodal -> /api/navigate + Web Speech TTS
+    function abortActiveRecognition() {
+      if (state.activeMediaRecorder && state.activeMediaRecorder.state !== 'inactive') {
+        state.suppressMediaUpload = true;
+        try { state.activeMediaRecorder.stop(); } catch (e) {}
+      }
+      if (state.activeRec) {
+        try { state.activeRec.abort(); } catch (e) {}
+        state.activeRec = null;
+      }
+      var vb = document.getElementById('mainVoiceBtn');
+      if (vb) vb.classList.remove('mic-listening');
+      var bvb = document.getElementById('bottomVoiceBtn');
+      if (bvb) bvb.classList.remove('mic-listening');
+      var avb = document.getElementById('aiVoiceBtn');
+      if (avb) avb.classList.remove('bg-zinc-900', 'text-white');
+    }
+
+    function finishSpeaking() {
+      state.isSpeaking = false;
+      if (state.handsFreeMode && !state.activeRec) {
+        setTimeout(function () {
+          if (state.handsFreeMode && !state.isSpeaking && !state.activeRec) {
+            startVoiceRecognition(bottomVoiceBtn || voiceBtn);
+          }
+        }, 450);
+      }
+    }
+
+    function speakVoiceReply(txt, langCode, audioB64, mimeType, opts) {
+      opts = opts || {};
+      var force = !!opts.force;
+      var destId = opts.destId || null;
+
+      // Lock destination so TTS only auto-speaks when destination actually changes
+      if (!force && destId && state.lastLockedDestId && destId === state.lastLockedDestId) {
+        return;
+      }
+
+      // Deduplicate repeated guidance within 4s cooldown unless explicitly replayed
+      var key = (langCode || state.lang) + '|' + (txt || '');
+      var now = Date.now();
+      if (!force && txt && key === state.lastSpokenKey && (now - state.lastSpokenAt) < 4000) {
+        return;
+      }
+      if (txt) {
+        state.lastSpokenKey = key;
+        state.lastSpokenAt = now;
+        if (opts.rememberGuidance !== false) state.lastSpokenGuidance = txt;
+      }
+      if (destId) state.lastLockedDestId = destId;
+
+      // Pause/abort mic recognition BEFORE speaking to prevent TTS <-> mic feedback loop
+      abortActiveRecognition();
+      state.isSpeaking = true;
+
+      function speakViaBrowser() {
+        if (txt && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(txt);
+            u.lang = getSpeechLocale(langCode || state.lang);
+            u.rate = state.prefs.ttsRate || 0.95;
+            u.pitch = 1.0;
+            u.onend = finishSpeaking;
+            u.onerror = finishSpeaking;
+            window.speechSynthesis.speak(u);
+            setTimeout(function () { if (state.isSpeaking) finishSpeaking(); }, 18000);
+            return;
+          } catch (e) {}
+        }
+        finishSpeaking();
+      }
+
       if (audioB64) {
         try {
           var audio = new Audio('data:' + (mimeType || 'audio/wav') + ';base64,' + audioB64);
-          audio.play().catch(function () {});
+          audio.onended = finishSpeaking;
+          audio.onerror = speakViaBrowser;
+          var playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(speakViaBrowser);
+          }
           return;
         } catch (e) {}
       }
-      if (txt && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(txt);
-        u.lang = getSpeechLocale(langCode || state.lang);
-        u.rate = state.prefs.ttsRate || 0.9;
-        window.speechSynthesis.speak(u);
+      speakViaBrowser();
+    }
+    window.VaaniSpeakReply = speakVoiceReply;
+
+    async function submitVoiceFeedback(fbText, ratingVal) {
+      var payload = {
+        text: (fbText || '').trim(),
+        rating: ratingVal || null,
+        route_summary: (state.origin && state.destination) ? (state.origin.name + ' -> ' + state.destination.name) : null,
+        language: state.lang,
+        timestamp: new Date().toISOString(),
+        user_email: state.googleUser ? state.googleUser.email : null
+      };
+      try {
+        await fetch(API_BASE + '/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        var offlineFb = loadStorage('vaanimarg_offline_feedback', []);
+        offlineFb.unshift(payload);
+        saveStorage('vaanimarg_offline_feedback', offlineFb.slice(0, 30));
+      }
+      showToast('Thank you for your feedback!');
+      speakVoiceReply('Thank you for your feedback! It helps us improve VaaniMarg.', state.lang, null, null, { force: true, rememberGuidance: false });
+    }
+
+    function openVoiceFeedbackModal(autoSpeakPrompt) {
+      var selectedRating = 5;
+      var html =
+        '<div class="space-y-3">' +
+        '<p class="text-xs text-zinc-600">Tap a star rating or speak your feedback aloud.</p>' +
+        '<div id="fbStars" class="flex items-center gap-1.5">' +
+        [1, 2, 3, 4, 5].map(function (n) {
+          return '<button type="button" data-star="' + n + '" class="fb-star w-9 h-9 rounded-xl border border-zinc-200 text-base ' + (n <= 5 ? 'bg-zinc-900 text-white' : 'bg-white') + '">★</button>';
+        }).join('') +
+        '</div>' +
+        '<textarea id="fbTextInput" rows="3" placeholder="Tell us how your trip or guidance went…" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs"></textarea>' +
+        '<div class="flex gap-2">' +
+        '<button id="fbSpeakBtn" type="button" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs font-semibold hover:bg-zinc-50">🎤 Speak Feedback</button>' +
+        '<button id="fbSubmitBtn" type="button" class="flex-1 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Submit Feedback</button>' +
+        '</div></div>';
+      openFeatureModal('🎙️ ' + t('giveFeedback'), html);
+      Array.prototype.forEach.call(document.querySelectorAll('.fb-star'), function (b) {
+        b.onclick = function () {
+          selectedRating = parseInt(b.getAttribute('data-star'), 10);
+          Array.prototype.forEach.call(document.querySelectorAll('.fb-star'), function (x) {
+            var v = parseInt(x.getAttribute('data-star'), 10);
+            x.className = 'fb-star w-9 h-9 rounded-xl border border-zinc-200 text-base ' + (v <= selectedRating ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-400');
+          });
+        };
+      });
+      document.getElementById('fbSpeakBtn').onclick = function () {
+        state.awaitingVoiceFeedback = true;
+        startVoiceRecognition(document.getElementById('fbSpeakBtn'));
+      };
+      document.getElementById('fbSubmitBtn').onclick = async function () {
+        var txt = document.getElementById('fbTextInput').value;
+        closeFeatureModal();
+        await submitVoiceFeedback(txt, selectedRating);
+      };
+      if (autoSpeakPrompt) {
+        state.awaitingVoiceFeedback = true;
+        speakVoiceReply("How was your guidance? You can say 'good', 'needs improvement', or tell me what went wrong.", state.lang, null, null, { force: true, rememberGuidance: false });
       }
     }
 
     var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    document.getElementById('mainVoiceBtn').onclick = function () {
-      if (!Rec) { showToast('Voice input not supported in this browser'); return; }
-      var rec = new Rec();
-      rec.lang = getSpeechLocale(state.lang);
-      var btn = document.getElementById('mainVoiceBtn');
-      rec.onstart = function () { btn.classList.add('mic-listening'); };
-      rec.onend = function () { btn.classList.remove('mic-listening'); };
-      rec.onresult = async function (ev) {
-        var text = ev.results[0][0].transcript;
-        document.getElementById('mainSearchInput').value = text;
-        document.getElementById('mainSearchClear').hidden = false;
+    var voiceBtn = document.getElementById('mainVoiceBtn');
+    var bottomVoiceBtn = document.getElementById('bottomVoiceBtn');
+    var bottomVoiceLabel = document.getElementById('bottomVoiceLabel');
+    var voiceSessionId = 'vm_' + Math.random().toString(36).slice(2, 10);
 
-        var refOrigin = state.origin && state.origin.lat != null
-          ? [state.origin.lat, state.origin.lon]
-          : (state.userLatLng || (map ? [map.getCenter().lat, map.getCenter().lng] : null));
-        var payload = {
-          text: text,
-          language: state.lang,
-          route_mode: (state.travelMode === 'transit' || state.travelMode === 'private_auto' || state.travelMode === 'driving') ? state.travelMode : 'transit'
-        };
-        if (refOrigin) {
-          payload.origin_lat = refOrigin[0];
-          payload.origin_lon = refOrigin[1];
-        }
+    async function handleVoiceTranscript(text) {
+      if (!text) return;
+      if (bottomVoiceLabel) bottomVoiceLabel.textContent = text;
+      document.getElementById('mainSearchInput').value = text;
+      document.getElementById('mainSearchClear').hidden = false;
 
-        try {
-          var mmRes = await fetch(API_BASE + '/navigate/multimodal', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              utterance: text,
-              language: state.lang,
-              origin_lat: refOrigin ? refOrigin[0] : null,
-              origin_lon: refOrigin ? refOrigin[1] : null
-            })
-          });
-          if (mmRes.ok) {
-            var md = await mmRes.json();
-            if (md.legs && md.legs.length) {
-              if (md.origin) { state.origin = md.origin; if (els.originInput) els.originInput.value = md.origin.name || ''; }
-              if (md.destination) { state.destination = md.destination; if (els.destInput) els.destInput.value = md.destination.name || ''; }
-              await planRoute(md);
-              speakVoiceReply(md.spoken_summary || md.spoken_instruction_en, md.language || state.lang, md.tts_audio_base64, 'audio/wav');
-              return;
-            }
-            if (md.destination && md.destination.lat != null) {
-              if (map) map.flyTo([md.destination.lat, md.destination.lon], 17);
-              openBottomSheet(md.destination);
-              speakVoiceReply(md.spoken_summary, md.language || state.lang, md.tts_audio_base64, 'audio/wav');
-              return;
-            }
-          }
-        } catch (e) {}
+      if (state.awaitingVoiceFeedback) {
+        state.awaitingVoiceFeedback = false;
+        var fbInput = document.getElementById('fbTextInput');
+        if (fbInput) fbInput.value = text;
+        closeFeatureModal();
+        var ratingGuess = /\b(good|great|awesome|nice|super|excellent|5)\b/i.test(text) ? 5 : (/\b(bad|poor|wrong|slow|1)\b/i.test(text) ? 2 : 4);
+        await submitVoiceFeedback(text, ratingGuess);
+        return;
+      }
 
-        try {
-          var vRes = await fetch(API_BASE + '/voice/process', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (vRes.ok) {
-            var vd = await vRes.json();
-            if (vd.route && Array.isArray(vd.route.legs) && vd.route.legs.length) {
-              if (vd.origin) { state.origin = vd.origin; if (els.originInput) els.originInput.value = vd.origin.name || ''; }
-              if (vd.destination) { state.destination = vd.destination; if (els.destInput) els.destInput.value = vd.destination.name || ''; }
-              await planRoute(vd.route);
-              speakVoiceReply(vd.spoken_response, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type);
-              return;
-            }
-            if (vd.destination && vd.destination.lat != null) {
-              if (map) map.flyTo([vd.destination.lat, vd.destination.lon], 17);
-              openBottomSheet(vd.destination);
-              speakVoiceReply(vd.spoken_response, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type);
-              return;
-            }
-          }
-        } catch (e) {}
+      var cmd = text.trim().toLowerCase();
+      if (/^(stop|cancel|clear|quiet|shut up)\b/.test(cmd)) {
+        state.handsFreeMode = false;
+        var hfBtn = document.getElementById('handsFreeToggleBtn');
+        if (hfBtn) { hfBtn.setAttribute('aria-pressed', 'false'); hfBtn.classList.remove('bg-zinc-900', 'text-white'); }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        state.isSpeaking = false;
+        state.origin = null; state.destination = null;
+        if (els.originInput) els.originInput.value = '';
+        if (els.destInput) els.destInput.value = '';
+        clearNavigation();
+        showToast('Stopped & cleared');
+        return;
+      }
+      if (/\b(repeat|say again|replay)\b/.test(cmd)) {
+        var rep = state.lastSpokenGuidance || 'No active route guidance yet.';
+        speakVoiceReply(rep, state.lang, null, null, { force: true });
+        return;
+      }
+      if (/\b(open saved|my saved|saved places|saved routes)\b/.test(cmd)) {
+        setActiveRailTab('railSavedBtn');
+        handleDrawerMenu('saved');
+        speakVoiceReply('Opening your saved places.', state.lang, null, null, { force: true, rememberGuidance: false });
+        return;
+      }
+      if (/\b(open recents|recent locations|recents)\b/.test(cmd)) {
+        setActiveRailTab('railRecentsBtn');
+        handleDrawerMenu('recents');
+        speakVoiceReply('Opening your recent searches.', state.lang, null, null, { force: true, rememberGuidance: false });
+        return;
+      }
+      if (/\b(open transport|open directions|directions)\b/.test(cmd)) {
+        setActiveRailTab('railTransportBtn');
+        openDirectionsPanel();
+        speakVoiceReply('Transport and directions panel is open.', state.lang, null, null, { force: true, rememberGuidance: false });
+        return;
+      }
+      if (/\b(open menu|more options|open drawer)\b/.test(cmd)) {
+        setActiveRailTab('railMoreBtn');
+        openDrawer();
+        speakVoiceReply('Opening menu.', state.lang, null, null, { force: true, rememberGuidance: false });
+        return;
+      }
+      if (/\b(ask vaanimarg|ask ai)\b/.test(cmd)) {
+        setActiveRailTab('railAskBtn');
+        openAskVaaniMargModal();
+        speakVoiceReply('Ask VaaniMarg is ready. How can I help?', state.lang, null, null, { force: true, rememberGuidance: false });
+        return;
+      }
+      if (/\b(feedback|rate this|give feedback)\b/.test(cmd)) {
+        openVoiceFeedbackModal(true);
+        return;
+      }
 
-        // Fallback to /api/navigate then places search
-        try {
-          var nRes = await fetch(API_BASE + '/navigate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              utterance: text,
-              language: getSpeechLocale(state.lang),
-              origin_lat: refOrigin ? refOrigin[0] : null,
-              origin_lon: refOrigin ? refOrigin[1] : null,
-              route_mode: payload.route_mode
-            })
-          });
-          if (nRes.ok) {
-            var nd = await nRes.json();
-            if (nd.legs && nd.legs.length) {
-              if (nd.origin) { state.origin = nd.origin; if (els.originInput) els.originInput.value = nd.origin.name || ''; }
-              if (nd.destination) { state.destination = nd.destination; if (els.destInput) els.destInput.value = nd.destination.name || ''; }
-              await planRoute(nd);
-              speakVoiceReply(state.lang === 'te' ? (nd.spoken_instruction_te || nd.spoken_instruction_en) : nd.spoken_instruction_en, state.lang);
-              return;
-            }
-          }
-        } catch (e) {}
-
-        searchPlaces(text).then(function (hits) {
-          if (hits.length) { map.flyTo([hits[0].lat, hits[0].lon], 17); openBottomSheet(hits[0]); }
-        });
+      var refOrigin = state.origin && state.origin.lat != null
+        ? [state.origin.lat, state.origin.lon]
+        : (state.userLatLng || (map ? [map.getCenter().lat, map.getCenter().lng] : null));
+      var payload = {
+        text: text,
+        language: state.lang,
+        session_id: voiceSessionId,
+        route_mode: (state.travelMode === 'transit' || state.travelMode === 'private_auto' || state.travelMode === 'driving') ? state.travelMode : 'transit'
       };
-      rec.start();
+      if (refOrigin) {
+        payload.user_lat = refOrigin[0];
+        payload.user_lon = refOrigin[1];
+        payload.origin_lat = refOrigin[0];
+        payload.origin_lon = refOrigin[1];
+      }
+
+      async function applyVoiceProcessResult(vd) {
+        if (!vd || vd.status === 'fallback') return false;
+        var replyTxt = vd.reply_text || vd.spoken_response || '';
+        var vIntent = vd.intent || '';
+
+        if (vIntent === 'toggle_layer' && vd.action && vd.action.payload && vd.action.payload.category) {
+          await filterChipCategory(vd.action.payload.category);
+          speakVoiceReply(replyTxt, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type, { force: true });
+          return true;
+        }
+        if (vIntent === 'navigate' && vd.route && Array.isArray(vd.route.legs) && vd.route.legs.length) {
+          if (vd.origin) { state.origin = vd.origin; if (els.originInput) els.originInput.value = vd.origin.name || ''; }
+          if (vd.destination) { state.destination = vd.destination; if (els.destInput) els.destInput.value = vd.destination.name || ''; }
+          await planRoute(vd.route);
+          var vDestId = vd.destination ? (vd.destination.stop_id || vd.destination.place_id || vd.destination.name) : null;
+          var fullReply = state.handsFreeMode
+            ? (replyTxt + " Say 'repeat' to hear again, 'saved' to open saved places, 'feedback' to share how it went, or name a new destination.")
+            : replyTxt;
+          speakVoiceReply(fullReply, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type, { destId: vDestId, force: true });
+          return true;
+        }
+        if (vd.destination && vd.destination.lat != null) {
+          if (map) map.flyTo([vd.destination.lat, vd.destination.lon], 17);
+          openBottomSheet(vd.destination);
+          var vSingleId = vd.destination.stop_id || vd.destination.place_id || vd.destination.name;
+          speakVoiceReply(replyTxt, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type, { destId: vSingleId, force: true });
+          return true;
+        }
+        if (replyTxt) {
+          showToast(replyTxt);
+          speakVoiceReply(replyTxt, vd.detected_language, vd.tts_audio_base64, vd.tts_mime_type, { force: true });
+          return true;
+        }
+        return false;
+      }
+
+      try {
+        var vRes = await fetch(API_BASE + '/voice/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (vRes.ok) {
+          var vd = await vRes.json();
+          if (await applyVoiceProcessResult(vd)) return;
+        }
+      } catch (e) {}
+
+      // Fallback to /api/navigate then places search
+      try {
+        var nRes = await fetch(API_BASE + '/navigate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            utterance: text,
+            language: getSpeechLocale(state.lang),
+            origin_lat: refOrigin ? refOrigin[0] : null,
+            origin_lon: refOrigin ? refOrigin[1] : null,
+            route_mode: payload.route_mode
+          })
+        });
+        if (nRes.ok) {
+          var nd = await nRes.json();
+          if (nd.legs && nd.legs.length) {
+            if (nd.origin) { state.origin = nd.origin; if (els.originInput) els.originInput.value = nd.origin.name || ''; }
+            if (nd.destination) { state.destination = nd.destination; if (els.destInput) els.destInput.value = nd.destination.name || ''; }
+            await planRoute(nd);
+            var nDestId = nd.destination ? (nd.destination.stop_id || nd.destination.place_id || nd.destination.name) : null;
+            speakVoiceReply(state.lang === 'te' ? (nd.spoken_instruction_te || nd.spoken_instruction_en) : nd.spoken_instruction_en, state.lang, null, null, { destId: nDestId });
+            return;
+          }
+        }
+      } catch (e) {}
+
+      searchPlaces(text).then(function (hits) {
+        if (hits.length) { map.flyTo([hits[0].lat, hits[0].lon], 17); openBottomSheet(hits[0]); }
+        else { showToast(t('routeError')); }
+      });
+    }
+
+    function startBrowserSpeechRecognition(activeBtn, customOnResult) {
+      if (!Rec) { showToast('Voice input not supported in this browser — type instead'); return; }
+      if (state.activeRec) {
+        abortActiveRecognition();
+        if (bottomVoiceBtn) bottomVoiceBtn.classList.remove('mic-listening');
+        if (bottomVoiceLabel) bottomVoiceLabel.textContent = t('askVaaniMarg');
+        return;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      state.isSpeaking = false;
+      state.lastLockedDestId = null;
+
+      var rec = new Rec();
+      state.activeRec = rec;
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.lang = getSpeechLocale(state.lang);
+      rec.onstart = function () {
+        if (voiceBtn) voiceBtn.classList.add('mic-listening');
+        if (bottomVoiceBtn) bottomVoiceBtn.classList.add('mic-listening');
+        if (activeBtn && activeBtn.id === 'aiVoiceBtn') activeBtn.classList.add('bg-zinc-900', 'text-white');
+        if (bottomVoiceLabel) bottomVoiceLabel.textContent = 'Listening (' + rec.lang + ')…';
+        showToast('🎤 Listening (' + rec.lang + ')…');
+      };
+      rec.onend = function () {
+        if (state.activeRec === rec) state.activeRec = null;
+        if (voiceBtn) voiceBtn.classList.remove('mic-listening');
+        if (bottomVoiceBtn) bottomVoiceBtn.classList.remove('mic-listening');
+        if (activeBtn && activeBtn.id === 'aiVoiceBtn') activeBtn.classList.remove('bg-zinc-900', 'text-white');
+        if (bottomVoiceLabel) bottomVoiceLabel.textContent = t('askVaaniMarg');
+      };
+      rec.onerror = function (ev) {
+        if (state.activeRec === rec) state.activeRec = null;
+        if (voiceBtn) voiceBtn.classList.remove('mic-listening');
+        if (bottomVoiceBtn) bottomVoiceBtn.classList.remove('mic-listening');
+        if (activeBtn && activeBtn.id === 'aiVoiceBtn') activeBtn.classList.remove('bg-zinc-900', 'text-white');
+        if (bottomVoiceLabel) bottomVoiceLabel.textContent = t('askVaaniMarg');
+        var errCode = (ev && ev.error) || 'unknown';
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          showToast('Microphone permission denied. Allow mic access in browser settings.');
+        } else if (errCode === 'no-speech') {
+          showToast('No speech detected. Tap the mic and try again.');
+        } else if (errCode === 'audio-capture') {
+          showToast('No microphone found on this device.');
+        } else if (errCode === 'network') {
+          showToast('Speech recognition network error. Check your connection or type instead.');
+        } else if (errCode !== 'aborted') {
+          showToast('Voice error (' + errCode + '). Please try again.');
+        }
+      };
+      rec.onresult = async function (ev) {
+        if (state.isSpeaking) return;
+        try { rec.abort(); } catch (e) {}
+        if (state.activeRec === rec) state.activeRec = null;
+        if (voiceBtn) voiceBtn.classList.remove('mic-listening');
+        if (bottomVoiceBtn) bottomVoiceBtn.classList.remove('mic-listening');
+        if (activeBtn && activeBtn.id === 'aiVoiceBtn') activeBtn.classList.remove('bg-zinc-900', 'text-white');
+        var text = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+        if (typeof customOnResult === 'function') await customOnResult(text);
+        else await handleVoiceTranscript(text);
+      };
+      try {
+        rec.start();
+      } catch (e) {
+        if (state.activeRec === rec) state.activeRec = null;
+        if (voiceBtn) voiceBtn.classList.remove('mic-listening');
+        if (bottomVoiceBtn) bottomVoiceBtn.classList.remove('mic-listening');
+        if (activeBtn && activeBtn.id === 'aiVoiceBtn') activeBtn.classList.remove('bg-zinc-900', 'text-white');
+        if (bottomVoiceLabel) bottomVoiceLabel.textContent = t('askVaaniMarg');
+        showToast('Could not start microphone.');
+      }
+    }
+
+    async function startVoiceRecognition(activeBtn, customOnResult) {
+      if (state.activeMediaRecorder && state.activeMediaRecorder.state !== 'inactive') {
+        state.suppressMediaUpload = false;
+        try { state.activeMediaRecorder.stop(); } catch (e) {}
+        return;
+      }
+      if (state.activeRec) {
+        abortActiveRecognition();
+        if (bottomVoiceLabel) bottomVoiceLabel.textContent = t('askVaaniMarg');
+        return;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      state.isSpeaking = false;
+      state.lastLockedDestId = null;
+
+      var canMediaRec = navigator.onLine !== false && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof window.MediaRecorder !== 'undefined';
+      if (!canMediaRec) {
+        startBrowserSpeechRecognition(activeBtn, customOnResult);
+        return;
+      }
+
+      try {
+        var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        var mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : ''));
+        var recorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+        var chunks = [];
+        var silenceTimer = null;
+        var audioCtx = null;
+        state.activeMediaRecorder = recorder;
+        state.suppressMediaUpload = false;
+
+        if (voiceBtn) voiceBtn.classList.add('mic-listening');
+        if (bottomVoiceBtn) bottomVoiceBtn.classList.add('mic-listening');
+        if (activeBtn && activeBtn.id === 'aiVoiceBtn') activeBtn.classList.add('bg-zinc-900', 'text-white');
+        if (bottomVoiceLabel) bottomVoiceLabel.textContent = 'Listening (' + getSpeechLocale(state.lang) + ')…';
+        showToast('🎤 Listening (' + getSpeechLocale(state.lang) + ')…');
+
+        // ~1.5s silence auto-stop via Web Audio AnalyserNode
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            audioCtx = new AudioCtx();
+            var src = audioCtx.createMediaStreamSource(stream);
+            var analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 512;
+            src.connect(analyser);
+            var buf = new Uint8Array(analyser.fftSize);
+            var startedAt = Date.now();
+            var lastLoudAt = startedAt;
+            var heardSpeech = false;
+            silenceTimer = setInterval(function () {
+              if (!state.activeMediaRecorder || state.activeMediaRecorder.state === 'inactive') return;
+              analyser.getByteTimeDomainData(buf);
+              var peak = 0;
+              for (var i = 0; i < buf.length; i++) {
+                var d = Math.abs(buf[i] - 128);
+                if (d > peak) peak = d;
+              }
+              var now = Date.now();
+              if (peak > 12) { heardSpeech = true; lastLoudAt = now; }
+              if ((heardSpeech && (now - lastLoudAt >= 1500)) || (now - startedAt >= 10000)) {
+                try { recorder.stop(); } catch (e) {}
+              }
+            }, 120);
+          }
+        } catch (e) {}
+
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        recorder.onstop = async function () {
+          if (silenceTimer) clearInterval(silenceTimer);
+          if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+          stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
+          if (state.activeMediaRecorder === recorder) state.activeMediaRecorder = null;
+          if (voiceBtn) voiceBtn.classList.remove('mic-listening');
+          if (bottomVoiceBtn) bottomVoiceBtn.classList.remove('mic-listening');
+          if (activeBtn && activeBtn.id === 'aiVoiceBtn') activeBtn.classList.remove('bg-zinc-900', 'text-white');
+          if (bottomVoiceLabel) bottomVoiceLabel.textContent = t('askVaaniMarg');
+
+          if (state.suppressMediaUpload || !chunks.length || state.isSpeaking) return;
+          var blob = new Blob(chunks, { type: mimeType || 'audio/webm' });
+          var ext = (mimeType && mimeType.indexOf('mp4') !== -1) ? 'mp4' : 'webm';
+          var fd = new FormData();
+          fd.append('audio', blob, 'voice.' + ext);
+          fd.append('language', state.lang);
+          fd.append('session_id', voiceSessionId);
+          fd.append('route_mode', (state.travelMode === 'transit' || state.travelMode === 'private_auto' || state.travelMode === 'driving') ? state.travelMode : 'transit');
+          var refOrig = state.origin && state.origin.lat != null
+            ? [state.origin.lat, state.origin.lon]
+            : (state.userLatLng || (map ? [map.getCenter().lat, map.getCenter().lng] : null));
+          if (refOrig) {
+            fd.append('user_lat', String(refOrig[0]));
+            fd.append('user_lon', String(refOrig[1]));
+            fd.append('origin_lat', String(refOrig[0]));
+            fd.append('origin_lon', String(refOrig[1]));
+          }
+          try {
+            var vpRes = await fetch(API_BASE + '/voice/process', { method: 'POST', body: fd });
+            if (vpRes.ok) {
+              var vpData = await vpRes.json();
+              var transcript = (vpData.transcript || vpData.query || '').trim();
+              if (vpData.status !== 'fallback' && transcript) {
+                if (bottomVoiceLabel) bottomVoiceLabel.textContent = transcript;
+                document.getElementById('mainSearchInput').value = transcript;
+                document.getElementById('mainSearchClear').hidden = false;
+                if (typeof customOnResult === 'function') {
+                  await customOnResult(transcript);
+                  return;
+                }
+                if (state.awaitingVoiceFeedback) {
+                  await handleVoiceTranscript(transcript);
+                  return;
+                }
+                var replyTxt = vpData.reply_text || vpData.spoken_response || '';
+                if (vpData.intent === 'navigate' && vpData.route && Array.isArray(vpData.route.legs) && vpData.route.legs.length) {
+                  if (vpData.origin) { state.origin = vpData.origin; if (els.originInput) els.originInput.value = vpData.origin.name || ''; }
+                  if (vpData.destination) { state.destination = vpData.destination; if (els.destInput) els.destInput.value = vpData.destination.name || ''; }
+                  await planRoute(vpData.route);
+                  var destId = vpData.destination ? (vpData.destination.stop_id || vpData.destination.place_id || vpData.destination.name) : null;
+                  speakVoiceReply(replyTxt, vpData.detected_language, vpData.tts_audio_base64, vpData.tts_mime_type, { destId: destId, force: true });
+                  return;
+                }
+                if (replyTxt) {
+                  speakVoiceReply(replyTxt, vpData.detected_language, vpData.tts_audio_base64, vpData.tts_mime_type, { force: true });
+                  return;
+                }
+              }
+            }
+          } catch (e) {}
+          // Graceful fallback to browser SpeechRecognition if Gemini/ASR not configured or offline
+          startBrowserSpeechRecognition(activeBtn, customOnResult);
+        };
+        recorder.start(250);
+      } catch (err) {
+        if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+          showToast('Microphone permission denied. Allow mic access in browser settings.');
+          return;
+        }
+        startBrowserSpeechRecognition(activeBtn, customOnResult);
+      }
+    }
+    window.VaaniStartVoiceCapture = startVoiceRecognition;
+
+    if (voiceBtn) voiceBtn.onclick = function () { startVoiceRecognition(voiceBtn); };
+    if (bottomVoiceBtn) bottomVoiceBtn.onclick = function () { startVoiceRecognition(bottomVoiceBtn); };
+    var hfToggleBtn = document.getElementById('handsFreeToggleBtn');
+    if (hfToggleBtn) {
+      hfToggleBtn.onclick = function () {
+        state.handsFreeMode = !state.handsFreeMode;
+        hfToggleBtn.setAttribute('aria-pressed', state.handsFreeMode ? 'true' : 'false');
+        hfToggleBtn.classList.toggle('bg-zinc-900', state.handsFreeMode);
+        hfToggleBtn.classList.toggle('text-white', state.handsFreeMode);
+        if (state.handsFreeMode) {
+          speakVoiceReply('Hands-free mode is on. Where would you like to go?', state.lang, null, null, { force: true, rememberGuidance: false });
+        } else {
+          abortActiveRecognition();
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          state.isSpeaking = false;
+          showToast('Hands-free mode off');
+        }
+      };
+    }
+
+    // Left Floating Icon Rail
+    function setActiveRailTab(activeId) {
+      Array.prototype.forEach.call(document.querySelectorAll('#leftIconRail .rail-btn'), function (b) {
+        var on = b.id === activeId;
+        b.classList.toggle('bg-[#18181B]', on);
+        b.classList.toggle('text-white', on);
+        b.classList.toggle('text-[#18181B]', !on);
+      });
+    }
+    var rAsk = document.getElementById('railAskBtn');
+    var rTr = document.getElementById('railTransportBtn');
+    var rSav = document.getElementById('railSavedBtn');
+    var rRec = document.getElementById('railRecentsBtn');
+    var rMor = document.getElementById('railMoreBtn');
+    if (rAsk) rAsk.onclick = function () {
+      var fm = document.getElementById('featureModal');
+      var isAskOpen = fm && !fm.hidden && document.getElementById('aiChatLog');
+      if (isAskOpen) {
+        closeFeatureModal();
+        setActiveRailTab(null);
+      } else {
+        setActiveRailTab('railAskBtn');
+        openAskVaaniMargModal();
+      }
     };
+    if (rTr) rTr.onclick = function () { setActiveRailTab('railTransportBtn'); openDirectionsPanel(); };
+    if (rSav) rSav.onclick = function () { setActiveRailTab('railSavedBtn'); handleDrawerMenu('saved'); };
+    if (rRec) rRec.onclick = function () { setActiveRailTab('railRecentsBtn'); handleDrawerMenu('recents'); };
+    if (rMor) rMor.onclick = function () { setActiveRailTab('railMoreBtn'); openDrawer(); };
 
     // Category chips
     document.getElementById('drawerAskAi').onclick = function () { closeDrawer(); openAskVaaniMargModal(); };
     Array.prototype.forEach.call(document.querySelectorAll('.cat-chip'), function (b) {
       b.onclick = function () { filterChipCategory(b.getAttribute('data-chip-cat')); };
     });
-    document.getElementById('chipsScrollRight').onclick = function () {
-      document.getElementById('categoryChipsRow').scrollBy({ left: 180, behavior: 'smooth' });
-    };
+    var categoryChipsExpanded = true;
+    var chipsToggleBtn = document.getElementById('chipsScrollRight');
+    var secondaryChipsEl = document.getElementById('secondaryCategoryChips');
+    if (chipsToggleBtn && secondaryChipsEl) {
+      var chipExpandTimer = null;
+
+      function measureSecondaryWidth() {
+        var prevWidth = secondaryChipsEl.style.width;
+        var prevTrans = secondaryChipsEl.style.transition;
+        secondaryChipsEl.style.transition = 'none';
+        secondaryChipsEl.style.width = 'auto';
+        var w = Math.ceil(secondaryChipsEl.scrollWidth);
+        secondaryChipsEl.style.width = prevWidth;
+        void secondaryChipsEl.offsetWidth;
+        secondaryChipsEl.style.transition = prevTrans;
+        return w;
+      }
+
+      function setSecondaryChipsInteractive(enabled) {
+        var btns = secondaryChipsEl.querySelectorAll('.cat-chip');
+        Array.prototype.forEach.call(btns, function (btn) {
+          btn.disabled = !enabled;
+          if (enabled) {
+            btn.removeAttribute('tabindex');
+            btn.removeAttribute('aria-hidden');
+          } else {
+            btn.setAttribute('tabindex', '-1');
+            btn.setAttribute('aria-hidden', 'true');
+          }
+        });
+      }
+
+      function setCategoryChipsExpanded(expanded) {
+        categoryChipsExpanded = !!expanded;
+        clearTimeout(chipExpandTimer);
+
+        if (categoryChipsExpanded) {
+          var targetW = measureSecondaryWidth();
+          secondaryChipsEl.classList.remove('is-collapsed');
+          secondaryChipsEl.classList.add('is-expanded');
+          secondaryChipsEl.setAttribute('aria-hidden', 'false');
+          secondaryChipsEl.style.width = targetW + 'px';
+          setSecondaryChipsInteractive(true);
+          chipsToggleBtn.setAttribute('aria-expanded', 'true');
+          chipsToggleBtn.setAttribute('aria-label', 'Collapse extra categories');
+          chipsToggleBtn.title = 'Collapse extra categories';
+          chipExpandTimer = setTimeout(function () {
+            if (categoryChipsExpanded) secondaryChipsEl.style.width = 'auto';
+          }, 470);
+        } else {
+          var currentW = Math.ceil(secondaryChipsEl.getBoundingClientRect().width) || measureSecondaryWidth();
+          secondaryChipsEl.style.width = currentW + 'px';
+          void secondaryChipsEl.offsetWidth;
+          secondaryChipsEl.classList.remove('is-expanded');
+          secondaryChipsEl.classList.add('is-collapsed');
+          secondaryChipsEl.setAttribute('aria-hidden', 'true');
+          secondaryChipsEl.style.width = '0px';
+          setSecondaryChipsInteractive(false);
+          chipsToggleBtn.setAttribute('aria-expanded', 'false');
+          chipsToggleBtn.setAttribute('aria-label', 'Expand extra categories');
+          chipsToggleBtn.title = 'Expand extra categories';
+        }
+      }
+
+      // Recalculate expanded width if counts or translated labels change dynamically
+      if (typeof MutationObserver !== 'undefined') {
+        var chipObs = new MutationObserver(function () {
+          if (categoryChipsExpanded && secondaryChipsEl.style.width !== 'auto') {
+            secondaryChipsEl.style.width = measureSecondaryWidth() + 'px';
+          }
+        });
+        chipObs.observe(secondaryChipsEl, { childList: true, characterData: true, subtree: true });
+      }
+
+      chipsToggleBtn.onclick = function () {
+        setCategoryChipsExpanded(!categoryChipsExpanded);
+      };
+    }
 
     // Drawer menu items
     Array.prototype.forEach.call(document.querySelectorAll('.drawer-item'), function (b) {
@@ -3616,6 +5388,11 @@
         state.lang = LANG_LOCALES[els.languageSelect.value] ? els.languageSelect.value : 'en';
         saveStorage(STORAGE_KEYS.lang, state.lang);
         applyI18n();
+        if (state.recognition) state.recognition.lang = getSpeechLocale(state.lang);
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+        }
+        translateDynamicLabels();
       };
     }
     document.getElementById('googleProfile').onclick = function () {
@@ -3650,6 +5427,7 @@
     document.getElementById('routeForm').onsubmit = function (ev) { ev.preventDefault(); planRoute(); };
     document.getElementById('clearRouteBtn').onclick = function () {
       state.origin = null; state.destination = null;
+      state.lastLockedDestId = null; state.lastSpokenKey = ''; state.lastSpokenAt = 0;
       els.originInput.value = ''; els.destInput.value = '';
       clearNavigation();
     };
@@ -3660,16 +5438,22 @@
       if (isSpeaking) {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+        state.isSpeaking = false;
         btn.textContent = '🔊 ' + t('replayAudio');
         return;
       }
+      if (state.activeRec) {
+        try { state.activeRec.abort(); } catch (e) {}
+        state.activeRec = null;
+      }
+      state.isSpeaking = true;
       var b64 = btn.getAttribute('data-audio-b64');
       if (b64) {
         try {
           activeAudioEl = new Audio('data:audio/wav;base64,' + b64);
           btn.textContent = t('stopAudio');
-          activeAudioEl.onended = function () { activeAudioEl = null; btn.textContent = '🔊 ' + t('replayAudio'); };
-          activeAudioEl.play().catch(function () { activeAudioEl = null; btn.textContent = '🔊 ' + t('replayAudio'); });
+          activeAudioEl.onended = function () { activeAudioEl = null; state.isSpeaking = false; btn.textContent = '🔊 ' + t('replayAudio'); };
+          activeAudioEl.play().catch(function () { activeAudioEl = null; state.isSpeaking = false; btn.textContent = '🔊 ' + t('replayAudio'); });
           return;
         } catch (e) { activeAudioEl = null; }
       }
@@ -3685,15 +5469,17 @@
         btn.textContent = t('stopAudio');
         var i = 0;
         function speakNext() {
-          if (i >= stepList.length) { btn.textContent = '🔊 ' + t('replayAudio'); return; }
+          if (i >= stepList.length) { state.isSpeaking = false; btn.textContent = '🔊 ' + t('replayAudio'); return; }
           var u = new SpeechSynthesisUtterance(stepList[i++]);
           u.lang = getSpeechLocale(state.lang);
           u.rate = state.prefs.ttsRate || 0.9;
           u.onend = speakNext;
-          u.onerror = function () { btn.textContent = '🔊 ' + t('replayAudio'); };
+          u.onerror = function () { state.isSpeaking = false; btn.textContent = '🔊 ' + t('replayAudio'); };
           window.speechSynthesis.speak(u);
         }
         speakNext();
+      } else {
+        state.isSpeaking = false;
       }
     };
     Array.prototype.forEach.call(document.querySelectorAll('.preset-btn'), function (b) {
@@ -3734,17 +5520,6 @@
     document.getElementById('zoomIn').onclick = function () { map.zoomIn(); };
     document.getElementById('zoomOut').onclick = function () { map.zoomOut(); };
     document.getElementById('currentLocation').onclick = function () { useGps('origin'); };
-    var gwQuickBtn = document.getElementById('greenWaveConsoleBtn');
-    if (gwQuickBtn) gwQuickBtn.onclick = function () {
-      if (!state.activeOverlays.traffic) toggleOverlay('traffic', true);
-      var c = document.getElementById('mapDetailsCard');
-      if (c) c.hidden = false;
-      var gwRow = document.getElementById('greenWaveQuickRow');
-      if (gwRow) {
-        gwRow.hidden = false;
-        gwRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    };
     document.getElementById('streetStripToggle').onclick = async function () {
       var strip = document.getElementById('streetStrip');
       var thumbs = document.getElementById('streetStripThumbs');
@@ -3802,7 +5577,7 @@
       }
       if (state.editMapMode) {
         state.editMapMode = false;
-        openCrowdsourceModal(e.latlng, 'place');
+        openCrowdsourceModal(e.latlng, 'edit', null);
         return;
       }
       if (state.activeTool === 'measure') handleMeasureClick(e.latlng);
@@ -3818,29 +5593,6 @@
     if (sc1) sc1.onclick = closeFloatingCard;
     document.getElementById('featureModalClose').onclick = closeFeatureModal;
     document.getElementById('featureModal').onclick = function (ev) { if (ev.target.id === 'featureModal') closeFeatureModal(); };
-
-    // Green wave buttons & presets
-    var gwBtnEl = document.getElementById('greenWaveBtn');
-    if (gwBtnEl) gwBtnEl.onclick = function () { startGreenWave(); };
-    var gwNearestEl = document.getElementById('gwNearestHospitalBtn');
-    if (gwNearestEl) gwNearestEl.onclick = findNearestHospitalInView;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-gw-preset]'), function (b) {
-      b.onclick = function () {
-        var key = b.getAttribute('data-gw-preset');
-        var p = GW_PRESETS[key];
-        if (p) startGreenWave(p);
-      };
-    });
-    document.getElementById('resetGreenWave').onclick = function () {
-      state.greenWave.running = false;
-      state.greenWave.signalStates = {};
-      if (state.greenWave.line) map.removeLayer(state.greenWave.line);
-      if (state.greenWave.marker) map.removeLayer(state.greenWave.marker);
-      refreshTrafficSignalIcons();
-      document.getElementById('greenWaveBtn').disabled = false;
-      document.getElementById('resetGreenWave').hidden = true;
-      document.getElementById('hudMessage').textContent = '';
-    };
 
     // Load stops & signals
     var stopsPayload = await loadJSON(['./data/stops.json', API_BASE + '/stops', '../data/stops.json']);
@@ -3859,13 +5611,31 @@
       if (state.activeOverlays.streetview) renderStreetViewOverlay();
     }, 350));
     fetchMapFeatures();
+    loadActiveChipPois(true);
     if (state.activeOverlays.traffic) fetchTrafficSignals();
 
-    // URL deep-link support (?lat=...&lon=...&z=...)
+    // URL deep-link support (?lat=...&lon=...&z=...&live_session=...&route=...)
     var qp = new URLSearchParams(location.search);
     if (qp.get('lat') && qp.get('lon')) {
       var qlat = parseFloat(qp.get('lat')), qlon = parseFloat(qp.get('lon')), qz = parseInt(qp.get('z') || '16', 10);
-      if (!isNaN(qlat) && !isNaN(qlon)) map.setView([qlat, qlon], qz);
+      if (!isNaN(qlat) && !isNaN(qlon)) {
+        map.setView([qlat, qlon], qz);
+        if (qp.get('live_session') || qp.get('share') === 'live') {
+          L.marker([qlat, qlon], { icon: userGpsIcon(), zIndexOffset: 950 })
+            .addTo(map)
+            .bindPopup('<strong>📍 Shared Live Location</strong><br><small>' + qlat.toFixed(5) + ', ' + qlon.toFixed(5) + '</small>')
+            .openPopup();
+        }
+      }
+    }
+    if (qp.get('route')) {
+      var parts = qp.get('route').split('|');
+      if (parts.length === 2 && parts[0] && parts[1]) {
+        Promise.all([searchPlaces(parts[0]), searchPlaces(parts[1])]).then(function (resArr) {
+          if (resArr[0] && resArr[0][0]) setOrigin(resArr[0][0]);
+          if (resArr[1] && resArr[1][0]) setDestination(resArr[1][0]);
+        });
+      }
     }
   }
 

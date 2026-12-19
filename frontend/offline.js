@@ -88,6 +88,7 @@
           var urls = [];
           for (var x = Math.min(nw.x, se.x); x <= Math.max(nw.x, se.x) && urls.length < 16; x++) {
             for (var y = Math.min(nw.y, se.y); y <= Math.max(nw.y, se.y) && urls.length < 16; y++) {
+              urls.push('./tiles/' + z + '/' + x + '/' + y + '.png');
               urls.push('https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png');
             }
           }
