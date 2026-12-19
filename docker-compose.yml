@@ -11,3 +11,16 @@ services:
     volumes:
       - ./data:/code/data
     restart: unless-stopped
+
+  vaani-web:
+    image: python:3.12-slim
+    container_name: vaanimarg-web
+    working_dir: /srv/frontend
+    command: ["python3", "-m", "http.server", "5500", "--directory", "/srv/frontend"]
+    ports:
+      - "5500:5500"
+    volumes:
+      - ./frontend:/srv/frontend:ro
+    depends_on:
+      - vaani-api
+    restart: unless-stopped
