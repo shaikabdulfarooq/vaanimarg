@@ -6,6 +6,7 @@ import io
 import os
 import tempfile
 from abc import ABC, abstractmethod
+from functools import lru_cache
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -307,6 +308,7 @@ class MockTTSProvider(TextToSpeechProvider):
         )
 
 
+@lru_cache
 def get_tts_provider() -> TextToSpeechProvider:
-    """Return the active TTS provider (prefers Sarvam Bulbul when configured)."""
+    """Return a cached TTS provider (prefers Sarvam Bulbul when configured)."""
     return CompositeTTSProvider()

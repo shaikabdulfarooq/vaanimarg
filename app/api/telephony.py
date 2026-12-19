@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import time
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, status
@@ -19,6 +21,7 @@ from app.telephony.exotel_webhook import (
 )
 from app.telephony.websocket_handler import handle_exotel_websocket
 
+logger = logging.getLogger("vaanimarg.exotel.http")
 router = APIRouter(tags=["Telephony (Exotel)"])
 
 
@@ -100,6 +103,7 @@ def exotel_voicebot_url(
     secret: Optional[str] = Query(default=None),
     manager: SessionManager = Depends(get_session_manager),
 ) -> dict:
+    t0 = time.perf_counter()
     _enforce_webhook_secret(request, secret)
     if CallSid:
         handle_incoming_exotel_call(
@@ -110,6 +114,13 @@ def exotel_voicebot_url(
         )
     host_header = request.headers.get("host") or "127.0.0.1:8000"
     urls = build_exotel_urls(fallback_host=host_header)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    logger.info(
+        "Voicebot URL returned call_sid=%s url=%s elapsed=%.1fms",
+        CallSid or None,
+        urls["voicebot_websocket"],
+        elapsed_ms,
+    )
     return {
         "url": urls["voicebot_websocket"],
         "call_sid": CallSid or None,

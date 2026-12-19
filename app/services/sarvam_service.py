@@ -18,9 +18,10 @@ from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
 
-# Saaras v4 supports 22 scheduled Indian languages + English + 'auto'
+# Saaras v4 supports 22 scheduled Indian languages + English + 'unknown' (auto-detect)
 SARVAM_ASR_LANGUAGE_MAP: dict[str, str] = {
-    "auto": "auto",
+    "auto": "unknown",
+    "unknown": "unknown",
     "en": "en-IN",
     "hi": "hi-IN",
     "te": "te-IN",
@@ -126,7 +127,18 @@ class SarvamService:
     ) -> None:
         self._settings = settings or get_settings()
         self._http_client = http_client
+        self._pooled_client: Optional[httpx.Client] = None
         self._retry_backoff = retry_backoff_seconds
+
+    def _get_client(self, timeout: float) -> httpx.Client:
+        if self._http_client is not None:
+            return self._http_client
+        if self._pooled_client is None or self._pooled_client.is_closed:
+            self._pooled_client = httpx.Client(
+                timeout=timeout,
+                limits=httpx.Limits(max_connections=10, max_keepalive_connections=5),
+            )
+        return self._pooled_client
 
     @property
     def is_configured(self) -> bool:
@@ -147,12 +159,14 @@ class SarvamService:
     @staticmethod
     def map_asr_language(language_code: Optional[str]) -> str:
         if not language_code:
-            return "auto"
+            return "unknown"
         raw = language_code.strip()
+        if raw.lower() in {"auto", "unknown"}:
+            return "unknown"
         if "-" in raw and raw.lower() != "od-in":
             return raw
         short = normalize_sarvam_code(raw) or raw.lower()
-        return SARVAM_ASR_LANGUAGE_MAP.get(short, "auto")
+        return SARVAM_ASR_LANGUAGE_MAP.get(short, "unknown")
 
     @staticmethod
     def map_tts_language(language_code: str) -> str:
@@ -202,26 +216,16 @@ class SarvamService:
         last_exc: Optional[SarvamServiceError] = None
         for attempt in range(max_retries + 1):
             try:
-                if self._http_client is not None:
-                    resp = self._http_client.request(
-                        method,
-                        url,
-                        headers=headers,
-                        json=json_body,
-                        data=data,
-                        files=files,
-                        timeout=timeout,
-                    )
-                else:
-                    with httpx.Client(timeout=timeout) as client:
-                        resp = client.request(
-                            method,
-                            url,
-                            headers=headers,
-                            json=json_body,
-                            data=data,
-                            files=files,
-                        )
+                client = self._get_client(timeout)
+                resp = client.request(
+                    method,
+                    url,
+                    headers=headers,
+                    json=json_body,
+                    data=data,
+                    files=files,
+                    timeout=timeout,
+                )
 
                 if resp.status_code in {401, 403}:
                     raise SarvamServiceError(
@@ -311,7 +315,7 @@ class SarvamService:
 
         transcript = (payload.get("transcript") or "").strip()
         detected_bcp47 = payload.get("language_code") or (
-            None if sarvam_lang == "auto" else sarvam_lang
+            None if sarvam_lang == "unknown" else sarvam_lang
         )
         return SarvamASRResult(
             transcript=transcript,

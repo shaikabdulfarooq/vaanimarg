@@ -1,5 +1,6 @@
 """FastAPI entry point for the VaaniMarg AI Public Transportation Assistant."""
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -16,6 +17,7 @@ from app.api.sessions import router as sessions_router
 from app.api.telephony import router as telephony_router
 from app.config import get_settings
 from app.database.db import init_db
+from app.telephony.websocket_handler import prewarm_opening_greeting
 
 logger = logging.getLogger("vaanimarg")
 
@@ -34,7 +36,12 @@ async def lifespan(_: FastAPI):
     _configure_logging(settings.log_level)
     init_db()
     logger.info("VaaniMarg backend started (env=%s)", settings.app_env)
+    prewarm_task = None
+    if settings.sarvam_configured:
+        prewarm_task = asyncio.create_task(prewarm_opening_greeting(sample_rate=8000))
     yield
+    if prewarm_task and not prewarm_task.done():
+        prewarm_task.cancel()
     logger.info("VaaniMarg backend shutting down cleanly")
 
 

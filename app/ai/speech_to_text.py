@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 from abc import ABC, abstractmethod
+from functools import lru_cache
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -108,7 +109,7 @@ class SarvamSTTProvider(SpeechToTextProvider):
                 )
             sarvam_lang = lang_cfg.sarvam_asr_code if lang_cfg else target_code
         else:
-            sarvam_lang = "auto"
+            sarvam_lang = "unknown"
 
         try:
             res = self._service.speech_to_text(
@@ -226,12 +227,9 @@ class CompositeSTTProvider(SpeechToTextProvider):
         self, audio_bytes: bytes, language_hint: Optional[str] = None
     ) -> STTResult:
         if self._primary._service.is_configured:
-            primary_res = self._primary.transcribe(audio_bytes, language_hint=language_hint)
-            if primary_res.has_speech:
-                return primary_res
-            # Surface Sarvam auth/network failures cleanly instead of masking them when configured
-            if primary_res.error and "rejected the subscription key" in primary_res.error:
-                return primary_res
+            # Avoid double-processing the exact same audio with Google Web Speech
+            # when Sarvam Saaras is configured (saves 400-800ms on unclear/empty turns).
+            return self._primary.transcribe(audio_bytes, language_hint=language_hint)
         return self._fallback.transcribe(audio_bytes, language_hint=language_hint)
 
 
@@ -261,6 +259,7 @@ class MockSTTProvider(SpeechToTextProvider):
         )
 
 
+@lru_cache
 def get_stt_provider() -> SpeechToTextProvider:
-    """Return the active STT provider (prefers Sarvam Saaras when configured)."""
+    """Return a cached STT provider (prefers Sarvam Saaras when configured)."""
     return CompositeSTTProvider()

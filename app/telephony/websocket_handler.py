@@ -10,13 +10,14 @@ import json
 import logging
 import math
 import re
+import time
 import wave
 from typing import Optional
 
 from fastapi import WebSocket, WebSocketDisconnect
 
 from app.ai.speech_to_text import SpeechToTextProvider
-from app.ai.text_to_speech import TextToSpeechProvider
+from app.ai.text_to_speech import TextToSpeechProvider, get_tts_provider
 from app.config import get_settings
 from app.telephony.audio_processing import (
     AdaptiveVAD,
@@ -38,13 +39,121 @@ PCM_FRAME_ALIGNMENT = 320
 # Fallback flush size for single-packet synthetic tests (~1.5s of 8kHz 16-bit PCM)
 DEFAULT_UTTERANCE_BUFFER_BYTES = 24000
 # Real-time telephony VAD settings (8kHz 16-bit mono PCM: 16,000 bytes/sec)
-SILENCE_RMS_THRESHOLD = 350.0
-TRAILING_SILENCE_CHUNKS = 7  # ~700ms at 100ms per Exotel media chunk
-PRE_SPEECH_MAX_BYTES = 4800  # keep up to ~300ms pre-roll before speech onset
+SILENCE_RMS_THRESHOLD = 220.0
+TRAILING_SILENCE_CHUNKS = 9  # ~900ms at 100ms per Exotel media chunk
+PRE_SPEECH_MAX_BYTES = 9600  # keep up to ~600ms pre-roll at 8kHz so first syllable is never clipped
 MAX_UTTERANCE_BYTES = 160000  # hard cap (~10s) so slow networks still flush
 
-# In-memory cache for static opening greeting PCM keyed by (provider_id, sample_rate)
-_GREETING_AUDIO_CACHE: dict[tuple[int, int], bytes] = {}
+# In-memory cache for static opening greeting PCM keyed by provider class + pacing + sample rate
+# (Using type name instead of id(tts) ensures cache hits across every call!)
+_GREETING_AUDIO_CACHE: dict[tuple[str, float, int, int], bytes] = {}
+
+
+def _greeting_cache_key(tts: TextToSpeechProvider, sample_rate: int) -> tuple[str, float, int, int]:
+    cfg = get_settings()
+    return (
+        type(tts).__name__,
+        float(cfg.sarvam_tts_pace),
+        int(cfg.tts_sentence_pause_ms),
+        int(sample_rate),
+    )
+
+
+async def _synthesize_paced_audio(
+    tts: TextToSpeechProvider,
+    text: str,
+    language_code: str,
+    sample_rate: int,
+    *,
+    session_id: Optional[str] = None,
+) -> bytes:
+    """Synthesize text segments concurrently with natural silence pauses between sentences."""
+    cfg = get_settings()
+    segments = split_text_for_paced_tts(text, max_chars=cfg.tts_segment_max_chars)
+    if not segments:
+        return b""
+
+    results = await asyncio.gather(
+        *[
+            asyncio.to_thread(
+                tts.synthesize,
+                text=segment,
+                language_code=language_code,
+                sample_rate_hz=sample_rate,
+            )
+            for segment in segments
+        ]
+    )
+
+    pause_pcm = generate_silence_pcm(cfg.tts_sentence_pause_ms, sample_rate=sample_rate)
+    combined = bytearray()
+    any_wav = False
+
+    for idx, tts_res in enumerate(results):
+        if tts_res.error:
+            logger.warning(
+                "TTS warning for session=%s lang=%s provider=%s: %s",
+                session_id,
+                language_code,
+                tts_res.provider,
+                tts_res.error,
+            )
+        if not tts_res.audio_bytes:
+            logger.warning(
+                "TTS returned empty audio for session=%s lang=%s provider=%s",
+                session_id,
+                language_code,
+                tts_res.provider,
+            )
+            continue
+        if (tts_res.audio_format or "").lower() not in {"wav", "pcm", "slin", "raw"}:
+            logger.warning(
+                "Skipping incompatible TTS audio format '%s' from provider=%s on Exotel stream (expected wav/pcm).",
+                tts_res.audio_format,
+                tts_res.provider,
+            )
+            continue
+
+        is_wav = tts_res.audio_bytes.startswith(b"RIFF")
+        if is_wav:
+            any_wav = True
+            combined.extend(extract_pcm_from_wav(tts_res.audio_bytes))
+        else:
+            combined.extend(tts_res.audio_bytes)
+
+        if idx < len(results) - 1 and pause_pcm and (is_wav or any_wav):
+            combined.extend(pause_pcm)
+
+    return bytes(combined)
+
+
+async def prewarm_opening_greeting(sample_rate: int = 8000) -> bool:
+    """Pre-generate and cache the 8kHz Exotel opening greeting at server startup."""
+    tts = get_tts_provider()
+    cache_key = _greeting_cache_key(tts, sample_rate)
+    if cache_key in _GREETING_AUDIO_CACHE:
+        return True
+    t0 = time.perf_counter()
+    try:
+        audio = await _synthesize_paced_audio(
+            tts=tts,
+            text=OPENING_GREETING,
+            language_code="en",
+            sample_rate=sample_rate,
+            session_id="startup_prewarm",
+        )
+        if audio:
+            _GREETING_AUDIO_CACHE[cache_key] = audio
+            logger.info(
+                "Pre-warmed opening greeting cache (%d bytes, sample_rate=%d) in %.0fms",
+                len(audio),
+                sample_rate,
+                (time.perf_counter() - t0) * 1000.0,
+            )
+            return True
+    except Exception:
+        logger.exception("Failed to pre-warm opening greeting cache")
+    return False
 
 # Optional keypad fallback mapping when a caller presses a digit during language selection
 DTMF_LANGUAGE_SHORTCUTS: dict[str, str] = {
@@ -136,7 +245,9 @@ async def handle_exotel_websocket(
     utterance_threshold_bytes: int = DEFAULT_UTTERANCE_BUFFER_BYTES,
 ) -> None:
     """Handle Exotel Voicebot bidirectional WebSocket (`connected`, `start`, `media`, `dtmf`, `stop`)."""
+    t_ws_accepted = time.perf_counter()
     await websocket.accept()
+    logger.info("Exotel WebSocket accepted")
 
     cfg = get_settings()
     stream_sid = ""
@@ -154,77 +265,52 @@ async def handle_exotel_websocket(
         max_utterance_seconds=cfg.vad_max_utterance_seconds,
     )
 
-    async def _speak_and_send(text: str, language_code: str) -> None:
-        cache_key = (id(tts), sample_rate)
-        if text == OPENING_GREETING and language_code == "en" and cache_key in _GREETING_AUDIO_CACHE:
+    async def _speak_and_send(text: str, language_code: str) -> float:
+        t_tts_start = time.perf_counter()
+        is_opening = text == OPENING_GREETING and language_code == "en"
+        cache_key = _greeting_cache_key(tts, sample_rate)
+        if is_opening and cache_key in _GREETING_AUDIO_CACHE:
             cached_audio = _GREETING_AUDIO_CACHE[cache_key]
             if cached_audio and stream_sid:
                 await send_pcm_chunks(websocket, stream_sid, cached_audio)
-            return
-
-        segments = split_text_for_paced_tts(text, max_chars=cfg.tts_segment_max_chars)
-        if not segments:
-            return
-
-        pause_pcm = generate_silence_pcm(cfg.tts_sentence_pause_ms, sample_rate=sample_rate)
-        combined = bytearray()
-        any_wav = False
-
-        for idx, segment in enumerate(segments):
-            tts_res = await asyncio.to_thread(
-                tts.synthesize,
-                text=segment,
-                language_code=language_code,
-                sample_rate_hz=sample_rate,
+            elapsed = (time.perf_counter() - t_tts_start) * 1000.0
+            logger.info(
+                "Opening greeting sent (cache_hit=True, bytes=%d, send=%.1fms)",
+                len(cached_audio),
+                elapsed,
             )
-            if tts_res.error:
-                logger.warning(
-                    "TTS warning for session=%s lang=%s provider=%s: %s",
-                    session_id,
-                    language_code,
-                    tts_res.provider,
-                    tts_res.error,
-                )
-            if not tts_res.audio_bytes:
-                logger.warning(
-                    "TTS returned empty audio for session=%s lang=%s provider=%s",
-                    session_id,
-                    language_code,
-                    tts_res.provider,
-                )
-                continue
-            if (tts_res.audio_format or "").lower() not in {"wav", "pcm", "slin", "raw"}:
-                logger.warning(
-                    "Skipping incompatible TTS audio format '%s' from provider=%s on Exotel stream (expected wav/pcm).",
-                    tts_res.audio_format,
-                    tts_res.provider,
-                )
-                continue
+            return elapsed
 
-            is_wav = tts_res.audio_bytes.startswith(b"RIFF")
-            if is_wav:
-                any_wav = True
-                combined.extend(extract_pcm_from_wav(tts_res.audio_bytes))
-            else:
-                combined.extend(tts_res.audio_bytes)
-
-            if idx < len(segments) - 1 and pause_pcm and (is_wav or any_wav):
-                combined.extend(pause_pcm)
-
-        final_audio = bytes(combined)
+        final_audio = await _synthesize_paced_audio(
+            tts=tts,
+            text=text,
+            language_code=language_code,
+            sample_rate=sample_rate,
+            session_id=session_id,
+        )
         if not final_audio:
-            return
-        if text == OPENING_GREETING and language_code == "en":
+            return (time.perf_counter() - t_tts_start) * 1000.0
+        if is_opening:
             _GREETING_AUDIO_CACHE[cache_key] = final_audio
         if stream_sid:
             await send_pcm_chunks(websocket, stream_sid, final_audio)
+        elapsed = (time.perf_counter() - t_tts_start) * 1000.0
+        if is_opening:
+            logger.info(
+                "Opening greeting sent (cache_hit=False, bytes=%d, tts+send=%.0fms)",
+                len(final_audio),
+                elapsed,
+            )
+        return elapsed
 
     async def _flush_buffer(*, bypass_min_duration: bool = False) -> bool:
         """Process buffered inbound caller audio; return True if human handoff needed."""
         if not inbound_pcm_buffer or session_id is None:
             return False
 
+        t_turn_start = time.perf_counter()
         raw_pcm = bytes(inbound_pcm_buffer)
+        raw_len = len(raw_pcm)
         has_valid_duration = bypass_min_duration or vad.has_valid_speech_duration()
         inbound_pcm_buffer.clear()
         vad.reset_utterance()
@@ -232,12 +318,14 @@ async def handle_exotel_websocket(
         if not has_valid_duration:
             logger.info(
                 "Ignoring short noise burst (%d bytes) for session=%s",
-                len(raw_pcm),
+                raw_len,
                 session_id,
             )
             return False
 
+        dsp_ms = 0.0
         if cfg.audio_noise_suppression_enabled:
+            t_dsp = time.perf_counter()
             raw_pcm = await asyncio.to_thread(
                 suppress_background_noise_pcm,
                 raw_pcm,
@@ -245,24 +333,31 @@ async def handle_exotel_websocket(
                 highpass_alpha=cfg.audio_highpass_alpha,
                 reduction_strength=cfg.audio_noise_reduction_strength,
             )
+            dsp_ms = (time.perf_counter() - t_dsp) * 1000.0
 
         wav_bytes = pcm_to_wav_bytes(raw_pcm, sample_rate=sample_rate)
 
         try:
             current_session = manager.get_session(session_id)
             lang_hint = current_session.effective_voice_language if current_session else None
+            t_asr = time.perf_counter()
             stt_res = await asyncio.to_thread(
                 stt.transcribe, wav_bytes, language_hint=lang_hint
             )
+            asr_ms = (time.perf_counter() - t_asr) * 1000.0
 
             low_confidence = (
                 stt_res.confidence > 0.0 and stt_res.confidence < cfg.min_stt_confidence
             )
             if not _is_meaningful_transcript(stt_res.text) or low_confidence:
                 logger.info(
-                    "Unclear or low-confidence transcript ignored (session=%s conf=%.2f text=%r)",
+                    "Unclear/empty transcript (session=%s bytes=%d dsp=%.1fms asr=%.0fms conf=%.2f err=%r text=%r)",
                     session_id,
+                    raw_len,
+                    dsp_ms,
+                    asr_ms,
                     stt_res.confidence,
+                    stt_res.error,
                     stt_res.text,
                 )
                 if current_session and current_session.stage != SessionStage.AWAITING_LANGUAGE:
@@ -273,16 +368,37 @@ async def handle_exotel_websocket(
                         if lang_hint == "hi"
                         else "Could you please repeat that clearly?"
                     )
-                    await _speak_and_send(repeat_msg, lang_hint or "en")
+                    tts_ms = await _speak_and_send(repeat_msg, lang_hint or "en")
+                    total_ms = (time.perf_counter() - t_turn_start) * 1000.0
+                    logger.info(
+                        "Latency reprompt (session=%s): dsp=%.1fms asr=%.0fms tts=%.0fms total=%.0fms",
+                        session_id, dsp_ms, asr_ms, tts_ms, total_ms,
+                    )
                     return False
                 transcript_for_turn = ""
             else:
                 transcript_for_turn = stt_res.text
 
+            t_nlu = time.perf_counter()
             turn = await asyncio.to_thread(
                 manager.process_turn, session_id, transcript_for_turn
             )
-            await _speak_and_send(turn.ai_reply, turn.tts_language_code)
+            nlu_ms = (time.perf_counter() - t_nlu) * 1000.0
+            tts_ms = await _speak_and_send(turn.ai_reply, turn.tts_language_code)
+            total_ms = (time.perf_counter() - t_turn_start) * 1000.0
+            logger.info(
+                "Turn latency (session=%s bytes=%d lang=%s->%s text=%r): dsp=%.1fms asr=%.0fms nlu_route=%.0fms tts=%.0fms total=%.0fms",
+                session_id,
+                raw_len,
+                lang_hint or "unknown",
+                turn.tts_language_code,
+                transcript_for_turn,
+                dsp_ms,
+                asr_ms,
+                nlu_ms,
+                tts_ms,
+                total_ms,
+            )
             return turn.stage == SessionStage.NEEDS_HUMAN_HELP
         except Exception:
             logger.exception("Error processing Exotel audio turn for session=%s", session_id)
@@ -312,6 +428,7 @@ async def handle_exotel_websocket(
                 continue
 
             if event == "start":
+                t_start_event = time.perf_counter()
                 stream_sid = msg.get("stream_sid") or (msg.get("start") or {}).get("stream_sid", "")
                 start_meta = msg.get("start") or {}
                 call_sid = start_meta.get("call_sid", "")
@@ -327,16 +444,22 @@ async def handle_exotel_websocket(
                     max_utterance_seconds=cfg.vad_max_utterance_seconds,
                 )
 
-                session = manager.create_session(channel="exotel", call_sid=call_sid)
+                # Send the cached opening greeting IMMEDIATELY without blocking on SQLite.
+                await _speak_and_send(OPENING_GREETING, "en")
+                greeting_elapsed_ms = (time.perf_counter() - t_start_event) * 1000.0
+
+                session = await asyncio.to_thread(
+                    manager.create_session, channel="exotel", call_sid=call_sid
+                )
                 session_id = session.session_id
                 logger.info(
-                    "Exotel stream started call_sid=%s session=%s sample_rate=%s",
+                    "Exotel stream started call_sid=%s session=%s sample_rate=%s ws_to_start=%.0fms start_to_greeting=%.1fms",
                     call_sid,
                     session_id,
                     sample_rate,
+                    (t_start_event - t_ws_accepted) * 1000.0,
+                    greeting_elapsed_ms,
                 )
-
-                await _speak_and_send(OPENING_GREETING, "en")
 
             elif event == "dtmf":
                 digit = str((msg.get("dtmf") or {}).get("digit") or "").strip()
