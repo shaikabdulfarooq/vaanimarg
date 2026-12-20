@@ -4002,6 +4002,479 @@
     });
   }
 
+  function getJwtToken() {
+    try { return localStorage.getItem('vaanimarg_jwt') || ''; } catch (e) { return ''; }
+  }
+  function setJwtToken(tok) {
+    try {
+      if (tok) localStorage.setItem('vaanimarg_jwt', tok);
+      else localStorage.removeItem('vaanimarg_jwt');
+    } catch (e) {}
+  }
+  async function authFetch(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({}, opts.headers || {});
+    var tok = getJwtToken();
+    if (tok) headers.Authorization = 'Bearer ' + tok;
+    return fetch(API_BASE + path, Object.assign({}, opts, { headers: headers }));
+  }
+
+  async function refreshAuthAndNotifications() {
+    if (!getJwtToken()) {
+      state.authUser = null;
+      var b = document.getElementById('notifUnreadBadge');
+      if (b) b.hidden = true;
+      return null;
+    }
+    try {
+      var r = await authFetch('/auth/me');
+      if (!r.ok) {
+        if (r.status === 401) { setJwtToken(''); state.authUser = null; }
+        return null;
+      }
+      var me = await r.json();
+      state.authUser = me;
+      var badge = document.getElementById('notifUnreadBadge');
+      if (badge) {
+        var u = Number(me.unread_notifications || 0);
+        badge.textContent = String(u);
+        badge.hidden = u <= 0;
+      }
+      return me;
+    } catch (e) { return null; }
+  }
+
+  var CONTRIB_INTEREST_OPTIONS = [
+    ['pothole', 'Potholes / Damaged Roads'],
+    ['traffic_congestion', 'Traffic Congestion'],
+    ['roadblock', 'Roadblocks / Diversions'],
+    ['auto_stand', 'New Roads / Auto Stands'],
+    ['map_correction', 'Map Corrections'],
+    ['damaged_road', 'Photo Reports']
+  ];
+
+  async function openAccountRoleModal() {
+    var me = await refreshAuthAndNotifications();
+    if (!me) {
+      var html =
+        '<div class="space-y-3">' +
+        '<div class="flex gap-1 bg-zinc-100 p-1 rounded-xl text-xs font-semibold">' +
+        '<button type="button" id="authTabLogin" class="flex-1 py-1.5 rounded-lg bg-white text-zinc-900 shadow-sm">Sign In</button>' +
+        '<button type="button" id="authTabReg" class="flex-1 py-1.5 rounded-lg text-zinc-600">Create Account</button>' +
+        '</div>' +
+        '<div id="authFormBody" class="space-y-2.5">' +
+        '<input id="authEmail" type="email" placeholder="Email address" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+        '<input id="authPass" type="password" placeholder="Password (min 6 chars)" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+        '<div id="authRegFields" hidden class="space-y-2.5">' +
+        '<input id="authName" type="text" placeholder="Full name" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+        '<input id="authPhone" type="tel" placeholder="Mobile number (optional)" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+        '<div class="p-2.5 rounded-xl bg-slate-50 border border-zinc-200 space-y-1.5">' +
+        '<div class="text-[11px] font-bold text-zinc-700">Account Type</div>' +
+        '<div class="flex gap-2 text-xs">' +
+        '<label class="flex-1 flex items-center gap-1.5 p-2 rounded-lg bg-white border border-zinc-200 cursor-pointer"><input type="radio" name="regRole" value="traveller" checked /> <span>Traveller</span></label>' +
+        '<label class="flex-1 flex items-center gap-1.5 p-2 rounded-lg bg-white border border-zinc-200 cursor-pointer"><input type="radio" name="regRole" value="contributor" /> <span>Contributor</span></label>' +
+        '</div></div>' +
+        '<div id="regContribBox" hidden class="space-y-2 p-2.5 rounded-xl border border-zinc-200 bg-white">' +
+        '<div class="text-[11px] font-semibold text-zinc-700">Traveller access activates immediately; Contributor permissions await Admin review.</div>' +
+        '<textarea id="regReason" rows="2" placeholder="Why do you want to become a Contributor? (min 15 chars)" class="w-full px-2.5 py-2 rounded-lg border border-zinc-200 text-xs"></textarea>' +
+        '<div class="grid grid-cols-2 gap-1 text-[11px]">' +
+        CONTRIB_INTEREST_OPTIONS.map(function (it) {
+          return '<label class="flex items-center gap-1.5"><input type="checkbox" class="reg-interest" value="' + it[0] + '" /><span>' + escapeHtml(it[1]) + '</span></label>';
+        }).join('') +
+        '</div>' +
+        '<label class="flex items-start gap-2 text-[11px] text-zinc-700"><input id="regGuidelines" type="checkbox" class="mt-0.5" /><span>I accept the Contributor Community Guidelines (accurate, verified local reports only).</span></label>' +
+        '</div></div>' +
+        '<button id="authSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Sign In</button>' +
+        '<div id="authMsg" class="text-[11px] text-red-600"></div>' +
+        '</div></div>';
+      openFeatureModal('👤 Account & Role Access', html);
+      var isReg = false;
+      document.getElementById('authTabLogin').onclick = function () {
+        isReg = false;
+        document.getElementById('authTabLogin').className = 'flex-1 py-1.5 rounded-lg bg-white text-zinc-900 shadow-sm';
+        document.getElementById('authTabReg').className = 'flex-1 py-1.5 rounded-lg text-zinc-600';
+        document.getElementById('authRegFields').hidden = true;
+        document.getElementById('authSubmitBtn').textContent = 'Sign In';
+      };
+      document.getElementById('authTabReg').onclick = function () {
+        isReg = true;
+        document.getElementById('authTabReg').className = 'flex-1 py-1.5 rounded-lg bg-white text-zinc-900 shadow-sm';
+        document.getElementById('authTabLogin').className = 'flex-1 py-1.5 rounded-lg text-zinc-600';
+        document.getElementById('authRegFields').hidden = false;
+        document.getElementById('authSubmitBtn').textContent = 'Create Account';
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('input[name="regRole"]'), function (r) {
+        r.onchange = function () {
+          document.getElementById('regContribBox').hidden = r.value !== 'contributor';
+        };
+      });
+      document.getElementById('authSubmitBtn').onclick = async function () {
+        var msgEl = document.getElementById('authMsg');
+        msgEl.textContent = '';
+        var email = document.getElementById('authEmail').value.trim();
+        var password = document.getElementById('authPass').value;
+        try {
+          if (!isReg) {
+            var r = await fetch(API_BASE + '/auth/login', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email, password: password })
+            });
+            var d = await r.json();
+            if (!r.ok) { msgEl.textContent = d.detail || 'Sign in failed'; return; }
+            setJwtToken(d.access_token);
+            await refreshAuthAndNotifications();
+            showToast('Signed in as ' + d.user.name);
+            openAccountRoleModal();
+          } else {
+            var roleSel = (document.querySelector('input[name="regRole"]:checked') || {}).value || 'traveller';
+            var interests = Array.prototype.filter.call(document.querySelectorAll('.reg-interest'), function (c) { return c.checked; }).map(function (c) { return c.value; });
+            var payload = {
+              email: email,
+              password: password,
+              name: document.getElementById('authName').value.trim(),
+              phone: document.getElementById('authPhone').value.trim(),
+              intended_role: roleSel,
+              reason: document.getElementById('regReason').value.trim(),
+              contribution_interests: interests,
+              guidelines_accepted: !!document.getElementById('regGuidelines').checked
+            };
+            var rr = await fetch(API_BASE + '/auth/register', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            var rd = await rr.json();
+            if (!rr.ok) { msgEl.textContent = rd.detail || 'Registration failed'; return; }
+            setJwtToken(rd.access_token);
+            await refreshAuthAndNotifications();
+            showToast(rd.message || 'Account created!');
+            openAccountRoleModal();
+          }
+        } catch (e) { msgEl.textContent = 'Network error'; }
+      };
+      return;
+    }
+
+    var roles = me.roles || ['traveller'];
+    var isContrib = roles.indexOf('contributor') >= 0 || roles.indexOf('admin') >= 0;
+    var app = me.latest_application;
+    var roleBadges = roles.map(function (r) {
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + (r === 'admin' ? 'bg-zinc-900 text-white' : (r === 'contributor' ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-zinc-100 text-zinc-700')) + '">' + escapeHtml(r) + '</span>';
+    }).join(' ');
+    var probHtml = me.contributor_probation
+      ? '<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">Probation Active · ' + me.probation_remaining + ' of ' + me.probation_limit + ' verified submissions remaining</div>'
+      : '';
+
+    var appBlock = '';
+    if (isContrib) {
+      appBlock = '<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold">✓ Contributor access enabled (inherits all Traveller features).</div>';
+    } else if (app && app.status === 'PENDING') {
+      appBlock = '<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Application Under Review</strong> · Submitted ' + escapeHtml((app.submitted_at || '').slice(0, 10)) + '</div>';
+    } else if (app && app.status === 'INFO_REQUESTED') {
+      appBlock =
+        '<div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-2">' +
+        '<div><strong>More Info Requested by Admin:</strong> ' + escapeHtml(app.info_request_comments || app.admin_remarks || 'Please clarify your reason.') + '</div>' +
+        '<textarea id="resubReason" rows="2" class="w-full px-2.5 py-2 rounded-lg border border-blue-200 bg-white text-xs">' + escapeHtml(app.reason || '') + '</textarea>' +
+        '<button id="resubBtn" type="button" class="w-full py-2 rounded-lg bg-zinc-900 text-white text-xs font-semibold">Update &amp; Resubmit</button>' +
+        '</div>';
+    } else {
+      var rejNote = (app && app.status === 'REJECTED')
+        ? '<div class="p-2 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900 mb-2">Previous application rejected: <strong>' + escapeHtml(app.rejection_reason || '') + '</strong>' + (app.reapply_after ? (' · Eligible after ' + escapeHtml(app.reapply_after.slice(0, 10))) : '') + '</div>'
+        : '';
+      appBlock = rejNote +
+        '<div class="p-3 rounded-xl border border-zinc-200 bg-slate-50 space-y-2">' +
+        '<div class="font-bold text-xs text-zinc-900">Become a Contributor</div>' +
+        '<div class="text-[11px] text-zinc-600">Pre-filled for ' + escapeHtml(me.name) + ' (' + escapeHtml(me.email) + ')</div>' +
+        '<textarea id="applyReason" rows="2" placeholder="Explain why you want to contribute road &amp; transit reports (min 15 chars)…" class="w-full px-2.5 py-2 rounded-lg border border-zinc-200 bg-white text-xs"></textarea>' +
+        '<div class="grid grid-cols-2 gap-1 text-[11px]">' +
+        CONTRIB_INTEREST_OPTIONS.map(function (it) {
+          return '<label class="flex items-center gap-1.5"><input type="checkbox" class="apply-interest" value="' + it[0] + '" /><span>' + escapeHtml(it[1]) + '</span></label>';
+        }).join('') +
+        '</div>' +
+        '<label class="flex items-start gap-2 text-[11px] text-zinc-700"><input id="applyGuidelines" type="checkbox" class="mt-0.5" /><span>I accept the Contributor Community Guidelines.</span></label>' +
+        '<button id="applySubmitBtn" type="button" class="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold">' + ((app && app.status === 'REJECTED') ? 'Reapply as Contributor' : 'Submit Contributor Application') + '</button>' +
+        '</div>';
+    }
+
+    var profileHtml =
+      '<div class="space-y-3 text-xs">' +
+      '<div class="p-3 rounded-xl border border-zinc-200 bg-white space-y-1">' +
+      '<div class="flex items-center justify-between"><span class="font-bold text-sm text-zinc-900">' + escapeHtml(me.name) + '</span><span class="text-[10px] text-zinc-400">ID #' + escapeHtml(String(me.user_id || '')) + '</span></div>' +
+      '<div class="text-zinc-600">' + escapeHtml(me.email) + '</div>' +
+      '<div class="flex flex-wrap gap-1 pt-1">' + roleBadges + '</div>' +
+      '<div class="pt-1.5 flex items-center gap-2">' +
+      (me.phone_verified ? '<span class="text-[11px] text-emerald-700 font-semibold">✓ Mobile Verified (' + escapeHtml(me.phone || '') + ')</span>' : '<input id="verifyPhoneInp" type="tel" value="' + escapeHtml(me.phone || '') + '" placeholder="Mobile number" class="flex-1 px-2 py-1 rounded-lg border border-zinc-200 text-xs" /><button id="verifyPhoneBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">Verify</button>') +
+      '</div></div>' +
+      probHtml +
+      appBlock +
+      '<button id="roleSignOutBtn" type="button" class="w-full py-2 rounded-xl border border-zinc-200 text-red-700 text-xs font-semibold hover:bg-red-50">Sign Out</button>' +
+      '</div>';
+
+    openFeatureModal('👤 Account & Role Profile', profileHtml);
+    var vpBtn = document.getElementById('verifyPhoneBtn');
+    if (vpBtn) {
+      vpBtn.onclick = async function () {
+        var ph = document.getElementById('verifyPhoneInp').value.trim();
+        var r = await authFetch('/auth/verify-phone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: ph }) });
+        if (r.ok) { showToast('Mobile verified!'); openAccountRoleModal(); }
+        else { var d = await r.json(); showToast(d.detail || 'Invalid phone'); }
+      };
+    }
+    var subBtn = document.getElementById('applySubmitBtn');
+    if (subBtn) {
+      subBtn.onclick = async function () {
+        var interests = Array.prototype.filter.call(document.querySelectorAll('.apply-interest'), function (c) { return c.checked; }).map(function (c) { return c.value; });
+        var r = await authFetch('/contributor-applications', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            reason: document.getElementById('applyReason').value.trim(),
+            contribution_interests: interests,
+            guidelines_accepted: !!document.getElementById('applyGuidelines').checked
+          })
+        });
+        var d = await r.json();
+        if (!r.ok) { showToast(d.detail || 'Submission failed'); return; }
+        showToast(d.message || 'Application submitted!');
+        openAccountRoleModal();
+      };
+    }
+    var resubBtn = document.getElementById('resubBtn');
+    if (resubBtn && app) {
+      resubBtn.onclick = async function () {
+        var r = await authFetch('/contributor-applications/' + encodeURIComponent(app.application_id) + '/resubmit', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            reason: document.getElementById('resubReason').value.trim(),
+            contribution_interests: app.contribution_interests && app.contribution_interests.length ? app.contribution_interests : ['pothole'],
+            guidelines_accepted: true
+          })
+        });
+        var d = await r.json();
+        if (!r.ok) { showToast(d.detail || 'Resubmit failed'); return; }
+        showToast('Application resubmitted!');
+        openAccountRoleModal();
+      };
+    }
+    document.getElementById('roleSignOutBtn').onclick = function () {
+      setJwtToken(''); state.authUser = null; closeFeatureModal(); showToast('Signed out');
+    };
+  }
+
+  async function openContributorWorkspaceModal() {
+    var me = await refreshAuthAndNotifications();
+    if (!me) { openAccountRoleModal(); return; }
+    var roles = me.roles || [];
+    var isContrib = roles.indexOf('contributor') >= 0 || roles.indexOf('admin') >= 0;
+    if (!isContrib) {
+      showToast('Contributor approval required. Apply in Account & Role Access.');
+      openAccountRoleModal();
+      return;
+    }
+    var c = map ? map.getCenter() : { lat: CORRIDOR_CENTER[0], lng: CORRIDOR_CENTER[1] };
+    var html =
+      '<div class="space-y-3 text-xs">' +
+      '<div class="flex gap-1 bg-zinc-100 p-1 rounded-xl font-semibold">' +
+      '<button type="button" id="cwTabSubmit" class="flex-1 py-1.5 rounded-lg bg-white text-zinc-900 shadow-sm">Submit Report</button>' +
+      '<button type="button" id="cwTabHist" class="flex-1 py-1.5 rounded-lg text-zinc-600">My Contributions</button>' +
+      '</div>' +
+      '<div id="cwSubmitPane" class="space-y-2.5">' +
+      '<select id="cwType" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs">' +
+      '<option value="pothole">🕳️ Pothole</option><option value="damaged_road">⚠️ Damaged Road</option>' +
+      '<option value="traffic_congestion">🚗 Traffic Congestion</option><option value="roadblock">🚧 Roadblock</option>' +
+      '<option value="diversion">↪️ Diversion</option><option value="auto_stand">🛺 Auto Stand</option>' +
+      '<option value="new_road">🛣️ New Road Suggestion</option><option value="map_correction">📍 Map Correction</option>' +
+      '</select>' +
+      '<textarea id="cwDesc" rows="2" placeholder="Describe the road condition or correction…" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs"></textarea>' +
+      '<div class="grid grid-cols-2 gap-1.5">' +
+      '<input id="cwLat" type="number" step="0.00001" value="' + Number(c.lat).toFixed(5) + '" class="px-2.5 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+      '<input id="cwLon" type="number" step="0.00001" value="' + Number(c.lng).toFixed(5) + '" class="px-2.5 py-2 rounded-xl border border-zinc-200 text-xs" />' +
+      '</div>' +
+      '<input id="cwPhoto" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px]" />' +
+      '<button id="cwSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white font-semibold">Submit for Verification</button>' +
+      '</div>' +
+      '<div id="cwHistPane" hidden class="space-y-2 max-h-64 overflow-y-auto"></div>' +
+      '</div>';
+    openFeatureModal('🚧 Contributor Workspace', html);
+    document.getElementById('cwTabSubmit').onclick = function () {
+      document.getElementById('cwSubmitPane').hidden = false;
+      document.getElementById('cwHistPane').hidden = true;
+    };
+    document.getElementById('cwTabHist').onclick = async function () {
+      document.getElementById('cwSubmitPane').hidden = true;
+      var hp = document.getElementById('cwHistPane');
+      hp.hidden = false;
+      hp.textContent = 'Loading…';
+      var r = await authFetch('/contributions/me');
+      var d = r.ok ? await r.json() : { contributions: [] };
+      hp.innerHTML = (d.contributions || []).map(function (it) {
+        return '<div class="p-2.5 rounded-xl border border-zinc-200 bg-slate-50 space-y-1">' +
+          '<div class="flex justify-between font-bold"><span>' + escapeHtml(it.contribution_type) + '</span><span>' + escapeHtml(it.verification_status) + '</span></div>' +
+          '<div class="text-zinc-600">' + escapeHtml(it.description) + '</div>' +
+          (it.review_remarks ? '<div class="text-[11px] text-zinc-500">Admin: ' + escapeHtml(it.review_remarks) + '</div>' : '') +
+          '</div>';
+      }).join('') || 'No contributions submitted yet.';
+    };
+    document.getElementById('cwSubmitBtn').onclick = async function () {
+      var fd = new FormData();
+      fd.append('contribution_type', document.getElementById('cwType').value);
+      fd.append('description', document.getElementById('cwDesc').value.trim());
+      fd.append('latitude', document.getElementById('cwLat').value);
+      fd.append('longitude', document.getElementById('cwLon').value);
+      var f = document.getElementById('cwPhoto').files[0];
+      if (f) fd.append('photo', f);
+      var r = await authFetch('/contributions', { method: 'POST', body: fd });
+      var d = await r.json();
+      if (!r.ok) { showToast(d.detail || 'Submission failed'); return; }
+      showToast(d.message || 'Submitted!');
+      document.getElementById('cwTabHist').click();
+    };
+  }
+
+  async function openNotificationsModal() {
+    var me = await refreshAuthAndNotifications();
+    if (!me) { openAccountRoleModal(); return; }
+    var r = await authFetch('/notifications');
+    var d = r.ok ? await r.json() : { notifications: [] };
+    var html = '<div class="space-y-2 max-h-72 overflow-y-auto">' +
+      ((d.notifications || []).map(function (n) {
+        return '<div class="p-2.5 rounded-xl border ' + (n.is_read ? 'border-zinc-200 bg-white' : 'border-zinc-900 bg-slate-50') + ' space-y-1">' +
+          '<div class="flex justify-between font-bold text-xs"><span>' + escapeHtml(n.title) + '</span>' +
+          (!n.is_read ? '<button type="button" data-nid="' + escapeHtml(n.notification_id) + '" class="n-read text-[10px] underline">Mark read</button>' : '') +
+          '</div><div class="text-[11px] text-zinc-600">' + escapeHtml(n.message) + '</div></div>';
+      }).join('') || '<p class="text-xs text-zinc-500">No notifications yet.</p>') + '</div>';
+    openFeatureModal('🔔 Notifications', html);
+    Array.prototype.forEach.call(document.querySelectorAll('.n-read'), function (b) {
+      b.onclick = async function () {
+        await authFetch('/notifications/' + encodeURIComponent(b.getAttribute('data-nid')) + '/read', { method: 'POST' });
+        openNotificationsModal();
+      };
+    });
+  }
+
+  async function openAdminDashboardModal() {
+    var me = await refreshAuthAndNotifications();
+    if (!me || (me.roles || []).indexOf('admin') < 0) {
+      showToast('Admin sign-in required.');
+      openAccountRoleModal();
+      return;
+    }
+    var html =
+      '<div class="space-y-3 text-xs">' +
+      '<div class="flex gap-1 bg-zinc-100 p-1 rounded-xl font-semibold overflow-x-auto">' +
+      '<button type="button" data-atab="apps" class="adm-tab px-2.5 py-1.5 rounded-lg bg-white text-zinc-900 shadow-sm shrink-0">Requests</button>' +
+      '<button type="button" data-atab="contribs" class="adm-tab px-2.5 py-1.5 rounded-lg text-zinc-600 shrink-0">Verification</button>' +
+      '<button type="button" data-atab="logs" class="adm-tab px-2.5 py-1.5 rounded-lg text-zinc-600 shrink-0">Audit Logs</button>' +
+      '</div>' +
+      '<div id="admBody" class="space-y-2.5 max-h-[60vh] overflow-y-auto">Loading…</div>' +
+      '</div>';
+    openFeatureModal('⚖️ Admin Dashboard', html);
+    var admBody = document.getElementById('admBody');
+
+    async function loadAppsTab() {
+      var r = await authFetch('/admin/contributor-applications');
+      var d = r.ok ? await r.json() : { summary: {}, applications: [] };
+      var s = d.summary || {};
+      admBody.innerHTML =
+        '<div class="grid grid-cols-4 gap-1.5 text-center">' +
+        '<div class="p-2 rounded-xl bg-slate-50 border border-zinc-200"><div class="font-bold">' + (s.total || 0) + '</div><div class="text-[10px] text-zinc-500">Total</div></div>' +
+        '<div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><div class="font-bold">' + (s.pending || 0) + '</div><div class="text-[10px]">Pending</div></div>' +
+        '<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><div class="font-bold">' + (s.approved || 0) + '</div><div class="text-[10px]">Approved</div></div>' +
+        '<div class="p-2 rounded-xl bg-red-50 border border-red-200"><div class="font-bold">' + (s.rejected || 0) + '</div><div class="text-[10px]">Rejected</div></div>' +
+        '</div>' +
+        '<div class="space-y-1.5">' +
+        ((d.applications || []).map(function (a) {
+          return '<button type="button" data-appid="' + escapeHtml(a.application_id) + '" class="adm-app-item w-full text-left p-2.5 rounded-xl border border-zinc-200 hover:bg-zinc-50">' +
+            '<div class="flex justify-between font-bold"><span>' + escapeHtml(a.applicant_name) + '</span><span>' + escapeHtml(a.status) + ' · ' + a.evaluation_score + '/100</span></div>' +
+            '<div class="text-[11px] text-zinc-500">' + escapeHtml(a.applicant_email) + '</div></button>';
+        }).join('') || '<p class="text-zinc-500">No applications yet.</p>') + '</div>';
+      Array.prototype.forEach.call(admBody.querySelectorAll('.adm-app-item'), function (btn) {
+        btn.onclick = async function () {
+          var id = btn.getAttribute('data-appid');
+          var dr = await authFetch('/admin/contributor-applications/' + encodeURIComponent(id));
+          if (!dr.ok) return;
+          var a = (await dr.json()).application;
+          var bd = a.evaluation_breakdown || {};
+          admBody.innerHTML =
+            '<button type="button" id="admBackApps" class="text-[11px] underline text-zinc-600">← Back to queue</button>' +
+            '<div class="p-2.5 rounded-xl border border-zinc-200 bg-slate-50 space-y-1">' +
+            '<div class="font-bold">' + escapeHtml(a.applicant_name) + ' (' + escapeHtml(a.status) + ')</div>' +
+            '<div class="text-[11px] text-zinc-600">' + escapeHtml(a.applicant_email) + ' · Violations: ' + (bd.verified_violations || 0) + '</div>' +
+            '<div class="text-[11px]">Reason: ' + escapeHtml(a.reason) + '</div></div>' +
+            '<div class="p-2.5 rounded-xl border border-zinc-200 space-y-1.5">' +
+            '<div class="flex justify-between font-bold"><span>Advisory Score (Not Auto-Decided)</span><span>' + (bd.total_score || 0) + '/100 · ' + escapeHtml(bd.advisory_band || '') + '</span></div>' +
+            (bd.is_new_applicant ? '<div class="text-[10px] text-blue-700 font-semibold">New Applicant — Neutral Baseline (12/20)</div>' : '') +
+            (bd.criteria || []).map(function (cr) {
+              var pct = Math.round((cr.score / cr.max) * 100);
+              return '<div><div class="flex justify-between text-[10px]"><span>' + escapeHtml(cr.label) + '</span><span>' + cr.score + '/' + cr.max + '</span></div>' +
+                '<div class="h-1.5 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-900" style="width:' + pct + '%"></div></div></div>';
+            }).join('') + '</div>' +
+            '<textarea id="admRemarks" rows="2" placeholder="Admin remarks / rejection reason (required for Reject)…" class="w-full px-2.5 py-2 rounded-xl border border-zinc-200 text-xs"></textarea>' +
+            '<div class="grid grid-cols-3 gap-1.5">' +
+            '<button type="button" data-dec="APPROVE" class="adm-rev-btn py-2 rounded-xl bg-emerald-700 text-white font-semibold">Approve</button>' +
+            '<button type="button" data-dec="REQUEST_MORE_INFO" class="adm-rev-btn py-2 rounded-xl bg-amber-600 text-white font-semibold">More Info</button>' +
+            '<button type="button" data-dec="REJECT" class="adm-rev-btn py-2 rounded-xl bg-red-600 text-white font-semibold">Reject</button>' +
+            '</div>';
+          document.getElementById('admBackApps').onclick = loadAppsTab;
+          Array.prototype.forEach.call(admBody.querySelectorAll('.adm-rev-btn'), function (rb) {
+            rb.onclick = async function () {
+              var dec = rb.getAttribute('data-dec');
+              var rem = document.getElementById('admRemarks').value.trim();
+              var rr = await authFetch('/admin/contributor-applications/' + encodeURIComponent(id) + '/review', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ decision: dec, admin_remarks: rem, rejection_reason: dec === 'REJECT' ? rem : '' })
+              });
+              var rd = await rr.json();
+              if (!rr.ok) { showToast(rd.detail || 'Review failed'); return; }
+              showToast('Application ' + rd.status);
+              loadAppsTab();
+            };
+          });
+        };
+      });
+    }
+
+    async function loadContribsTab() {
+      var r = await authFetch('/admin/contributions');
+      var d = r.ok ? await r.json() : { contributions: [] };
+      admBody.innerHTML = (d.contributions || []).map(function (c) {
+        return '<div class="p-2.5 rounded-xl border border-zinc-200 bg-white space-y-1.5">' +
+          '<div class="flex justify-between font-bold"><span>' + escapeHtml(c.contribution_type) + (c.is_probation_submission ? ' (Probation)' : '') + '</span><span>' + escapeHtml(c.verification_status) + '</span></div>' +
+          '<div class="text-zinc-600">' + escapeHtml(c.description) + '</div>' +
+          '<div class="flex gap-1.5">' +
+          '<button type="button" data-cid="' + escapeHtml(c.contribution_id) + '" data-cdec="APPROVED" class="adm-crev flex-1 py-1.5 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">Approve</button>' +
+          '<button type="button" data-cid="' + escapeHtml(c.contribution_id) + '" data-cdec="FLAGGED" class="adm-crev flex-1 py-1.5 rounded-lg border border-amber-300 text-amber-800 text-[11px] font-semibold">Flag</button>' +
+          '<button type="button" data-cid="' + escapeHtml(c.contribution_id) + '" data-cdec="REJECTED" class="adm-crev flex-1 py-1.5 rounded-lg border border-red-300 text-red-700 text-[11px] font-semibold">Reject</button>' +
+          '</div></div>';
+      }).join('') || 'No contributions in queue.';
+      Array.prototype.forEach.call(admBody.querySelectorAll('.adm-crev'), function (b) {
+        b.onclick = async function () {
+          var rr = await authFetch('/admin/contributions/' + encodeURIComponent(b.getAttribute('data-cid')) + '/review', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ decision: b.getAttribute('data-cdec'), remarks: 'Reviewed by Admin' })
+          });
+          if (rr.ok) { showToast('Updated!'); loadContribsTab(); }
+        };
+      });
+    }
+
+    async function loadLogsTab() {
+      var r = await authFetch('/admin/audit-logs');
+      var d = r.ok ? await r.json() : { logs: [] };
+      admBody.innerHTML = (d.logs || []).map(function (l) {
+        return '<div class="p-2 rounded-lg border border-zinc-200 bg-slate-50"><strong>' + escapeHtml(l.action) + '</strong> · ' + escapeHtml(l.user_email) + '<div class="text-[10px] text-zinc-400">' + escapeHtml(l.target) + ' · ' + escapeHtml(l.timestamp) + '</div></div>';
+      }).join('') || 'No logs.';
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.adm-tab'), function (tb) {
+      tb.onclick = function () {
+        var tname = tb.getAttribute('data-atab');
+        if (tname === 'apps') loadAppsTab();
+        else if (tname === 'contribs') loadContribsTab();
+        else loadLogsTab();
+      };
+    });
+    loadAppsTab();
+  }
+
   function openCrowdsourceModal(customLatLng, modeType, existingPlace) {
     var c = customLatLng || (map ? map.getCenter() : { lat: CORRIDOR_CENTER[0], lng: CORRIDOR_CENTER[1] });
     var lat = Number(c.lat), lon = Number(c.lng != null ? c.lng : c.lon);
@@ -4222,6 +4695,22 @@
 
   function handleDrawerMenu(action) {
     closeDrawer();
+    if (action === 'role_account') {
+      openAccountRoleModal();
+      return;
+    }
+    if (action === 'contributor_workspace') {
+      openContributorWorkspaceModal();
+      return;
+    }
+    if (action === 'notifications') {
+      openNotificationsModal();
+      return;
+    }
+    if (action === 'admin_dashboard') {
+      openAdminDashboardModal();
+      return;
+    }
     if (action === 'replay_tour') {
       openOnboardingTour();
       return;

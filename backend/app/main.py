@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from .resolver import db_place_count, resolve_utterance, search_places_db
 from .fare_engine import build_fare_breakdown, estimate_road_distance_km
 from .router_engine import DATA_DIR, load_routes, load_stops, plan_route
+from .contributor_router import contributor_router
 from .voice_router import voice_router
 
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -46,6 +47,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(voice_router)
+app.include_router(contributor_router)
 
 PLACES_DB = DATA_DIR / "india_master" / "india_places.db"
 OSRM_BASE = os.getenv("OSRM_BASE_URL", "http://router.project-osrm.org").rstrip("/")
