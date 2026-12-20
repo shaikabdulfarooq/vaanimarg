@@ -414,6 +414,7 @@
           <div id="nav-summary" class="text-xs leading-relaxed bg-[#FAFAFA] border border-zinc-200 rounded-xl p-3" hidden></div>
           <button id="replayAudio" type="button" class="w-full py-2 px-3 rounded-xl bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition" hidden>🔊 <span data-i18n="replayAudio">Replay Telugu / English</span></button>
           <div id="navActionsRow" class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5" hidden>
+            <button id="startDriveBtn" type="button" aria-label="Start live GPS navigation" class="h-9 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm transition">▶ <span>Start</span></button>
             <button id="navFocusBtn" type="button" aria-label="Center route on map" class="w-9 h-9 rounded-full border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center text-sm text-[#18181B] transition" title="Center route">🧭</button>
             <button id="navSaveBtn" type="button" aria-label="Save route" class="w-9 h-9 rounded-full border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center text-sm text-[#18181B] transition" title="Save route">⭐</button>
             <button id="navAudioIconBtn" type="button" aria-label="Replay voice guidance" class="w-9 h-9 rounded-full border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center text-sm text-[#18181B] transition" title="Replay voice">🔊</button>
@@ -452,9 +453,6 @@
       </button>
       <button type="button" data-chip-cat="auto_stand" class="cat-chip shrink-0 h-9 px-3.5 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.10)] border border-zinc-200/70 hover:bg-zinc-50 text-[13px] font-medium text-[#18181B] flex items-center gap-1.5 whitespace-nowrap transition">
         <span>🛺</span><span data-i18n="catAuto">Auto Stands</span><span class="chip-count text-[10px] text-[#52525B] font-medium" data-count-for="auto_stand"></span>
-      </button>
-      <button type="button" data-chip-cat="traffic_signals" class="cat-chip shrink-0 h-9 px-3.5 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.10)] border border-zinc-200/70 hover:bg-zinc-50 text-[13px] font-medium text-[#18181B] flex items-center gap-1.5 whitespace-nowrap transition">
-        <span>🚦</span><span data-i18n="catTrafficSignals">Traffic Signals</span><span class="chip-count text-[10px] text-[#52525B] font-medium" data-count-for="traffic_signals"></span>
       </button>
       <button type="button" data-chip-cat="hospitals" class="cat-chip shrink-0 h-9 px-3.5 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.10)] border border-zinc-200/70 hover:bg-zinc-50 text-[13px] font-medium text-[#18181B] flex items-center gap-1.5 whitespace-nowrap transition">
         <span>🏥</span><span data-i18n="catHospitals">Hospitals</span><span class="chip-count text-[10px] text-[#52525B] font-medium" data-count-for="hospitals"></span>
@@ -567,7 +565,6 @@
       </div>
       <div class="grid grid-cols-4 gap-1.5">
         <button type="button" class="layer-tile" data-overlay="transit"><span class="lt-icon">🚌</span><span data-i18n="modeTransit">Transit</span></button>
-        <button type="button" class="layer-tile" data-overlay="traffic"><span class="lt-icon">🚦</span><span data-i18n="traffic">Traffic</span></button>
         <button type="button" class="layer-tile" data-overlay="biking"><span class="lt-icon">🚲</span><span data-i18n="biking">Biking</span></button>
         <button type="button" class="layer-tile" data-overlay="terrain"><span class="lt-icon">⛰️</span><span data-i18n="terrain">Terrain</span></button>
         <button type="button" class="layer-tile" data-overlay="streetview"><span class="lt-icon">🚶</span><span data-i18n="streetView">Street View</span></button>
@@ -615,12 +612,33 @@
     </div>
   </div>
 
-  <!-- Bottom-Center Floating Mic Tab + Hands-Free Toggle -->
+  <!-- Active Driving Mode HUD (hidden until Start is clicked) -->
+  <div id="driveNavBanner" hidden class="fixed top-3 left-1/2 -translate-x-1/2 z-30 max-w-md w-[calc(100%-24px)] bg-zinc-900 text-white rounded-2xl shadow-xl px-4 py-3 flex items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-sm shrink-0">🧭</span>
+      <div class="min-w-0">
+        <div id="driveTurnText" class="text-xs sm:text-sm font-bold truncate">Follow the route</div>
+        <div id="driveTurnDist" class="text-[11px] text-zinc-300">Starting GPS tracking…</div>
+      </div>
+    </div>
+  </div>
+  <button id="driveRecenterBtn" type="button" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 h-9 px-4 rounded-full bg-white border border-zinc-200 shadow-lg text-xs font-bold text-zinc-900 hover:bg-zinc-50 no-print">⌖ Recenter</button>
+  <div id="driveBottomBar" hidden class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur border border-zinc-200 rounded-full shadow-xl px-4 py-2 flex items-center gap-3 text-xs font-semibold no-print">
+    <span id="driveEta" class="font-bold text-zinc-900">-- min</span>
+    <span class="text-zinc-300">|</span>
+    <span id="driveRemDist" class="text-zinc-700">-- km</span>
+    <button id="stopDriveBtn" type="button" class="ml-1 px-4 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Stop</button>
+  </div>
+
+  <!-- Bottom-Center Floating Mic Tab + Talk With Me + Hands-Free Toggle -->
   <div id="bottomVoicePill" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 no-print">
     <button id="bottomVoiceBtn" type="button" aria-label="Speak command" title="Tap to speak" class="h-11 px-4 rounded-full bg-white/95 backdrop-blur border border-[#E4E4E7] shadow-[0_4px_16px_rgba(0,0,0,0.10)] hover:bg-[#FAFAFA] text-[#18181B] flex items-center gap-2 text-xs font-semibold transition">
       <span class="text-base leading-none" aria-hidden="true">🎤</span>
       <span id="bottomVoiceLabel" class="max-w-[160px] truncate" data-i18n="askVaaniMarg">Ask VaaniMarg</span>
     </button>
+    <a id="talkWithMeBtn" href="tel:08047286832" aria-label="Talk with VaaniMarg Call Assistant" title="Talk with VaaniMarg Call Assistant" class="w-10 h-10 rounded-full bg-white border border-zinc-200 text-zinc-900 shadow-sm hover:bg-zinc-50 transition flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </a>
     <button id="handsFreeToggleBtn" type="button" aria-pressed="false" aria-label="Toggle Hands-Free Mode" title="Hands-Free Voice Mode" class="h-11 px-3 rounded-full bg-white/95 backdrop-blur border border-[#E4E4E7] shadow-[0_4px_16px_rgba(0,0,0,0.10)] hover:bg-[#FAFAFA] text-[#52525B] text-[11px] font-semibold transition">
       🎧 Hands-Free
     </button>
@@ -724,7 +742,7 @@
       document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');
     }
   </script>
-  <script src="https://accounts.google.com/gsi/client"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="./offline.js"></script>
   <script src="./app.js"></script>
 </body>

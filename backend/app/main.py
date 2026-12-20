@@ -16,6 +16,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from .resolver import db_place_count, resolve_utterance, search_places_db
+from .fare_engine import build_fare_breakdown, estimate_road_distance_km
 from .router_engine import DATA_DIR, load_routes, load_stops, plan_route
 from .voice_router import voice_router
 
@@ -33,8 +34,14 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=[
+        "https://vaanimarg.amplifyapp.com",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+        "http://localhost:5501",
+        "http://0.0.0.0:5500",
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -166,6 +173,108 @@ def get_stops(q: str | None = Query(default=None, description="Optional search q
     }
 
 
+def _attach_fare_and_alternatives(
+    doc: dict[str, Any],
+    origin_name: str,
+    dest_name: str,
+    distance_km: float,
+    duration_mins: float,
+) -> dict[str, Any]:
+    legs = doc.get("legs") or []
+    if legs:
+        fb = build_fare_breakdown(legs)
+        doc["fare_breakdown"] = fb
+        doc["total_fare_inr"] = fb["total_estimated_fare_inr"]
+    else:
+        mode_map = {
+            "driving": "cab_taxi",
+            "cab": "cab_taxi",
+            "cab_taxi": "cab_taxi",
+            "private_auto": "private_auto",
+            "auto": "private_auto",
+            "transit": "rtc_bus",
+            "walking": "walk",
+            "walk": "walk",
+        }
+        mapped = mode_map.get(str(doc.get("mode") or "cab_taxi"), "cab_taxi")
+        synth_legs = [{
+            "mode": mapped,
+            "from": {"name": origin_name},
+            "to": {"name": dest_name},
+            "distance_km": round(float(distance_km), 2),
+            "duration_mins": round(float(duration_mins), 1),
+        }]
+        fb = build_fare_breakdown(synth_legs)
+        doc["fare_breakdown"] = fb
+        doc["total_fare_inr"] = fb["total_estimated_fare_inr"]
+
+    eff_km = round(sum(float(l.get("distance_km") or 0) for l in legs) or float(distance_km), 2)
+    eff_mins = round(float(doc.get("total_duration_mins") or duration_mins or max(8.0, eff_km * 1.8)), 1)
+
+    if not doc.get("alternatives"):
+        bus_legs = [{
+            "mode": "rtc_bus",
+            "from": {"name": origin_name},
+            "to": {"name": dest_name},
+            "distance_km": eff_km,
+            "duration_mins": eff_mins,
+        }]
+        bus_fb = fb if (legs and fb.get("fare_type") == "operator_verified") else build_fare_breakdown(bus_legs)
+        auto_legs = [{
+            "mode": "private_auto",
+            "from": {"name": origin_name},
+            "to": {"name": dest_name},
+            "distance_km": eff_km,
+            "duration_mins": round(max(6.0, eff_km * 1.9), 1),
+        }]
+        auto_fb = build_fare_breakdown(auto_legs)
+        cab_legs = [{
+            "mode": "cab_taxi",
+            "from": {"name": origin_name},
+            "to": {"name": dest_name},
+            "distance_km": eff_km,
+            "duration_mins": round(max(5.0, eff_km * 1.4), 1),
+        }]
+        cab_fb = build_fare_breakdown(cab_legs)
+
+        doc["alternatives"] = [
+            {
+                "label": "Bus + Shared Auto",
+                "icon": "🚌",
+                "mode": "transit",
+                "distance_km": eff_km,
+                "total_duration_mins": round(eff_mins),
+                "total_fare_inr": bus_fb["total_estimated_fare_inr"],
+                "fare_breakdown": bus_fb,
+                "legs": legs or bus_legs,
+                "geometry": doc.get("geometry"),
+            },
+            {
+                "label": "Private Auto",
+                "icon": "🛺",
+                "mode": "private_auto",
+                "distance_km": eff_km,
+                "total_duration_mins": round(max(6.0, eff_km * 1.9)),
+                "total_fare_inr": auto_fb["total_estimated_fare_inr"],
+                "fare_breakdown": auto_fb,
+                "legs": auto_legs,
+                "geometry": doc.get("geometry"),
+            },
+            {
+                "label": "Cab / Direct Road",
+                "icon": "🚕",
+                "mode": "driving",
+                "distance_km": eff_km,
+                "total_duration_mins": round(max(5.0, eff_km * 1.4)),
+                "total_fare_inr": cab_fb["total_estimated_fare_inr"],
+                "fare_breakdown": cab_fb,
+                "legs": cab_legs,
+                "geometry": doc.get("geometry"),
+            },
+        ]
+    return doc
+
+
 @app.post("/api/navigate")
 def navigate(req: NavigateRequest) -> dict[str, Any]:
     resolved = resolve_utterance(req.utterance)
@@ -222,6 +331,17 @@ def navigate(req: NavigateRequest) -> dict[str, Any]:
     plan["language"] = req.language
     plan["resolved"] = resolved
     plan["route_mode"] = mode
+    est_km = estimate_road_distance_km(
+        float(origin["lat"]), float(origin["lon"]),
+        float(destination["lat"]), float(destination["lon"]),
+    )
+    _attach_fare_and_alternatives(
+        plan,
+        origin.get("name", "Origin"),
+        destination.get("name", "Destination"),
+        est_km,
+        float(plan.get("total_duration_mins") or 0),
+    )
     return plan
 
 
@@ -441,9 +561,19 @@ def places_search(
 _POI_CAT_MAP: dict[str, tuple[str, ...]] = {
     "all": POI_CATEGORIES,
     "bus_stop": ("bus_stop", "bus_station", "railway_station"),
+    "bus_stands": ("bus_stop", "bus_station"),
+    "bus stands": ("bus_stop", "bus_station"),
     "auto_stand": ("auto_stand",),
-    "hospitals": ("hospital",),
-    "educational": ("college",),
+    "auto_stands": ("auto_stand",),
+    "auto stands": ("auto_stand",),
+    "transportation": ("bus_stop", "bus_station", "railway_station", "auto_stand", "ferry_terminal"),
+    "transit": ("bus_stop", "bus_station", "railway_station", "auto_stand", "ferry_terminal"),
+    "traffic_signals": ("traffic_signal", "traffic_signals"),
+    "traffic signals": ("traffic_signal", "traffic_signals"),
+    "hospitals": ("hospital", "clinic"),
+    "educational": ("college", "university", "school"),
+    "colleges": ("college", "university", "school"),
+    "educational institutions": ("college", "university", "school"),
     "temples": ("temple",),
     "shopping_malls": ("marketplace", "shop"),
 }
@@ -706,6 +836,14 @@ def get_stop_details(
     }
 
 
+_OVERPASS_SIGNAL_CACHE: dict[tuple[float, float, float, float], tuple[float, list[dict[str, Any]]]] = {}
+_OVERPASS_TTL_SECONDS = 900.0
+
+
+def _grid_snap(val: float, step: float = 0.05) -> float:
+    return round(round(val / step) * step, 2)
+
+
 @app.get("/api/signals")
 def get_signals(
     min_lat: float | None = None,
@@ -713,12 +851,15 @@ def get_signals(
     min_lon: float | None = None,
     max_lon: float | None = None,
 ) -> dict[str, Any]:
+    import time
     signals: list[dict[str, Any]] = []
+    seen_coords: set[tuple[float, float]] = set()
     for sig in _signals_doc().get("signals", []):
         lat, lon = float(sig.get("lat", 0)), float(sig.get("lon", 0))
         if min_lat is not None and max_lat is not None and min_lon is not None and max_lon is not None:
             if not (min_lat <= lat <= max_lat and min_lon <= lon <= max_lon):
                 continue
+        seen_coords.add((round(lat, 4), round(lon, 4)))
         signals.append({
             "id": sig.get("signal_id", ""), "signal_id": sig.get("signal_id", ""),
             "name": sig.get("name", "Traffic Signal"), "category": "traffic_signal",
@@ -729,17 +870,68 @@ def get_signals(
         try:
             rows = conn.execute(
                 "SELECT place_id, name, latitude, longitude, source FROM places "
-                "WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? AND category = 'traffic_signal' LIMIT 120",
+                "WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? "
+                "AND category IN ('traffic_signal', 'traffic_signals') LIMIT 120",
                 (min_lat, max_lat, min_lon, max_lon),
             ).fetchall()
             for r in rows:
+                lat_r, lon_r = float(r["latitude"]), float(r["longitude"])
+                ck = (round(lat_r, 4), round(lon_r, 4))
+                if ck in seen_coords:
+                    continue
+                seen_coords.add(ck)
                 signals.append({
                     "id": r["place_id"], "name": r["name"] or "Traffic Signal",
-                    "category": "traffic_signal", "lat": float(r["latitude"]), "lon": float(r["longitude"]),
+                    "category": "traffic_signal", "lat": lat_r, "lon": lon_r,
                     "status_type": "static_osm", "source": r["source"] or "india_places.db",
                 })
         finally:
             conn.close()
+
+    if len(signals) < 2 and min_lat is not None and max_lat is not None and min_lon is not None and max_lon is not None:
+        gkey = (_grid_snap(min_lat), _grid_snap(max_lat), _grid_snap(min_lon), _grid_snap(max_lon))
+        now_ts = time.time()
+        cached_entry = _OVERPASS_SIGNAL_CACHE.get(gkey)
+        overpass_rows: list[dict[str, Any]] = []
+        if cached_entry and (now_ts - cached_entry[0]) < _OVERPASS_TTL_SECONDS:
+            overpass_rows = cached_entry[1]
+        else:
+            q_overpass = (
+                f'[out:json][timeout:6];node["highway"="traffic_signals"]'
+                f'({min_lat},{min_lon},{max_lat},{max_lon});out body 80;'
+            )
+            try:
+                with httpx.Client(timeout=7.0) as client:
+                    ores = client.post(
+                        "https://overpass-api.de/api/interpreter",
+                        data={"data": q_overpass},
+                        headers={"User-Agent": USER_AGENT},
+                    )
+                if ores.status_code == 200:
+                    elems = (ores.json() or {}).get("elements") or []
+                    for el in elems:
+                        elat, elon = el.get("lat"), el.get("lon")
+                        if elat is None or elon is None:
+                            continue
+                        tags = el.get("tags") or {}
+                        overpass_rows.append({
+                            "id": f"osm_sig_{el.get('id')}",
+                            "name": tags.get("name") or tags.get("ref") or "Traffic Signal",
+                            "category": "traffic_signal",
+                            "lat": float(elat),
+                            "lon": float(elon),
+                            "status_type": "static_osm",
+                            "source": "overpass_osm",
+                        })
+                    _OVERPASS_SIGNAL_CACHE[gkey] = (now_ts, overpass_rows)
+            except Exception:
+                pass
+        for item in overpass_rows:
+            if min_lat <= item["lat"] <= max_lat and min_lon <= item["lon"] <= max_lon:
+                ck = (round(item["lat"], 4), round(item["lon"], 4))
+                if ck not in seen_coords:
+                    seen_coords.add(ck)
+                    signals.append(item)
     return {"count": len(signals), "signals": signals}
 
 
@@ -779,12 +971,19 @@ def directions(req: DirectionsRequest) -> dict[str, Any]:
                 "maneuver_location": [round(float(loc[1]), 6), round(float(loc[0]), 6)],
                 "road_name": s.get("name", ""),
             })
-    return {
+    dir_doc: dict[str, Any] = {
         "mode": req.mode, "profile": "driving", "geometry": geometry,
         "distance_km": round(float(route.get("distance", 0.0)) / 1000.0, 2),
         "duration_mins": round(float(route.get("duration", 0.0)) / 60.0, 1),
         "steps": steps,
     }
+    return _attach_fare_and_alternatives(
+        dir_doc,
+        "Origin",
+        "Destination",
+        dir_doc["distance_km"],
+        dir_doc["duration_mins"],
+    )
 
 
 LABEL_CACHE_PATH = DATA_DIR / "label_translations_cache.json"
@@ -870,28 +1069,47 @@ def _save_users(data: dict[str, Any]) -> None:
     _users_file().write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+GOOGLE_CLIENT_ID = "150450948042-5sd8jpq6ndcp7bsmm18os8orqerqtc3k.apps.googleusercontent.com"
+
+
 @app.post("/api/auth/google")
-def auth_google(req: dict[str, Any]) -> dict[str, Any]:
-    email = (req or {}).get("email", "").strip().lower()
+def google_auth(req: dict[str, Any]) -> dict[str, Any]:
+    cred = str((req or {}).get("credential") or "").strip()
+    if cred:
+        try:
+            from google.auth.transport import requests as google_requests
+            from google.oauth2 import id_token
+            idinfo = id_token.verify_oauth2_token(cred, google_requests.Request(), GOOGLE_CLIENT_ID)
+            email = str(idinfo.get("email") or "").strip().lower()
+            name = str(idinfo.get("name") or "")
+            picture = idinfo.get("picture")
+        except Exception as exc:
+            raise HTTPException(status_code=401, detail=f"Invalid Google ID token: {exc}")
+    else:
+        email = (req or {}).get("email", "").strip().lower()
+        name = (req or {}).get("name", "")
+        picture = (req or {}).get("picture")
     if not email:
-        raise HTTPException(status_code=422, detail="email is required")
+        raise HTTPException(status_code=422, detail="credential or email is required")
     users = _load_users()
     profile = users.setdefault(email, {
         "email": email,
-        "name": (req or {}).get("name", ""),
-        "picture": (req or {}).get("picture"),
+        "name": name,
+        "picture": picture,
         "saved_routes": [],
         "recents": [],
         "contributions": [],
         "location_history": [],
         "timeline": [],
     })
-    profile["name"] = (req or {}).get("name") or profile.get("name", "")
-    profile["picture"] = (req or {}).get("picture") or profile.get("picture")
+    profile["name"] = name or profile.get("name", "")
+    profile["picture"] = picture or profile.get("picture")
     _save_users(users)
     return {
         "status": "ok",
         "email": email,
+        "name": profile.get("name", ""),
+        "picture": profile.get("picture"),
         "saved_routes": profile.get("saved_routes", []),
         "recents": profile.get("recents", []),
         "contributions": profile.get("contributions", []),
